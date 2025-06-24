@@ -2,7 +2,7 @@ import torch
 import numpy as np
 from sklearn.svm import SVC
 
-# This is to show the git connection is successful
+# Test: pull the changes from github
 ## Example of using linewalker attack
 # attack = LineWalker()
 # adv_images = attack(fmodel, images, labels)
