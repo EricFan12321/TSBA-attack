@@ -8,9 +8,8 @@ import matplotlib.pyplot as plt
 
 
 # Resnet20 for CIFAR-10----------------------------------------------------
-from torchvision.models import resnet18
 
-# Load the public available pretrained resnet18 on cifar10
+# Load the public available pretrained resnet20 on cifar10
 model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pretrained=True)
 model.eval()
 
