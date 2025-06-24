@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 # Example structure of your results: each is a list (one per run/image) of arrays (l2 norm at each query)
-# Replace these toy values with your actual collected data
+# Replace these toy values with your actual collected data (l2 norms at different query budgets)
 boundary_attack_l2s = [
     np.random.uniform(8, 2, 10000),  # shape: (num_queries,)
     np.random.uniform(8, 2, 10000),
