@@ -17,14 +17,14 @@ model.eval()
 # Wrap with Foolbox
 fmodel = PyTorchModel(model, bounds=(0, 1))
 
-# Resnet50 for ImageNet----------------------------------------------------
-from torchvision.models import resnet50
+# # Resnet50 for ImageNet----------------------------------------------------
+# from torchvision.models import resnet50
 
-model = resnet50(pretrained=True)
-model.eval()
+# model = resnet50(pretrained=True)
+# model.eval()
 
-# Wrap with Foolbox
-fmodel = PyTorchModel(model, bounds=(0, 1))
+# # Wrap with Foolbox
+# fmodel = PyTorchModel(model, bounds=(0, 1))
 
 # ---------------------------------------Dataset-------------------------------------------------------
 # CIFAR10-------------------------------------------------------------------
@@ -42,7 +42,7 @@ testloader = torch.utils.data.DataLoader(testset, batch_size=1, shuffle=True)
 # Select 100 correctly classified per class
 # Parameters
 num_classes = 10
-samples_per_class = 1
+samples_per_class = 10
 selected_images = []
 selected_labels = []
 class_counts = {i: 0 for i in range(num_classes)}
