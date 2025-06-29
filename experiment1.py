@@ -158,7 +158,7 @@ adv_lw = attack_lw(fmodel, images, labels)
 
 
 
-
+#------------------------------------------Results------------------------------------------------------------
 # Example structure of your results: each is a list (one per run/image) of arrays (l2 norm at each query)
 # Replace these toy values with your actual collected data (l2 norms at different query budgets)
 boundary_attack_l2s = [
