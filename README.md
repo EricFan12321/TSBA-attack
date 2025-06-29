@@ -1,4 +1,8 @@
 # LineWalker-attack
 
-Install the required packages using command:
-pip install torch torchvision foolbox
+1. Create and Activate a Conda Environment
+
+```bash
+conda create -n linewalker python=3.10 -y
+conda activate linewalker
+```
