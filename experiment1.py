@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 
 from foolbox import PyTorchModel, accuracy, samples
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
+from LineWalker import LineWalker
 
 
 
