@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --partition=gpu-v100s
+#SBATCH --partition=gpu-titan
 #SBATCH --job-name=LineWalker
 #SBATCH --nodes=1
 #SBATCH --ntasks=1 #by default uses 1 CPU if --cpus-per-task is not specified
