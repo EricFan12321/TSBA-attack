@@ -1,0 +1,31 @@
+#!/bin/bash -l
+#SBATCH --partition=gpu-titan
+#SBATCH --job-name=experiment2
+#SBATCH --nodes=1
+#SBATCH --ntasks=1 #by default uses 1 CPU if --cpus-per-task is not specified
+#SBATCH --cpus-per-task=2 # Request 32 CPU cores, adjust as needed
+#SBATCH --gpus=1
+#SBATCH --mem=40G
+#SBATCH --qos=short
+#SBATCH --output="/home/user/eric123/LineWalker-attack/result2.out"
+#SBATCH --error="/home/user/eric123/LineWalker-attack/error2.log"
+#SBATCH --mail-type=END,FAIL # Send email on job END and FAIL
+#SBATCH --mail-user=liming.fan333@gmail.com
+
+
+# Navigate to your project directory
+cd "/home/user/eric123/LineWalker-attack"
+
+# Activate the myenv environment
+conda activate linewalker
+
+
+# Check GPU availability
+echo "Checking GPU availability with nvidia-smi:"
+nvidia-smi
+
+
+# Run your Python script
+python experiment2.py 
+
+conda deactivate
