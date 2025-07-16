@@ -36,13 +36,17 @@ transform = T.Compose([
     T.ToTensor(),                      # keeps pixel range in [0,1]
 ])
 
-root = "/home/user/eric123/LineWalker-attack/data/imagenette2-320/val"        # folder with 10 sub-dirs
+root = "/imagenet"        # folder with 10 sub-dirs
 valset  = ImageFolder(root, transform=transform)
 loader  = DataLoader(valset, batch_size=1, shuffle=True, num_workers=4)
 
 # ---------------- 2.  Setup -------------------------
-chosen_classes  = list(range(10))     # ImageNette has exactly 10 classes
-target_per_cls  = 1                  # 1 images per class → 100 total
+# Pick 10 random classes from ImageNet for the experiment (or specify which ones you want)
+all_classes = list({label for _, label in valset.samples})
+import random
+chosen_classes = random.sample(all_classes, 10)
+print(f"Chosen classes: {chosen_classes}")
+target_per_cls  = 10                  # 10 images per class → 100 total
 collector       = {c: [] for c in chosen_classes}
 count           = defaultdict(int)
 

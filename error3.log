@@ -1,0 +1,4 @@
+  File "/home/user/eric123/LineWalker-attack/experiment3.py", line 13
+    from __future__ import annotations
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: from __future__ imports must occur at the beginning of the file
