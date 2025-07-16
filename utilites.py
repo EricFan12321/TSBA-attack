@@ -1,5 +1,5 @@
 import torch
-from foolbox import distance
+from foolbox.distances import l2
 
 
 
@@ -38,7 +38,7 @@ def run_attack(attack, fmodel, images, labels, device="cuda"):
         success = fmodel(adv_images).argmax(1) != labels
 
     # ---------- 2. per-sample ℓ2 distance ---------------------------------
-    l2_per_img = distance.l2(images, adv_images)     # shape (N,)
+    l2_per_img = l2(images, adv_images)     # shape (N,)
 
     # ---------- 3. aggregated metrics -------------------------------------
     success_mask   = success.bool()
