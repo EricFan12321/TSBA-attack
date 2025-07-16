@@ -1,26 +1,4 @@
 """
-Automated adversarial attack pipeline that plugs **LineWalker** (or any
-other decision‑based attack) into the **Google Cloud Vision API**.
-
-Key features
-============
-1. **Scenario‑driven success checks** –
-   success is a simple boolean on Vision labels (string matching).
-2. **Strict query budget** – configurable per image (default 1 500).
-3. **Rate‑limiting** – keeps requests < 2 req/s to avoid HTTP 429.
-4. **Full logging** – CSV with image_id, query_idx, ℓ₂, success, latency.
-5. **Pluggable attack core** – swap `LineWalkerAttack` for HSJA, QEBA, etc.
-
-Prerequisites
--------------
-- `pip install google‑cloud‑vision pillow numpy`
-- A GCP project + service‑account JSON; export env‑var
-  `GOOGLE_APPLICATION_CREDENTIALS=/path/creds.json`.
-- Your own `linewalker` attack implementation that exposes a class:
-    class LineWalkerAttack:
-        def __init__(self, x0: np.ndarray, success_fn, max_queries: int, **kw): ...
-        def run(self) -> Tuple[np.ndarray, int, float]:  # adv, queries, l2
-
 Directory layout (relative to repo root)
 ---------------------------------------
 vision_robustness/
@@ -28,25 +6,25 @@ vision_robustness/
 ├── out/                   # adversarial images + logs
 └── vision_linewalker.py   # <‑‑‑ this file
 """
-from __future__ import annotations
+
 import os, io, time, csv, json
+import numpy as np
+
+from __future__ import annotations
 from pathlib import Path
 from typing import List, Tuple, Callable
-
-import numpy as np
 from PIL import Image
 from google.cloud import vision  # type: ignore
-
 from LineWalker import LineWalker  # local import to avoid heavy deps if not used
 
 # ---------- CONFIG ---------------------------------------------------------
-DATA_DIR = Path("data")
-OUT_DIR = Path("out")
-OUT_DIR.mkdir(exist_ok=True)
+DATA_DIR = Path("data")   # the path of images is 'data'
+OUT_DIR = Path("out")     # the path of ouput is 'out'
+OUT_DIR.mkdir(exist_ok=True)              
 
-QUERY_BUDGET = 1500           # per image
-RATE_LIMIT = 0.5               # seconds between requests (~2 rps)
-SAVE_ADV_IMGS = True
+QUERY_BUDGET = 1500           # 1500 queries per image
+RATE_LIMIT = 0.5               # seconds between requests (2 queries/second)
+SAVE_ADV_IMGS = True                     
 
 # Scenario‑specific label logic ------------------------------------------------
 # Each entry maps to: (positive_keywords, negative_keywords)
@@ -57,6 +35,7 @@ SCENARIOS: dict[str, tuple[list[str], list[str]]] = {
 }
 
 # ---------- Helper functions ----------------------------------------------
+# what do those functions do? 
 def load_image(path: Path) -> np.ndarray:
     """Returns float32 HWC RGB in [0,1]."""
     img = Image.open(path).convert("RGB")
@@ -74,7 +53,6 @@ def _init_client() -> vision.ImageAnnotatorClient:
     if VISION_CLIENT is None:
         VISION_CLIENT = vision.ImageAnnotatorClient()
     return VISION_CLIENT
-
 
 def query_vision(image_arr: np.ndarray) -> tuple[list[str], float]:
     print("Querying Google Vision API...")
