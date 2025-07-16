@@ -36,7 +36,7 @@ transform = T.Compose([
     T.ToTensor(),                      # keeps pixel range in [0,1]
 ])
 
-root = "./imagenette2-320/val"        # folder with 10 sub-dirs
+root = "/home/user/eric123/LineWalker-attack/data/imagenette2-320/val"        # folder with 10 sub-dirs
 valset  = ImageFolder(root, transform=transform)
 loader  = DataLoader(valset, batch_size=1, shuffle=True, num_workers=4)
 
