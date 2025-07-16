@@ -1,6 +1,0 @@
-Traceback (most recent call last):
-  File "/home/user/eric123/LineWalker-attack/main.py", line 1, in <module>
-    import torch
-  File "/home/user/eric123/miniconda3/envs/linewalker/lib/python3.10/site-packages/torch/__init__.py", line 367, in <module>
-    from torch._C import *  # noqa: F403
-ImportError: /lib64/libm.so.6: version `GLIBC_2.27' not found (required by /home/user/eric123/miniconda3/envs/linewalker/lib/python3.10/site-packages/torch/lib/../../../../libcurand.so.10)

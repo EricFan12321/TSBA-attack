@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --partition=gpu-titan
+#SBATCH --partition=gpu-a100
 #SBATCH --job-name=experiment2
 #SBATCH --nodes=1
 #SBATCH --ntasks=1 #by default uses 1 CPU if --cpus-per-task is not specified

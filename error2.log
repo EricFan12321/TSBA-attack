@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/user/eric123/LineWalker-attack/experiment2.py", line 8, in <module>
+    from utilites import run_attack 
+  File "/home/user/eric123/LineWalker-attack/utilites.py", line 2, in <module>
+    from foolbox import distance
+ImportError: cannot import name 'distance' from 'foolbox' (/home/user/eric123/miniconda3/envs/linewalker/lib/python3.10/site-packages/foolbox/__init__.py)
