@@ -77,48 +77,42 @@ def _init_client() -> vision.ImageAnnotatorClient:
 
 
 def query_vision(image_arr: np.ndarray) -> tuple[list[str], float]:
-    """Sends an image to Vision API and returns (labels, latency_s)."""
+    print("Querying Google Vision API...")
     client = _init_client()
     buffered = io.BytesIO()
     Image.fromarray((np.clip(image_arr, 0, 1) * 255).astype(np.uint8)).save(buffered, format="JPEG", quality=90)
     img_content = buffered.getvalue()
 
     start = time.time()
-    response = client.annotate_image({
-        "image": {"content": img_content},
-        "features": [{"type": vision.Feature.Type.LABEL_DETECTION, "max_results": 10}],
-    })
+    try:
+        response = client.annotate_image({
+            "image": {"content": img_content},
+            "features": [{"type": vision.Feature.Type.LABEL_DETECTION, "max_results": 10}],
+        })
+    except Exception as e:
+        print(f"Exception during Vision API call: {e}")
+        raise
     latency = time.time() - start
 
     if response.error.message:
+        print(f"Vision API error: {response.error.message}")
         raise RuntimeError(f"Vision API error: {response.error.message}")
 
     labels = [ann.description for ann in response.label_annotations]
+    print(f"Labels received: {labels}")
     return labels, latency
-
-# ------------------ Success functions --------------------------------------
-
-def make_success_fn(pos_kw: list[str], neg_kw: list[str]) -> Callable[[list[str]], bool]:
-    pos_kw_low = [k.lower() for k in pos_kw]
-    neg_kw_low = [k.lower() for k in neg_kw]
-
-    def _success(labels: list[str]) -> bool:
-        lab_low = [l.lower() for l in labels]
-        return ((not pos_kw_low or any(k in l for k in pos_kw_low for l in lab_low))
-                and all(k not in l for k in neg_kw_low for l in lab_low))
-    return _success
-
-# ------------------ Attack driver -----------------------------------------
 
 def attack_one(image_path: Path, scenario_id: str, log_writer) -> None:
     print(f"\n▶ Processing {image_path.name} ({scenario_id})")
     x_orig = load_image(image_path)
+    print("Loaded image.")
     success_fn = make_success_fn(*SCENARIOS[scenario_id])
 
     query_counter = {"n": 0}
 
     def decision_oracle(x: np.ndarray) -> bool:
         if query_counter["n"] >= QUERY_BUDGET:
+            print("Query budget reached.")
             return True  # force stop
         labels, latency = query_vision(x)
         query_counter["n"] += 1
@@ -126,22 +120,22 @@ def attack_one(image_path: Path, scenario_id: str, log_writer) -> None:
         time.sleep(RATE_LIMIT)
         return success_fn(labels)
     
-   
+    print("Starting LineWalkerAttack...")
     atk = LineWalkerAttack(x0=x_orig, success_oracle=decision_oracle, max_queries=QUERY_BUDGET)
     x_adv, used, l2 = atk.run()
-    
-    print(f"   finished after {used} queries, ℓ2={l2:.2f}")
+    print(f"LineWalkerAttack finished: {used} queries, l2={l2}")
     if SAVE_ADV_IMGS and used < QUERY_BUDGET:
         save_image(x_adv, OUT_DIR / f"adv_{image_path.stem}.png")
 
-# ------------------ Main ---------------------------------------------------
 if __name__ == "__main__":
+    print("Starting experiment3.py main loop")
     OUT_DIR.mkdir(exist_ok=True)
     with open(OUT_DIR / "run_log.csv", "w", newline="") as log_f:
         log_writer = csv.writer(log_f)
         log_writer.writerow(["image_id", "query_idx", "l2", "success", "latency_s"])
-
-        for img_path in sorted(DATA_DIR.glob("*.jpg")):
+        images = list(sorted(DATA_DIR.glob("*.jpg")))
+        print(f"Found {len(images)} images in {DATA_DIR}")
+        for img_path in images:
             scenario = "bear_flip" if "bear" in img_path.stem else "pedestrian_rm"
             try:
                 attack_one(img_path, scenario, log_writer)
