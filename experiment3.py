@@ -121,8 +121,8 @@ def attack_one(image_path: Path, scenario_id: str, log_writer) -> None:
         return success_fn(labels)
     
     print("Starting LineWalkerAttack...")
-    atk = LineWalkerAttack(x0=x_orig, success_oracle=decision_oracle, max_queries=QUERY_BUDGET)
-    x_adv, used, l2 = atk.run()
+    attack = LineWalker()
+    adv_images = attack(fmodel, images, labels)
     print(f"LineWalkerAttack finished: {used} queries, l2={l2}")
     if SAVE_ADV_IMGS and used < QUERY_BUDGET:
         save_image(x_adv, OUT_DIR / f"adv_{image_path.stem}.png")
