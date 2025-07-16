@@ -82,6 +82,13 @@ for cls in sorted(class_distribution):
     print(f"Class {cls}: {class_distribution[cls]} samples")
 
 
+# Select only the first 5 images for fast attack testing
+images = images[:5]
+labels = labels[:5]
+
+print(f"Testing attacks on {images.shape[0]} images.")
+
+
 # # ImageNet-------------------------------------------------------------------
 
 # # Preprocessing for ImageNet (standard for pretrained ResNet-50)
