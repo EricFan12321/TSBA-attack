@@ -42,7 +42,7 @@ loader  = DataLoader(valset, batch_size=1, shuffle=True, num_workers=4)
 
 # ---------------- 2.  Setup -------------------------
 chosen_classes  = list(range(10))     # ImageNette has exactly 10 classes
-target_per_cls  = 10                  # 10 images per class → 100 total
+target_per_cls  = 1                  # 1 images per class → 100 total
 collector       = {c: [] for c in chosen_classes}
 count           = defaultdict(int)
 
