@@ -37,7 +37,7 @@ import numpy as np
 from PIL import Image
 from google.cloud import vision  # type: ignore
 
-from linewalker import LineWalkerAttack  # local import to avoid heavy deps if not used
+from LineWalker import LineWalker  # local import to avoid heavy deps if not used
 
 # ---------- CONFIG ---------------------------------------------------------
 DATA_DIR = Path("data")
