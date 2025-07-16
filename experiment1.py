@@ -8,12 +8,13 @@ from foolbox import PyTorchModel, accuracy, samples
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from LineWalker import LineWalker
 
-
+# Set device
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 # Resnet20 for CIFAR-10----------------------------------------------------
-
 # Load the public available pretrained resnet20 on cifar10
 model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pretrained=True)
+model = model.to(device)  # <-- Ensure model is on the correct device
 model.eval()
 
 # Wrap with Foolbox
@@ -35,12 +36,6 @@ testset = torchvision.datasets.CIFAR10(root='./data', train=False, download=True
 testloader = torch.utils.data.DataLoader(testset, batch_size=1, shuffle=True)
 import random
 
-# CIFAR-10 Loader
-transform = transforms.Compose([transforms.ToTensor()])
-testset = torchvision.datasets.CIFAR10(root='./data', train=False, download=True, transform=transform)
-testloader = torch.utils.data.DataLoader(testset, batch_size=1, shuffle=True)
-
-
 # Select 100 correctly classified per class
 # Parameters
 num_classes = 10
@@ -53,17 +48,20 @@ with torch.no_grad():
     for img, label in testloader:
         if all(count >= samples_per_class for count in class_counts.values()):
             break
+            
+        img = img.to(device)         # <-- Move input to correct device
+        label = label.to(device)     # <-- Move label to correct device
 
         prediction = model(img).argmax(1)
         if prediction == label:
             class_idx = label.item()
             if class_counts[class_idx] < samples_per_class:
-                selected_images.append(img[0])  # remove batch dim
+                selected_images.append(img[0].cpu())  # remove batch dim, keep on cpu for stacking later
                 selected_labels.append(class_idx)
                 class_counts[class_idx] += 1
 
 # Final dataset
-images = torch.stack(selected_images)
+images = torch.stack(selected_images)   # images are on cpu
 labels = torch.tensor(selected_labels)
 
 # Shuffle to avoid class ordering
@@ -145,15 +143,15 @@ for cls in sorted(class_distribution):
 #----------------------------------------Run Attacks------------------------------------------------------------
 # Run HSJ
 attack_hsj = HopSkipJumpAttack()
-adv_hsj = attack_hsj(fmodel, images, labels, epsilons=None)
+adv_hsj = attack_hsj(fmodel, images.to(device), labels.to(device), epsilons=None)
 
 # Run Boundary Attack
 attack_ba = BoundaryAttack()
-adv_ba = attack_ba(fmodel, images, labels, epsilons=None)
+adv_ba = attack_ba(fmodel, images.to(device), labels.to(device), epsilons=None)
 
 # Run LineWalker Attack
 attack_lw = LineWalker()
-adv_lw = attack_lw(fmodel, images, labels)
+adv_lw = attack_lw(fmodel, images.to(device), labels.to(device))
 
 
 
