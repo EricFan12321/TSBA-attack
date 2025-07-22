@@ -79,20 +79,22 @@ selected_labels = []
 class_counts = {i: 0 for i in range(num_classes)}
 
 with torch.no_grad():
-    for img, label in testloader:
+    for imgs, labels in testloader:
         if all(count >= samples_per_class for count in class_counts.values()):
             break
-            
-        img = img.to(device)         # <-- Move input to correct device
-        label = label.to(device)     # <-- Move label to correct device
 
-        prediction = model(img).argmax(1)
-        if prediction == label:
-            class_idx = label.item()
-            if class_counts[class_idx] < samples_per_class:
-                selected_images.append(img[0].cpu())  # remove batch dim, keep on cpu for stacking later
-                selected_labels.append(class_idx)
-                class_counts[class_idx] += 1
+        imgs = imgs.to(device)
+        labels = labels.to(device)
+
+        predictions = model(imgs).argmax(1)  # shape: [batch_size]
+
+        for img, label, pred in zip(imgs, labels, predictions):
+            if pred == label:
+                class_idx = label.item()
+                if class_counts[class_idx] < samples_per_class:
+                    selected_images.append(img.cpu())  # no need for img[0], already individual
+                    selected_labels.append(class_idx)
+                    class_counts[class_idx] += 1
 
 images = torch.stack(selected_images)   # images are on cpu
 labels = torch.tensor(selected_labels)
