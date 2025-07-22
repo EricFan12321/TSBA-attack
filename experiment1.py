@@ -11,7 +11,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import random
 
-
 from foolbox import PyTorchModel, accuracy, samples
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from LineWalker import LineWalker
@@ -26,7 +25,14 @@ device = torch.device("cuda" if torch.cuda.is_available() else "CPU")
 # CIFAR10-------------------------------------------------------------------
 transform = transforms.Compose([transforms.ToTensor()])
 testset = torchvision.datasets.CIFAR10(root='./data', train=False, download=True, transform=transform)
-testloader = torch.utils.data.DataLoader(testset, batch_size=1, shuffle=True)
+# testloader = torch.utils.data.DataLoader(testset, batch_size=1, shuffle=True)
+
+# Choose a sample size
+sample_size = 500
+indices = list(range(sample_size))
+subset = torch.utils.data.Subset(testset, indices)
+testloader = torch.utils.data.DataLoader(subset, batch_size=100, shuffle=False, num_workers=2)
+
 
 
 #----------------------------------------Model---------------------------------------------------------------------
