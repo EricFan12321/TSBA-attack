@@ -2,8 +2,17 @@ import torch
 import torchvision
 import torchvision.transforms as transforms
 from torchvision.models import resnet18
+import numpy as np
+import random
+import csv
 import foolbox as fb
 from LineWalker import LineWalker  # Make sure your LineWalker class is saved in linewalker.py
+
+
+# ----- Set seeds for reproducibility -----
+torch.manual_seed(0)
+np.random.seed(0)
+random.seed(0)
 
 def normalize(imgs):
     mean = torch.tensor([0.5, 0.5, 0.5], device=imgs.device).view(1, 3, 1, 1)
@@ -56,7 +65,7 @@ labels = torch.tensor(selected_labels).to(device)
 print("Selected images from 10 classes.")
 
 # Run LineWalker attack
-attack = LineWalker(max_queries=10000, sigma1=0.1, device=device)
+attack = LineWalker(max_queries=5000, sigma1=0.1, device=device)
 normalized_images = normalize(images)
 adv_images = attack(fmodel, normalized_images, labels)
 
