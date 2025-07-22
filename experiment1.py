@@ -1,41 +1,66 @@
+# what is purpose of this experiment?
+# to prove our attack(LineWalker) is better than other attacks(boundary attack, HSJA)
+# what is the datasets used: cifar10 & imagenet
+# what is the performance metric
+
+
 import torch
 import torchvision
 import torchvision.transforms as transforms
 import numpy as np
 import matplotlib.pyplot as plt
+import random
+
 
 from foolbox import PyTorchModel, accuracy, samples
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from LineWalker import LineWalker
 
 # Set device
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+device = torch.device("cuda" if torch.cuda.is_available() else "CPU")
 
+
+
+
+#----------------------------------------Dataset------------------------------------------------------------------
+# CIFAR10-------------------------------------------------------------------
+transform = transforms.Compose([transforms.ToTensor()])
+testset = torchvision.datasets.CIFAR10(root='./data', train=False, download=True, transform=transform)
+testloader = torch.utils.data.DataLoader(testset, batch_size=1, shuffle=True)
+
+
+#----------------------------------------Model---------------------------------------------------------------------
 # Resnet20 for CIFAR-10----------------------------------------------------
-# Load the public available pretrained resnet20 on cifar10
-model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pretrained=True)
+model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pretrained=True) # Load the public available pretrained resnet20 on cifar10
 model = model.to(device)  # <-- Ensure model is on the correct device
 model.eval()
 
 # Wrap with Foolbox
-fmodel = PyTorchModel(model, bounds=(0, 1))
+fmodel = PyTorchModel(model, bounds=(0, 1)) 
 
-# # Resnet50 for ImageNet----------------------------------------------------
+# # Resnet50 for ImageNet--------------------------------------------------
 # from torchvision.models import resnet50
-
 # model = resnet50(pretrained=True)
 # model.eval()
 
 # # Wrap with Foolbox
 # fmodel = PyTorchModel(model, bounds=(0, 1))
 
-# ---------------------------------------Dataset-------------------------------------------------------
-# CIFAR10-------------------------------------------------------------------
-transform = transforms.Compose([transforms.ToTensor()])
-testset = torchvision.datasets.CIFAR10(root='./data', train=False, download=True, transform=transform)
-testloader = torch.utils.data.DataLoader(testset, batch_size=1, shuffle=True)
-import random
+# Evaluate accuracy----------------------------------------------------
+correct = 0
+total = 0
+with torch.no_grad():
+    for images, labels in testloader:
+        images, labels = images.to(device), labels.to(device)
+        outputs = model(images)
+        _, predicted = torch.max(outputs.data, 1)
+        total += labels.size(0)
+        correct += (predicted == labels).sum().item()
 
+accuracy = 100 * correct / total
+print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
+
+#--------------------------------------------Filter Images-------------------------------------------------------------
 # Select 100 correctly classified per class
 # Parameters
 num_classes = 10
@@ -60,7 +85,6 @@ with torch.no_grad():
                 selected_labels.append(class_idx)
                 class_counts[class_idx] += 1
 
-# Final dataset
 images = torch.stack(selected_images)   # images are on cpu
 labels = torch.tensor(selected_labels)
 
@@ -71,7 +95,7 @@ images = images[indices]
 labels = labels[indices]
 
 # ✅ Verification
-print(f"Total selected images: {images.shape[0]}")  # Should print 1000
+print(f"Total selected images: {images.shape[0]}")  # Should print 100
 
 # Count per class
 from collections import Counter
