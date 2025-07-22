@@ -5,6 +5,12 @@ from torchvision.models import resnet18
 import foolbox as fb
 from LineWalker import LineWalker  # Make sure your LineWalker class is saved in linewalker.py
 
+def normalize(imgs):
+    mean = torch.tensor([0.5, 0.5, 0.5], device=imgs.device).view(1, 3, 1, 1)
+    std = torch.tensor([0.5, 0.5, 0.5], device=imgs.device).view(1, 3, 1, 1)
+    return (imgs - mean) / std
+
+
 # Set device
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -14,7 +20,7 @@ model = model.to(device)
 model.eval()
 
 # Wrap model in Foolbox
-fmodel = fb.PyTorchModel(model, bounds=(0, 1), preprocessing=dict(mean=[0.5]*3, std=[0.5]*3))
+fmodel = fb.PyTorchModel(model, bounds=(0, 1))
 
 # Prepare CIFAR-10 test images
 transform = transforms.Compose([
@@ -51,11 +57,13 @@ print("Selected images from 10 classes.")
 
 # Run LineWalker attack
 attack = LineWalker(max_queries=1000, device=device)
-adv_images = attack(fmodel, images, labels)
+normalized_images = normalize(images)
+adv_images = attack(fmodel, normalized_images, labels)
+
 
 # Evaluate success
-original_preds = model(images).argmax(dim=1)
-adv_preds = model(adv_images).argmax(dim=1)
+original_preds = model(normalize(images)).argmax(dim=1)
+adv_preds = model(normalize(adv_images)).argmax(dim=1)
 
 for i in range(len(images)):
     print(f"Sample {i}: True Label = {labels[i].item()}, Original Pred = {original_preds[i].item()}, Adv Pred = {adv_preds[i].item()}")
