@@ -15,6 +15,14 @@ from foolbox import PyTorchModel, accuracy, samples
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from LineWalker import LineWalker
 
+
+def unnormalize(imgs, mean, std):
+    # imgs: (N, C, H, W)
+    mean = torch.tensor(mean).view(1, 3, 1, 1).to(imgs.device)
+    std = torch.tensor(std).view(1, 3, 1, 1).to(imgs.device)
+    return imgs * std + mean
+
+
 # Set device
 device = torch.device("cuda" if torch.cuda.is_available() else "CPU")
 
@@ -181,19 +189,23 @@ print(f"Testing attacks on {images.shape[0]} images.")
 
 # print(f"Selected {len(selected_indices)} images from {len(selected_classes)} classes.")
 
+#----------------Unnormalize images--------------------------------
+mean = [0.4914, 0.4822, 0.4465]
+std = [0.2023, 0.1994, 0.2010]
 
+images_unnorm = unnormalize(images.to(device), mean, std).clamp(0, 1)
 #----------------------------------------Run Attacks------------------------------------------------------------
 # Run HSJ
 attack_hsj = HopSkipJumpAttack()
-adv_hsj = attack_hsj(fmodel, images.to(device), labels.to(device), epsilons=None)
+adv_hsj = attack_hsj(fmodel, images_unnorm, labels.to(device), epsilons=None)
 
 # Run Boundary Attack
 attack_ba = BoundaryAttack()
-adv_ba = attack_ba(fmodel, images.to(device), labels.to(device), epsilons=None)
+adv_ba = attack_ba(fmodel, images_unnorm, labels.to(device), epsilons=None)
 
 # Run LineWalker Attack
 attack_lw = LineWalker()
-adv_lw = attack_lw(fmodel, images.to(device), labels.to(device))
+adv_lw = attack_lw(fmodel, images_unnorm, labels.to(device))
 
 
 
