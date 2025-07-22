@@ -56,7 +56,7 @@ labels = torch.tensor(selected_labels).to(device)
 print("Selected images from 10 classes.")
 
 # Run LineWalker attack
-attack = LineWalker(max_queries=5000, sigma1=0.1, device=device)
+attack = LineWalker(max_queries=10000, sigma1=0.1, device=device)
 normalized_images = normalize(images)
 adv_images = attack(fmodel, normalized_images, labels)
 
