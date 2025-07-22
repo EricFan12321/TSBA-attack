@@ -20,8 +20,10 @@ def normalize(imgs):
     return (imgs - mean) / std
 
 
-# Set device
+# ----- Configuration -----
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+num_runs = 5  # Number of attack runs per image
+max_queries = 5000
 
 # Load pretrained ResNet18 on CIFAR-10 (use chenyaofo's GitHub pretrained weights)
 model = torch.hub.load('chenyaofo/pytorch-cifar-models', 'cifar10_resnet20', pretrained=True)
@@ -64,18 +66,30 @@ labels = torch.tensor(selected_labels).to(device)
 
 print("Selected images from 10 classes.")
 
-# Run LineWalker attack
-attack = LineWalker(max_queries=5000, sigma1=0.1, device=device)
-normalized_images = normalize(images)
-adv_images = attack(fmodel, normalized_images, labels)
-
-
-# Evaluate success
-original_preds = model(normalize(images)).argmax(dim=1)
-adv_preds = model(normalize(adv_images)).argmax(dim=1)
+# Run attack multiple times per image
+overall_success = 0 
 
 for i in range(len(images)):
-    print(f"Sample {i}: True Label = {labels[i].item()}, Original Pred = {original_preds[i].item()}, Adv Pred = {adv_preds[i].item()}")
+    img = images[i].unsqueeze(0)
+    label = labels[i].unsqueeze(0)
+    img_success = 0
+    query_list = []
 
-success = (adv_preds != labels).sum().item()
-print(f"\nAttack Success Rate: {success}/10")
+    for run in range(num_runs):
+        attack = LineWalker(max_queries=max_queries, sigma1=0.1, device=device)
+        x_adv, used_queries = attack.run(fmodel, normalize(img), label)
+        pred_adv = model(normalize(x_adv)).argmax(1)
+
+        success = pred_adv.item() != label.item()
+        img_success += int(success)
+        query_list.append(used_queries)
+
+        print(f"Run {run + 1} - Sample {i}: True = {label.item()}, Adv = {pred_adv.item()}, Queries = {used_queries}, Success = {success}")
+
+    print(f">>> Sample {i} — Success Rate = {img_success}/{num_runs}, Avg Queries = {np.mean(query_list):.1f}\n")
+    overall_success += img_success
+
+print(f"\nOverall Attack Success Rate: {overall_success}/{len(images) * num_runs}")
+
+
+
