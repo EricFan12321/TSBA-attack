@@ -23,7 +23,10 @@ device = torch.device("cuda" if torch.cuda.is_available() else "CPU")
 
 #----------------------------------------Dataset------------------------------------------------------------------
 # CIFAR10-------------------------------------------------------------------
-transform = transforms.Compose([transforms.ToTensor()])
+transform = transforms.Compose([
+    transforms.ToTensor(),
+    transforms.Normalize(mean=[0.4914, 0.4822, 0.4465], std=[0.2023, 0.1994, 0.2010]),
+])
 testset = torchvision.datasets.CIFAR10(root='./data', train=False, download=True, transform=transform)
 # testloader = torch.utils.data.DataLoader(testset, batch_size=1, shuffle=True)
 
