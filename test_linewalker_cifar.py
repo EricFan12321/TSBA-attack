@@ -20,27 +20,41 @@ def normalize(imgs):
     return (imgs - mean) / std
 
 
-# ----- Configuration -----
+# ------------------------------------Configuration -------------------------------------------
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 num_runs = 5  # Number of attack runs per image
 max_queries = 5000
 
-# Load pretrained ResNet18 on CIFAR-10 (use chenyaofo's GitHub pretrained weights)
+#--------------------------------------Model-----------------------------------------------------
+# Load pretrained ResNet20 on CIFAR-10 (use chenyaofo's GitHub pretrained weights)
 model = torch.hub.load('chenyaofo/pytorch-cifar-models', 'cifar10_resnet20', pretrained=True)
 model = model.to(device)
 model.eval()
-
 # Wrap model in Foolbox
 fmodel = fb.PyTorchModel(model, bounds=(0, 1))
 
+#--------------------------------------Dataset--------------------------------------------------
 # Prepare CIFAR-10 test images
 transform = transforms.Compose([
     transforms.ToTensor()
 ])
-
 testset = torchvision.datasets.CIFAR10(root='./data', train=False, download=True, transform=transform)
 testloader = torch.utils.data.DataLoader(testset, batch_size=100, shuffle=False)
 
+#-------------------------------------Verify the accuracy of model--------------------------------
+correct = 0
+total = 0
+with torch.no_grad():
+    for images, labels in testloader:
+        images, labels = images.to(device), labels.to(device)
+        outputs = model(images)
+        _, predicted = torch.max(outputs.data, 1)
+        total += labels.size(0)
+        correct += (predicted == labels).sum().item()
+accuracy = 100 * correct / total
+print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
+
+#-------------------------------------Select images-----------------------------------------------
 # Select correctly classified examples (1 per class)
 selected_images = []
 selected_labels = []
