@@ -2,6 +2,20 @@ import torch
 import numpy as np
 from sklearn.svm import SVC
 
+"""
+Parameters:
+sigma1: Standard deviation of the random noise added to the original image for generating the initial adversarial example.
+sigma2: Standard deviation of the random noise used to generate neighbor samples around the current adversarial example for boundary estimation.
+sigma3: Scaling factor for probing towards the original image from the current adversarial example to check proximity to the decision boundary.
+eta: Step size used to update the adversarial example along the estimated boundary direction.
+max_queries: Maximum number of model queries allowed per image (the query budget).
+max_iter: Maximum number of update iterations along the estimated boundary direction during the main attack loop.
+max_steps: Maximum number of steps for binary search to find a point close to the decision boundary.
+epsilon_proj: Threshold for the minimum norm of the projected update direction; if below, boundary is considered sufficiently reached.
+min_neighbors: Minimum number of neighbors required for boundary estimation, specifically checked before the final boundary estimation iteration.
+num_neighbors:  Number of neighbor samples generated for SVM-based boundary estimation.
+"""
+
 class LineWalker:
     def __init__(self, sigma1=0.01, sigma2=0.01, sigma3=0.01, eta=0.01, queries=None, max_queries=10000,
                  max_iter=100, max_steps=50, epsilon_proj=1e-4, min_neighbors=10, num_neighbors=50,
@@ -130,7 +144,6 @@ class LineWalker:
             if torch.norm(d_proj) < self.epsilon_proj or not self.is_adversarial(fmodel, x, label):
                 if self.is_close_to_boundary(fmodel, x, x_orig, label):
                     break
-
                 x = self.binary_search(fmodel, x, x_orig, label)
 
                 if self.check_budget() < self.min_neighbors:
