@@ -14,6 +14,8 @@ max_steps: Maximum number of steps for binary search to find a point close to th
 epsilon_proj: Threshold for the minimum norm of the projected update direction; if below, boundary is considered sufficiently reached.
 min_neighbors: Minimum number of neighbors required for boundary estimation, specifically checked before the final boundary estimation iteration.
 num_neighbors:  Number of neighbor samples generated for SVM-based boundary estimation.
+tolerance: Precision threshold for the binary search when locating a point near the decision boundary. 
+           The binary search stops when the difference between upper and lower bounds becomes smaller than this value.
 """
 
 class LineWalker:
