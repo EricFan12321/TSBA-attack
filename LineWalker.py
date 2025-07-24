@@ -70,7 +70,7 @@ class LineWalker:
 
     def is_adversarial(self, model, x, label):
         self.queries += 1
-        return  model(normalize(image)).argmax(dim=1) != label
+        return  model(self.normalize(image)).argmax(dim=1) != label
 
     def binary_search(self, model, x_adv, x_orig, label, max_steps=50, tolerance=1e-5):
         low, high = 0.0, 1.0
