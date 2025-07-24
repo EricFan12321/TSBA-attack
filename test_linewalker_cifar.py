@@ -14,10 +14,10 @@ torch.manual_seed(0)
 np.random.seed(0)
 random.seed(0)
 
-def normalize(imgs):
-    mean = torch.tensor([0.5, 0.5, 0.5], device=imgs.device).view(1, 3, 1, 1)
-    std = torch.tensor([0.5, 0.5, 0.5], device=imgs.device).view(1, 3, 1, 1)
-    return (imgs - mean) / std
+# def normalize(imgs):
+#     mean = torch.tensor([0.5, 0.5, 0.5], device=imgs.device).view(1, 3, 1, 1)
+#     std = torch.tensor([0.5, 0.5, 0.5], device=imgs.device).view(1, 3, 1, 1)
+#     return (imgs - mean) / std
 
 
 # ------------------------------------Configuration -------------------------------------------
@@ -31,7 +31,7 @@ model = torch.hub.load('chenyaofo/pytorch-cifar-models', 'cifar10_resnet20', pre
 model = model.to(device)
 model.eval()
 # Wrap model in Foolbox
-fmodel = fb.PyTorchModel(model, bounds=(0, 1))
+fmodel = fb.PyTorchModel(model, bounds=(0, 1), preprocessing=dict(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5]))
 
 #--------------------------------------Dataset--------------------------------------------------
 # Prepare CIFAR-10 test images
@@ -47,7 +47,7 @@ total = 0
 with torch.no_grad():
     for images, labels in testloader:
         images, labels = images.to(device), labels.to(device)
-        outputs = model(images)
+        outputs = fmodel(images)
         _, predicted = torch.max(outputs.data, 1)
         total += labels.size(0)
         correct += (predicted == labels).sum().item()
