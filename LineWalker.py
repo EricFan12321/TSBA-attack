@@ -42,8 +42,8 @@ class LineWalker:
         return 
                
     def normalize(self, img):
-        mean = torch.tensor([0.4914, 0.4822, 0.4465], device=imgs.device).view(1, 3, 1, 1)
-        std = torch.tensor([0.2023, 0.1994, 0.2010], device=imgs.device).view(1, 3, 1, 1)
+        mean = torch.tensor([0.4914, 0.4822, 0.4465], device=img.device).view(1, 3, 1, 1)
+        std = torch.tensor([0.2023, 0.1994, 0.2010], device=img.device).view(1, 3, 1, 1)
         return (img - mean) / std
                
     def project_onto_tangent(self, w, d):
