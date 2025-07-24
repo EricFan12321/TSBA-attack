@@ -110,11 +110,8 @@ class LineWalker:
 
     def try_update(self, model, x, label, direction):
         x_new = x + self.eta * direction
-        if self.is_adversarial(model, x_new, label):
-            return x_new.detach(), True
-        else:
-            return x.detach(), False
-
+        return x_new
+               
     def is_close_to_boundary(self, model, x, x_orig, label):
         d = x_orig - x
         if torch.norm(d) < 1e-10:
@@ -142,19 +139,19 @@ class LineWalker:
             d_proj = self.project_onto_tangent(w, d)
             direction = d_proj / (torch.norm(d_proj) + 1e-10)
 
-            if torch.norm(d_proj) < self.epsilon_proj or not self.is_adversarial(model, x, label):
-                if self.is_close_to_boundary(model, x, x_orig, label):
-                    break
+            if torch.norm(d_proj) < self.epsilon_proj or not self.is_adversarial(model, x_probe, label):
+                # if self.is_close_to_boundary(model, x, x_orig, label):
+                #     break
                 x = self.binary_search(model, x, x_orig, label)
-
                 if self.check_budget() < self.min_neighbors:
                     break
-
                 w, _ = self.estimate_boundary(model, x, label)
                 d_proj = self.project_onto_tangent(w, d)
                 direction = d_proj / (torch.norm(d_proj) + 1e-10)
 
-            x, _ = self.try_update(model, x, label, direction)
+            x_probe = self.try_update(model, x, label, direction)
+            if self.is_adversarial(model, x_probe, label):
+                x = x_probe.detach()
 
         return x.detach(), self.queries
 
