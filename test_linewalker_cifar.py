@@ -90,7 +90,7 @@ for i in range(len(images)):
     query_list = []
 
     for run in range(num_runs):
-        attack = LineWalker(max_queries=max_queries, sigma1=0.1, sigma2=0.05, num_neighbors=100, device=device)
+        attack = LineWalker(max_queries=max_queries, sigma1=0.2, sigma2=0.1, num_neighbors=100, device=device)
         x_adv, used_queries = attack.run(model, img, label)
         pred_adv = model(normalize(x_adv)).argmax(dim=1)
 
