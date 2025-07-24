@@ -1,4 +1,7 @@
 import torch
+import matplotlib
+matplotlib.use('Agg')
+import os
 import torchvision
 import torchvision.transforms as transforms
 from torchvision.models import resnet18
@@ -20,7 +23,29 @@ def normalize(imgs):
     std = torch.tensor([0.2023, 0.1994, 0.2010], device=imgs.device).view(1, 3, 1, 1)
     return (imgs - mean) / std
 
+def denormalize(imgs):
+    mean = torch.tensor([0.5, 0.5, 0.5], device=imgs.device).view(1, 3, 1, 1)
+    std = torch.tensor([0.5, 0.5, 0.5], device=imgs.device).view(1, 3, 1, 1)
+    return imgs * std + mean
 
+def save_comparison(orig_img, adv_img, orig_label, adv_label, sample_idx, run_idx, save_dir="adv_examples"):
+    os.makedirs(save_dir, exist_ok=True)
+    # Denormalize
+    orig_img = denormalize(orig_img).squeeze(0).detach().cpu().numpy().transpose(1,2,0)
+    adv_img = denormalize(adv_img).squeeze(0).detach().cpu().numpy().transpose(1,2,0)
+    orig_img = np.clip(orig_img, 0, 1)
+    adv_img = np.clip(adv_img, 0, 1)
+    # Plot and save
+    fig, axs = plt.subplots(1, 2, figsize=(6,3))
+    axs[0].imshow(orig_img)
+    axs[0].set_title(f"Original (class {orig_label})")
+    axs[0].axis('off')
+    axs[1].imshow(adv_img)
+    axs[1].set_title(f"Adversarial (class {adv_label})")
+    axs[1].axis('off')
+    plt.tight_layout()
+    plt.savefig(os.path.join(save_dir, f"sample_{sample_idx}_run_{run_idx}_orig_vs_adv.png"))
+    plt.close(fig)
 
 # ------------------------------------Configuration -------------------------------------------
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -99,6 +124,8 @@ for i in range(len(images)):
         query_list.append(used_queries)
 
         print(f"Run {run + 1} - Sample {i}: True = {label.item()}, Adv = {pred_adv.item()}, Queries = {used_queries}, Success = {success}")
+        if run == 0:
+            save_comparison(img, x_adv, label.item(), pred_adv.item(), i, run)
 
     print(f">>> Sample {i} — Success Rate = {img_success}/{num_runs}, Avg Queries = {np.mean(query_list):.1f}\n")
     overall_success += img_success
