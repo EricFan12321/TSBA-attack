@@ -4,6 +4,7 @@ import torchvision.transforms as transforms
 from torchvision.models import resnet18
 import numpy as np
 import random
+import eagerpy as ep
 import csv
 import foolbox as fb
 from LineWalker import LineWalker  # Make sure your LineWalker class is saved in linewalker.py
@@ -47,8 +48,9 @@ total = 0
 with torch.no_grad():
     for images, labels in testloader:
         images, labels = images.to(device), labels.to(device)
-        preds = fmodel(images.cpu().numpy()).argmax(axis=1)
-        preds = torch.from_numpy(preds).to(device)
+        images_ep = ep.astensor(images)
+        preds = fmodel(images_ep).argmax(axis=1)
+        preds = torch.tensor(preds.raw, device=device)
         total += labels.size(0)
         correct += (preds == labels).sum().item()
 accuracy = 100 * correct / total
