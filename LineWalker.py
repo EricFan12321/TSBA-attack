@@ -36,17 +36,19 @@ class LineWalker:
         self.tolerance = tolerance
         self.device = device
 
-    def __call__(self, fmodel, images, labels):
+
+    def __call__(self, model, image, label):          # apply attack on a single image
         adv_examples = []
         for x, y in zip(images, labels):
-            x_adv, _ = self.run(fmodel, x.unsqueeze(0).to(self.device), y.to(self.device))
+            x_adv, _ = self.run(model, x.unsqueeze(0).to(self.device), y.to(self.device))
             adv_examples.append(x_adv)
         return torch.cat(adv_examples, dim=0)
-
-    def predict(self, fmodel, x):
-        with torch.no_grad():
-            return fmodel(x).argmax(1)
-
+               
+    def normalize(imgs):
+        mean = torch.tensor([0.4914, 0.4822, 0.4465], device=imgs.device).view(1, 3, 1, 1)
+        std = torch.tensor([0.2023, 0.1994, 0.2010], device=imgs.device).view(1, 3, 1, 1)
+        return (imgs - mean) / std
+               
     def project_onto_tangent(self, w, d):
         w_flat = w.view(-1)
         d_flat = d.view(-1)
@@ -54,9 +56,9 @@ class LineWalker:
         proj = d - w * w_dot_d / (w_flat.norm()**2 + 1e-10)
         return proj
 
-    def get_initial_adv(self, fmodel, x_orig, label):
+    def get_initial_adv(self, model, x_orig, label):
         x = x_orig.clone().detach().to(self.device)
-        while not self.is_adversarial(fmodel, x, label):
+        while not self.is_adversarial(model, x, label):
             if self.queries >= self.max_queries:
                 break
             delta = self.sigma1 * torch.randn_like(x).to(self.device)
@@ -66,11 +68,11 @@ class LineWalker:
     def check_budget(self):
         return self.max_queries - self.queries
 
-    def is_adversarial(self, fmodel, x, label):
+    def is_adversarial(self, model, x, label):
         self.queries += 1
-        return self.predict(fmodel, x) != label
+        return  model(normalize(image)).argmax(dim=1) != label
 
-    def binary_search(self, fmodel, x_adv, x_orig, label, max_steps=50, tolerance=1e-5):
+    def binary_search(self, model, x_adv, x_orig, label, max_steps=50, tolerance=1e-5):
         low, high = 0.0, 1.0
         steps = 0
         while steps < max_steps:
@@ -79,7 +81,7 @@ class LineWalker:
             mid = (low + high) / 2.0
             x_mid = (1 - mid) * x_orig + mid * x_adv
             steps += 1
-            if self.is_adversarial(fmodel, x_mid, label):
+            if self.is_adversarial(model, x_mid, label):
                 high = mid
             else:
                 low = mid
@@ -88,13 +90,13 @@ class LineWalker:
         x_boundary = (1 - high) * x_orig + high * x_adv
         return x_boundary
 
-    def estimate_boundary(self, fmodel, x_center, label):
+    def estimate_boundary(self, model, x_center, label):
         num_neighbors = min(self.num_neighbors, self.check_budget())
         neighbors = x_center + self.sigma2 * torch.randn(num_neighbors, *x_center.shape[1:]).to(self.device)
 
         labels = []
         for x in neighbors:
-            labels.append(int(self.is_adversarial(fmodel, x.unsqueeze(0), label)))
+            labels.append(int(self.is_adversarial(model, x.unsqueeze(0), label)))
 
         x_flat = neighbors.view(num_neighbors, -1).cpu().numpy()
         y_flat = np.array(labels)
@@ -109,53 +111,53 @@ class LineWalker:
 
         return w, neighbors
 
-    def try_update(self, fmodel, x, label, direction):
+    def try_update(self, model, x, label, direction):
         x_new = x + self.eta * direction
-        if self.is_adversarial(fmodel, x_new, label):
+        if self.is_adversarial(model, x_new, label):
             return x_new.detach(), True
         else:
             return x.detach(), False
 
-    def is_close_to_boundary(self, fmodel, x, x_orig, label):
+    def is_close_to_boundary(self, model, x, x_orig, label):
         d = x_orig - x
         if torch.norm(d) < 1e-10:
             return True
         probe = x + self.sigma3 * d / torch.norm(d)
         self.queries += 1
-        return not self.is_adversarial(fmodel, probe, label)
+        return not self.is_adversarial(model, probe, label)
 
-    def run(self, fmodel, x_orig, label):
+    def run(self, model, x_orig, label):
         x = x_orig.clone().detach().to(self.device)
         self.queries = 0
 
-        x = self.get_initial_adv(fmodel, x, label)
+        x = self.get_initial_adv(model, x, label)
 
-        if not self.is_adversarial(fmodel, x, label):
+        if not self.is_adversarial(model, x, label):
             print("Failed to find initial adversarial example within query budget.")
             return x_orig.detach(), self.queries
 
-        x = self.binary_search(fmodel, x, x_orig, label)
+        x = self.binary_search(model, x, x_orig, label)
 
-        w, _ = self.estimate_boundary(fmodel, x, label)
+        w, _ = self.estimate_boundary(model, x, label)
 
         for t in range(self.max_iter):
             d = x_orig - x
             d_proj = self.project_onto_tangent(w, d)
             direction = d_proj / (torch.norm(d_proj) + 1e-10)
 
-            if torch.norm(d_proj) < self.epsilon_proj or not self.is_adversarial(fmodel, x, label):
-                if self.is_close_to_boundary(fmodel, x, x_orig, label):
+            if torch.norm(d_proj) < self.epsilon_proj or not self.is_adversarial(model, x, label):
+                if self.is_close_to_boundary(model, x, x_orig, label):
                     break
-                x = self.binary_search(fmodel, x, x_orig, label)
+                x = self.binary_search(model, x, x_orig, label)
 
                 if self.check_budget() < self.min_neighbors:
                     break
 
-                w, _ = self.estimate_boundary(fmodel, x, label)
+                w, _ = self.estimate_boundary(model, x, label)
                 d_proj = self.project_onto_tangent(w, d)
                 direction = d_proj / (torch.norm(d_proj) + 1e-10)
 
-            x, _ = self.try_update(fmodel, x, label, direction)
+            x, _ = self.try_update(model, x, label, direction)
 
         return x.detach(), self.queries
 
