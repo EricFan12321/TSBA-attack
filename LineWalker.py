@@ -38,16 +38,13 @@ class LineWalker:
 
 
     def __call__(self, model, image, label):          # apply attack on a single image
-        adv_examples = []
-        for x, y in zip(images, labels):
-            x_adv, _ = self.run(model, x.unsqueeze(0).to(self.device), y.to(self.device))
-            adv_examples.append(x_adv)
-        return torch.cat(adv_examples, dim=0)
+        x_adv, _ = self.run(model, image.to(self.device), label.to(self.device))
+        return 
                
-    def normalize(imgs):
+    def normalize(img):
         mean = torch.tensor([0.4914, 0.4822, 0.4465], device=imgs.device).view(1, 3, 1, 1)
         std = torch.tensor([0.2023, 0.1994, 0.2010], device=imgs.device).view(1, 3, 1, 1)
-        return (imgs - mean) / std
+        return (img - mean) / std
                
     def project_onto_tangent(self, w, d):
         w_flat = w.view(-1)
@@ -70,7 +67,7 @@ class LineWalker:
 
     def is_adversarial(self, model, x, label):
         self.queries += 1
-        return  model(self.normalize(image)).argmax(dim=1) != label
+        return  model(self.normalize(x)).argmax(dim=1) != label
 
     def binary_search(self, model, x_adv, x_orig, label, max_steps=50, tolerance=1e-5):
         low, high = 0.0, 1.0
