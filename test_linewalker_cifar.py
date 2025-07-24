@@ -47,7 +47,8 @@ total = 0
 with torch.no_grad():
     for images, labels in testloader:
         images, labels = images.to(device), labels.to(device)
-        preds = fmodel(images).argmax(dim=1)
+        preds = fmodel(images.cpu().numpy()).argmax(axis=1)
+        preds = torch.from_numpy(preds).to(device)
         total += labels.size(0)
         correct += (preds == labels).sum().item()
 accuracy = 100 * correct / total
