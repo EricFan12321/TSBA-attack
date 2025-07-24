@@ -47,10 +47,9 @@ total = 0
 with torch.no_grad():
     for images, labels in testloader:
         images, labels = images.to(device), labels.to(device)
-        outputs = fmodel(images)
-        _, predicted = torch.max(outputs.data, 1)
+        preds = fmodel(images).argmax(dim=1)
         total += labels.size(0)
-        correct += (predicted == labels).sum().item()
+        correct += (preds == labels).sum().item()
 accuracy = 100 * correct / total
 print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 
@@ -64,7 +63,7 @@ for images, labels in testloader:
     images = images.to(device)
     labels = labels.to(device)
 
-    preds = model(images).argmax(dim=1)
+    preds = fmodel(images).argmax(dim=1)
     for img, label, pred in zip(images, labels, preds):
         if pred == label and class_count[label] == 0:
             selected_images.append(img)
