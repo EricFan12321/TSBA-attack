@@ -15,10 +15,11 @@ torch.manual_seed(0)
 np.random.seed(0)
 random.seed(0)
 
-# def normalize(imgs):
-#     mean = torch.tensor([0.5, 0.5, 0.5], device=imgs.device).view(1, 3, 1, 1)
-#     std = torch.tensor([0.5, 0.5, 0.5], device=imgs.device).view(1, 3, 1, 1)
-#     return (imgs - mean) / std
+def normalize(imgs):
+    mean = torch.tensor([0.4914, 0.4822, 0.4465], device=imgs.device).view(1, 3, 1, 1)
+    std = torch.tensor([0.2023, 0.1994, 0.2010], device=imgs.device).view(1, 3, 1, 1)
+    return (imgs - mean) / std
+
 
 
 # ------------------------------------Configuration -------------------------------------------
@@ -31,8 +32,8 @@ max_queries = 5000
 model = torch.hub.load('chenyaofo/pytorch-cifar-models', 'cifar10_resnet20', pretrained=True)
 model = model.to(device)
 model.eval()
-# Wrap model in Foolbox
-fmodel = fb.PyTorchModel(model, bounds=(0, 1), preprocessing=dict(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5]))
+# # Wrap model in Foolbox
+# fmodel = fb.PyTorchModel(model, bounds=(0, 1), preprocessing=dict(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5]))
 
 #--------------------------------------Dataset--------------------------------------------------
 # Prepare CIFAR-10 test images
@@ -48,9 +49,7 @@ total = 0
 with torch.no_grad():
     for images, labels in testloader:
         images, labels = images.to(device), labels.to(device)
-        images_ep = ep.astensor(images)
-        preds = fmodel(images_ep).argmax(axis=1)
-        preds = torch.tensor(preds.raw, device=device)
+        preds = model(normalize(images)).argmax(dim=1)
         total += labels.size(0)
         correct += (preds == labels).sum().item()
 accuracy = 100 * correct / total
@@ -65,8 +64,7 @@ class_count = [0] * 10
 for images, labels in testloader:
     images = images.to(device)
     labels = labels.to(device)
-
-    preds = fmodel(images).argmax(dim=1)
+    preds = model(normalize(images)).argmax(dim=1)
     for img, label, pred in zip(images, labels, preds):
         if pred == label and class_count[label] == 0:
             selected_images.append(img)
