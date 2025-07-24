@@ -91,8 +91,8 @@ for i in range(len(images)):
 
     for run in range(num_runs):
         attack = LineWalker(max_queries=max_queries, sigma1=0.1, sigma2=0.05, num_neighbors=100, device=device)
-        x_adv, used_queries = attack.run(fmodel, normalize(img), label)
-        pred_adv = model(normalize(x_adv)).argmax(1)
+        x_adv, used_queries = attack.run(fmodel, img, label)
+        pred_adv = fmodel(x_adv).argmax(1)
 
         success = pred_adv.item() != label.item()
         img_success += int(success)
