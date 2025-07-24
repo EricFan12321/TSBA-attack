@@ -41,7 +41,7 @@ class LineWalker:
         x_adv, _ = self.run(model, image.to(self.device), label.to(self.device))
         return 
                
-    def normalize(img):
+    def normalize(self, img):
         mean = torch.tensor([0.4914, 0.4822, 0.4465], device=imgs.device).view(1, 3, 1, 1)
         std = torch.tensor([0.2023, 0.1994, 0.2010], device=imgs.device).view(1, 3, 1, 1)
         return (img - mean) / std
