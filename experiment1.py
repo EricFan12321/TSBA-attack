@@ -190,17 +190,28 @@ print(adversarial_image.shape) # [1, 3, 32, 32]
 # Pick the index you want to visualize
 index = 0
 
-#Convert tensors to numpy arrays for matplotlib (assume single image)
-orig_img = img_batch[0].detach().cpu().numpy()  # [3,32,32]
-adv_img = adversarial[0].detach().cpu().numpy() # [3,32,32]
+# #Convert tensors to numpy arrays for matplotlib (assume single image)
+# orig_img = img_batch[0].detach().cpu().numpy()  # [3,32,32]
+# adv_img = adversarial[0].detach().cpu().numpy() # [3,32,32]
 
-# For matplotlib: [C,H,W] -> [H,W,C], and clip to valid range [0,1]
-adv_img = adv_img[0]
-print("adv_img shape:", adv_img.shape)
-orig_img = np.transpose(orig_img, (1, 2, 0))
-adv_img = np.transpose(adv_img, (1, 2, 0))
-orig_img = np.clip(orig_img, 0, 1)
-adv_img = np.clip(adv_img, 0, 1)
+# # For matplotlib: [C,H,W] -> [H,W,C], and clip to valid range [0,1]
+# adv_img = adv_img[0]
+# print("adv_img shape:", adv_img.shape)
+# orig_img = np.transpose(orig_img, (1, 2, 0))
+# adv_img = np.transpose(adv_img, (1, 2, 0))
+# orig_img = np.clip(orig_img, 0, 1)
+# adv_img = np.clip(adv_img, 0, 1)
+
+# 1. Get the original and adversarial image tensors
+orig_img_tensor = img_batch[0].detach().cpu()                 # [3,32,32]
+adv_img_tensor = adversarial[0].detach().cpu()                # [3,32,32]
+
+# 2. Convert to numpy for plotting
+orig_img_np = np.transpose(orig_img_tensor.numpy(), (1, 2, 0))
+adv_img_np = np.transpose(adv_img_tensor.numpy()[0], (1, 2, 0))
+orig_img_np = np.clip(orig_img_np, 0, 1)
+adv_img_np = np.clip(adv_img_np, 0, 1)
+
 
 # Predict labels using the model
 model.eval()
@@ -220,12 +231,12 @@ cifar10_classes = [
 # Plot side by side
 plt.figure(figsize=(7,3))
 plt.subplot(1,2,1)
-plt.imshow(orig_img)
+plt.imshow(orig_img_np)
 plt.title(f"Original\nPred: {cifar10_classes[orig_pred]} ({orig_pred})")
 plt.axis("off")
 
 plt.subplot(1,2,2)
-plt.imshow(adv_img)
+plt.imshow(adv_img_np)
 plt.title(f"Adversarial\nPred: {cifar10_classes[adv_pred]} ({adv_pred})")
 plt.axis("off")
 
