@@ -197,6 +197,8 @@ adv_img = adversarial[0].detach().cpu().numpy() # [3,32,32]
 # For matplotlib: [C,H,W] -> [H,W,C], and clip to valid range [0,1]
 orig_img = orig_img[0]
 adv_img = adv_img[0]
+print("orig_img shape:", orig_img.shape)
+print("adv_img shape:", adv_img.shape)
 orig_img = np.transpose(orig_img, (1, 2, 0))
 adv_img = np.transpose(adv_img, (1, 2, 0))
 orig_img = np.clip(orig_img, 0, 1)
