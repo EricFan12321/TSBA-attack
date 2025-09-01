@@ -173,6 +173,7 @@ attack_hsj = HopSkipJumpAttack()
 img_batch = unnormalized_images[0:1].to(device)
 label_batch = labels[0:1].to(device)
 adversarial = attack_hsj(fmodel, img_batch, label_batch, epsilons=None)
+print(adversarial.shape)  # [1, 3, 32, 32]
 
 
 # # Run Boundary Attack
@@ -183,6 +184,55 @@ adversarial = attack_hsj(fmodel, img_batch, label_batch, epsilons=None)
 # attack_lw = LineWalker()
 # adv_lw = attack_lw(fmodel, images, labels.to(device))
 
+
+# Illustration------------------------------------------------------------------------------------------------
+# Pick the index you want to visualize
+index = 0
+
+#Convert tensors to numpy arrays for matplotlib (assume single image)
+orig_img = img_batch[0].detach().cpu().numpy()  # [3,32,32]
+adv_img = adversarial[0].detach().cpu().numpy() # [3,32,32]
+
+# For matplotlib: [C,H,W] -> [H,W,C], and clip to valid range [0,1]
+orig_img = np.transpose(orig_img, (1, 2, 0))
+adv_img = np.transpose(adv_img, (1, 2, 0))
+orig_img = np.clip(orig_img, 0, 1)
+adv_img = np.clip(adv_img, 0, 1)
+
+# Predict labels using the model
+model.eval()
+with torch.no_grad():
+    orig_pred = model(orig_img_tensor.unsqueeze(0).to(device)).argmax(1).item()
+    adv_pred = model(adv_img_tensor.unsqueeze(0).to(device)).argmax(1).item()
+
+# CIFAR-10 class names
+cifar10_classes = [
+    'airplane', 'automobile', 'bird', 'cat', 'deer',
+    'dog', 'frog', 'horse', 'ship', 'truck'
+]
+
+
+
+
+# Plot side by side
+plt.figure(figsize=(7,3))
+plt.subplot(1,2,1)
+plt.imshow(orig_img)
+plt.title(f"Original\nPred: {cifar10_classes[orig_pred]} ({orig_pred})")
+plt.axis("off")
+
+plt.subplot(1,2,2)
+plt.imshow(adv_img)
+plt.title(f"Adversarial\nPred: {cifar10_classes[adv_pred]} ({adv_pred})")
+plt.axis("off")
+
+plt.tight_layout()
+plt.savefig("comparison.png")
+plt.show()
+
+# Optionally, save as individual files
+plt.imsave("original.png", orig_img)
+plt.imsave("adversarial.png", adv_img)
 
 
 
