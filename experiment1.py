@@ -173,7 +173,8 @@ attack_hsj = HopSkipJumpAttack()
 img_batch = unnormalized_images[0:1].to(device)
 label_batch = labels[0:1].to(device)
 adversarial = attack_hsj(fmodel, img_batch, label_batch, epsilons=None)
-print(adversarial.shape)  # [1, 3, 32, 32]
+adversarial_image = adversarial[0]
+print(adversarial_image.shape) # [1, 3, 32, 32]
 
 
 # # Run Boundary Attack
