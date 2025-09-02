@@ -14,6 +14,20 @@ from collections import defaultdict
 from LineWalker import LineWalker
 
 
+
+#-----------------------Dataset(Imagenet)-------------------------------------------------
+# ---------------- 1.  Pre-processing ----------------
+transform = T.Compose([
+    T.Resize(256),
+    T.CenterCrop(224),
+    T.ToTensor(),                      # keeps pixel range in [0,1]
+])
+
+root = "/imagenet"        # folder with 10 sub-dirs
+valset  = ImageFolder(root, transform=transform)
+loader  = DataLoader(valset, batch_size=1, shuffle=True, num_workers=4)
+
+
 #--------------------Models---------------------------------------------------------------
 # Standard model
 model_std    = load_model('Standard_R50', dataset='imagenet', threat_model='Linf')
@@ -26,7 +40,7 @@ model_rs = load_model('Salman2020Do_R50', dataset='imagenet', threat_model='Linf
 fmodel_std = PyTorchModel(model_std, bounds=(0, 1))
 fmodel_adv = PyTorchModel(model_pgd, bounds=(0, 1))
 fmodel_rs = PyTorchModel(model_rs, bounds=(0, 1))
-
+#--------------------Verify the accuracy of models---------------------------------------------------------------
 
 #-----------------------Dataset(Imagenet)-------------------------------------------------
 # ---------------- 1.  Pre-processing ----------------
