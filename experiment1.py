@@ -166,11 +166,14 @@ for cls in sorted(class_distribution):
 mean = torch.tensor([0.4914, 0.4822, 0.4465]).reshape(1, 3, 1, 1)
 std = torch.tensor([0.2023, 0.1994, 0.2010]).reshape(1, 3, 1, 1)
 unnormalized_images = images * std + mean
+unnormalized_images = torch.clamp(unnormalized_images, 0, 1)
+print("unnormalized images shape:", unnormalized_images.shape)  # Should print (100, 3, 32, 32)
 
 #----------------------------------------Run Attacks------------------------------------------------------------
 # Run HSJ
 attack_hsj = HopSkipJumpAttack()
 img_batch = unnormalized_images[0:1].to(device)
+print("img_batch shape:", img_batch.shape)  # Should print (1, 3, 32, 32)
 label_batch = labels[0:1].to(device)
 adversarial = attack_hsj(fmodel, img_batch, label_batch, epsilons=None)
 adversarial_image = adversarial[0]
