@@ -46,48 +46,41 @@ all_classes = list({label for _, label in valset.samples})
 import random
 chosen_classes = random.sample(all_classes, 10)
 print(f"Chosen classes: {chosen_classes}")
-target_per_cls  = 10                  # 10 images per class → 100 total
-collector       = {c: [] for c in chosen_classes}
-count           = defaultdict(int)
+
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 # ---------------- 3.  Collect -----------------------
+target_per_cls  = 10                  # 10 images per class → 100 total
+collector       = {c: [] for c in chosen_classes}
+count           = defaultdict(int)
 with torch.no_grad():
     for img, lbl in loader:
         cls = lbl.item()
-
         # skip if not in our class list or already full
         if cls not in chosen_classes or count[cls] >= target_per_cls:
             continue
-
         img = img.to(DEVICE)
-
         # batch dim = 1, squeeze → (3,224,224) for storage
         img_no_batch = img.squeeze(0)
-
         # ---------- check prediction correctness ----------
         if (model_std(img).argmax(1).item() == cls and
             model_pgd(img).argmax(1).item() == cls and
             model_rs(img).argmax(1).item()  == cls):
-
             collector[cls].append(img_no_batch.cpu())
             count[cls] += 1
-
             # exit early when all classes reach target
             if all(cnt >= target_per_cls for cnt in count.values()):
                 break
 
 # ---------------- 4.  Verify & stack ----------------
 print("Images collected per class:", dict(count))
-
 # ensure we really have 10 × 10
 assert all(count[c] == target_per_cls for c in chosen_classes), \
        "Some class does not have 10 images!"
 
 images = torch.cat([torch.stack(collector[c]) for c in chosen_classes], dim=0)
 labels = torch.tensor([c for c in chosen_classes for _ in range(target_per_cls)])
-
 print("Dataset ready:", images.shape)     # (100, 3, 224, 224)
 
 
