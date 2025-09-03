@@ -216,6 +216,10 @@ orig_img_np = np.clip(orig_img_np, 0, 1)
 adv_img_np = np.clip(adv_img_np, 0, 1)
 
 
+print("orig_img_tensor shape:", orig_img_tensor.shape) #add unsquezee(0) only when its shape is [3,32,32]
+print("adv_img_tensor shape:", adv_img_tensor.shape) #add unsquezee(0) only when its shape is [3,32,32]
+
+
 # Predict labels using the model
 model.eval()
 with torch.no_grad():
