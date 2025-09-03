@@ -1,5 +1,5 @@
 Checking GPU availability with nvidia-smi:
-Wed Jul 16 20:11:19 2025       
+Fri Jul 18 19:14:16 2025       
 +---------------------------------------------------------------------------------------+
 | NVIDIA-SMI 535.216.03             Driver Version: 535.216.03   CUDA Version: 12.2     |
 |-----------------------------------------+----------------------+----------------------+
@@ -7,8 +7,8 @@ Wed Jul 16 20:11:19 2025
 | Fan  Temp   Perf          Pwr:Usage/Cap |         Memory-Usage | GPU-Util  Compute M. |
 |                                         |                      |               MIG M. |
 |=========================================+======================+======================|
-|   0  NVIDIA A100-SXM4-80GB          On  | 00000000:47:00.0 Off |                    0 |
-| N/A   27C    P0              61W / 400W |      0MiB / 81920MiB |      0%      Default |
+|   0  NVIDIA A100-SXM4-80GB          On  | 00000000:90:00.0 Off |                    0 |
+| N/A   31C    P0              59W / 400W |      0MiB / 81920MiB |      0%      Default |
 |                                         |                      |             Disabled |
 +-----------------------------------------+----------------------+----------------------+
                                                                                          
@@ -19,3 +19,10 @@ Wed Jul 16 20:11:19 2025
 |=======================================================================================|
 |  No running processes found                                                           |
 +---------------------------------------------------------------------------------------+
+Starting experiment3.py main loop
+Found 1 images in data/experiment3_data
+
+▶ Processing bear_in_forest.jpg (bear_flip)
+Loaded image.
+Starting LineWalkerAttack...
+Error on bear_in_forest.jpg: 'PosixPath' object has no attribute 'unsqueeze'

@@ -4,3 +4,5 @@ imagenette2-320.tgz
 /keys/
 linewalker-vision.json
 /data/imagenet/
+/models/
+/__pycache__/

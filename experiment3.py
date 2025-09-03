@@ -6,20 +6,24 @@ vision_robustness/
 ├── out/                   # adversarial images + logs
 └── vision_linewalker.py   # <‑‑‑ this file
 """
-
+from __future__ import annotations
 import os, io, time, csv, json
 import numpy as np
 
-from __future__ import annotations
 from pathlib import Path
 from typing import List, Tuple, Callable
 from PIL import Image
 from google.cloud import vision  # type: ignore
 from LineWalker import LineWalker  # local import to avoid heavy deps if not used
 
+from robustbench.utils import load_model
+from foolbox import PyTorchModel
+
+model_std = load_model('Standard_R50', dataset='imagenet', threat_model='Linf')
+fmodel = PyTorchModel(model_std, bounds=(0, 1))
 # ---------- CONFIG ---------------------------------------------------------
-DATA_DIR = Path("data")   # the path of images is 'data'
-OUT_DIR = Path("out")     # the path of ouput is 'out'
+DATA_DIR = Path("./data/experiment3_data")   # the path of images is 'data'
+OUT_DIR = Path("./data/experiment3_out")     # the path of ouput is 'out'
 OUT_DIR.mkdir(exist_ok=True)              
 
 QUERY_BUDGET = 1500           # 1500 queries per image
@@ -79,7 +83,17 @@ def query_vision(image_arr: np.ndarray) -> tuple[list[str], float]:
     labels = [ann.description for ann in response.label_annotations]
     print(f"Labels received: {labels}")
     return labels, latency
-
+def make_success_fn(positive_keywords, negative_keywords):
+    """
+    Returns a function that takes a list of labels and returns True if:
+    - Any positive keyword is present in labels
+    - AND none of the negative keywords is present in labels
+    """
+    def success_fn(labels):
+        has_positive = any(pk in labels for pk in positive_keywords) if positive_keywords else True
+        has_negative = any(nk in labels for nk in negative_keywords) if negative_keywords else False
+        return has_positive and not has_negative
+    return success_fn
 def attack_one(image_path: Path, scenario_id: str, log_writer) -> None:
     print(f"\n▶ Processing {image_path.name} ({scenario_id})")
     x_orig = load_image(image_path)
@@ -107,6 +121,7 @@ def attack_one(image_path: Path, scenario_id: str, log_writer) -> None:
 
 if __name__ == "__main__":
     print("Starting experiment3.py main loop")
+    labels = ["bear"]  # or whatever label is appropriate for the image/scenario
     OUT_DIR.mkdir(exist_ok=True)
     with open(OUT_DIR / "run_log.csv", "w", newline="") as log_f:
         log_writer = csv.writer(log_f)
