@@ -224,7 +224,7 @@ print("adv_img_tensor shape:", adv_img_tensor.shape) #add unsquezee(0) only when
 model.eval()
 with torch.no_grad():
     orig_pred = model(orig_img_tensor.unsqueeze(0).to(device)).argmax(1).item()
-    adv_pred = model(adv_img_tensor.unsqueeze(0).to(device)).argmax(1).item()
+    adv_pred = model(adv_img_tensor.to(device)).argmax(1).item()
 
 # CIFAR-10 class names
 cifar10_classes = [
