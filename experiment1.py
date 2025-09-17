@@ -10,12 +10,11 @@ import torchvision.transforms as transforms
 import numpy as np
 import matplotlib.pyplot as plt
 import random
-from collections import Counter
 
+from collections import Counter
 from foolbox import PyTorchModel, accuracy, samples
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from LineWalker import LineWalker
-
 
 # Set device
 device = torch.device("cuda" if torch.cuda.is_available() else "CPU")
@@ -24,10 +23,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "CPU")
 #----------------------------------------Dataset------------------------------------------------------------------
 # CIFAR10-------------------------------------------------------------------
 batch_size = 256
-transform = transforms.Compose([
-    transforms.ToTensor(),
-    transforms.Normalize(mean=[0.4914, 0.4822, 0.4465], std=[0.2023, 0.1994, 0.2010]),
-])
+transform = transforms.ToTensor() # <-- Only unnormalized
 testset = torchvision.datasets.CIFAR10(root='./data', train=False, download=True, transform=transform)
 testloader = torch.utils.data.DataLoader(
     testset,
@@ -35,6 +31,16 @@ testloader = torch.utils.data.DataLoader(
     shuffle=False,
     num_workers=4
 )
+
+# Normalization parameters for CIFAR-10-----------------------------------------
+mean = torch.tensor([0.4914, 0.4822, 0.4465], device=device).reshape(1, 3, 1, 1)
+std = torch.tensor([0.2023, 0.1994, 0.2010], device=device).reshape(1, 3, 1, 1)
+
+def normalize(imgs):
+    # imgs: [N, 3, 32, 32] or [3, 32, 32], device must match model
+    return (imgs - mean) / std
+
+
 
 #----------------------------------------Model---------------------------------------------------------------------
 # Resnet20 for CIFAR-10----------------------------------------------------
@@ -57,8 +63,7 @@ total = 0
 with torch.no_grad():
     for images, labels in testloader:
         images, labels = images.to(device), labels.to(device)
-        outputs = model(images)
-        _, predicted = torch.max(outputs.data, 1)
+        predicted = model(normalize(images)).argmax(1) 
         total += labels.size(0)
         correct += (predicted == labels).sum().item()
 accuracy = 100 * correct / total
@@ -79,7 +84,7 @@ with torch.no_grad():
             break
         imgs = imgs.to(device)
         labels = labels.to(device)
-        predictions = model(imgs).argmax(1)  # shape: [batch_size]
+        predictions = model(normalize(imgs)).argmax(1)  # Model expects normalized input
         for img, label, pred in zip(imgs, labels, predictions):
             if pred == label:
                 class_idx = label.item()
@@ -162,23 +167,27 @@ for cls in sorted(class_distribution):
 
 # print(f"Selected {len(selected_indices)} images from {len(selected_classes)} classes.")
 
-# #----------------Unnormalize images--------------------------------
-mean = torch.tensor([0.4914, 0.4822, 0.4465]).reshape(1, 3, 1, 1)
-std = torch.tensor([0.2023, 0.1994, 0.2010]).reshape(1, 3, 1, 1)
-unnormalized_images = images * std + mean
-unnormalized_images = torch.clamp(unnormalized_images, 0, 1)
-print("unnormalized images shape:", unnormalized_images.shape)  # Should print (100, 3, 32, 32)
+
 
 #----------------------------------------Run Attacks------------------------------------------------------------
-# Run HSJ
-attack_hsj = HopSkipJumpAttack()
-img_batch = unnormalized_images[0:1].to(device)
-print("img_batch shape:", img_batch.shape)  # Should print (1, 3, 32, 32)
-label_batch = labels[0:1].to(device)
-adversarial = attack_hsj(fmodel, img_batch, label_batch, epsilons=None)
-adversarial_image = adversarial[0]
-print(adversarial_image.shape) # [1, 3, 32, 32]
 
+# Choose one image
+img_single = images[0:1].to(device)  # shape [1, 3, 32, 32], unnormalized
+label_single = labels[0:1].to(device)
+
+# Run HSJ on one image
+attack_hsj = HopSkipJumpAttack()
+adv = attack_hsj(fmodel, img_single, label_single, epsilons=None)
+
+
+pred_orig = model(normalize(img_single)).argmax(1)
+pred_adv = model(normalize(adv)).argmax(1)
+
+
+# Print the original label and 
+print("The true label of the chosen image is: ", label_single.item())
+print("The predicted label of the orginal image is: ", pred_orig)
+print("The predicted label of the adversarial image is: ", pred_adv)
 
 # # Run Boundary Attack
 # attack_ba = BoundaryAttack()
@@ -205,55 +214,55 @@ index = 0
 # orig_img = np.clip(orig_img, 0, 1)
 # adv_img = np.clip(adv_img, 0, 1)
 
-# 1. Get the original and adversarial image tensors
-orig_img_tensor = img_batch[0].detach().cpu()                 # [3,32,32]
-adv_img_tensor = adversarial[0].detach().cpu()                # [3,32,32]
+# # 1. Get the original and adversarial image tensors
+# orig_img_tensor = img_batch[0].detach().cpu()                 # [3,32,32]
+# adv_img_tensor = adversarial[0].detach().cpu()                # [3,32,32]
 
-# 2. Convert to numpy for plotting
-orig_img_np = np.transpose(orig_img_tensor.numpy(), (1, 2, 0))
-adv_img_np = np.transpose(adv_img_tensor.numpy()[0], (1, 2, 0))
-orig_img_np = np.clip(orig_img_np, 0, 1)
-adv_img_np = np.clip(adv_img_np, 0, 1)
-
-
-print("orig_img_tensor shape:", orig_img_tensor.shape) #add unsquezee(0) only when its shape is [3,32,32]
-print("adv_img_tensor shape:", adv_img_tensor.shape) #add unsquezee(0) only when its shape is [3,32,32]
+# # 2. Convert to numpy for plotting
+# orig_img_np = np.transpose(orig_img_tensor.numpy(), (1, 2, 0))
+# adv_img_np = np.transpose(adv_img_tensor.numpy()[0], (1, 2, 0))
+# orig_img_np = np.clip(orig_img_np, 0, 1)
+# adv_img_np = np.clip(adv_img_np, 0, 1)
 
 
-# Predict labels using the model
-model.eval()
-with torch.no_grad():
-    orig_pred = model(orig_img_tensor.unsqueeze(0).to(device)).argmax(1).item()
-    adv_pred = model(adv_img_tensor.to(device)).argmax(1).item()
-
-# CIFAR-10 class names
-cifar10_classes = [
-    'airplane', 'automobile', 'bird', 'cat', 'deer',
-    'dog', 'frog', 'horse', 'ship', 'truck'
-]
+# print("orig_img_tensor shape:", orig_img_tensor.shape) #add unsquezee(0) only when its shape is [3,32,32]
+# print("adv_img_tensor shape:", adv_img_tensor.shape) #add unsquezee(0) only when its shape is [3,32,32]
 
 
+# # Predict labels using the model
+# model.eval()
+# with torch.no_grad():
+#     orig_pred = model(orig_img_tensor.unsqueeze(0).to(device)).argmax(1).item()
+#     adv_pred = model(adv_img_tensor.to(device)).argmax(1).item()
+
+# # CIFAR-10 class names
+# cifar10_classes = [
+#     'airplane', 'automobile', 'bird', 'cat', 'deer',
+#     'dog', 'frog', 'horse', 'ship', 'truck'
+# ]
 
 
-# Plot side by side
-plt.figure(figsize=(7,3))
-plt.subplot(1,2,1)
-plt.imshow(orig_img_np)
-plt.title(f"Original\nPred: {cifar10_classes[orig_pred]} ({orig_pred})")
-plt.axis("off")
 
-plt.subplot(1,2,2)
-plt.imshow(adv_img_np)
-plt.title(f"Adversarial\nPred: {cifar10_classes[adv_pred]} ({adv_pred})")
-plt.axis("off")
 
-plt.tight_layout()
-plt.savefig("comparison.png")
-plt.show()
+# # Plot side by side
+# plt.figure(figsize=(7,3))
+# plt.subplot(1,2,1)
+# plt.imshow(orig_img_np)
+# plt.title(f"Original\nPred: {cifar10_classes[orig_pred]} ({orig_pred})")
+# plt.axis("off")
 
-# Optionally, save as individual files
-plt.imsave("original.png", orig_img)
-plt.imsave("adversarial.png", adv_img)
+# plt.subplot(1,2,2)
+# plt.imshow(adv_img_np)
+# plt.title(f"Adversarial\nPred: {cifar10_classes[adv_pred]} ({adv_pred})")
+# plt.axis("off")
+
+# plt.tight_layout()
+# plt.savefig("comparison.png")
+# plt.show()
+
+# # Optionally, save as individual files
+# plt.imsave("original.png", orig_img)
+# plt.imsave("adversarial.png", adv_img)
 
 
 
