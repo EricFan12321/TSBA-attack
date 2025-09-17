@@ -1,7 +1,7 @@
-# what is purpose of this experiment?
-# to prove our attack(LineWalker) is better than other attacks(boundary attack, HSJA)
-# what is the datasets used: cifar10 & imagenet
-# what is the performance metric
+# Purpose of this experiment: to prove our attack(LineWalker) is better than other attacks(boundary attack, HSJA)
+# Changes to be made: 
+# (1) image normalization
+# (2) the predition is wrong
 
 
 import torch
