@@ -60,6 +60,31 @@ with torch.no_grad():
 accuracy = 100 * correct / total
 print(f"Test Accuracy of standard model: {accuracy:.2f}%")
 
+correct = 0
+total = 0
+with torch.no_grad():
+    for images, labels in loader:
+        images, labels = images.to(device), labels.to(device)
+        predicted = model_pgd(normalize(images)).argmax(1) 
+        total += labels.size(0)
+        correct += (predicted == labels).sum().item()
+accuracy = 100 * correct / total
+print(f"Test Accuracy of pgd model: {accuracy:.2f}%")
+
+
+correct = 0
+total = 0
+with torch.no_grad():
+    for images, labels in loader:
+        images, labels = images.to(device), labels.to(device)
+        predicted = model_rs(normalize(images)).argmax(1) 
+        total += labels.size(0)
+        correct += (predicted == labels).sum().item()
+accuracy = 100 * correct / total
+print(f"Test Accuracy of rs model: {accuracy:.2f}%")
+
+
+
 # -------------------------- Select images -------------------------------------------
 # Select 10 correctly classified per class
 # Parameters
