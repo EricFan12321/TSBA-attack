@@ -2,6 +2,8 @@
   warnings.warn(
 Using cache found in /home/user/eric123/.cache/torch/hub/chenyaofo_pytorch-cifar-models_master
 Traceback (most recent call last):
-  File "/home/user/eric123/LineWalker-attack/experiment1.py", line 255, in <module>
-    plt.imsave("original.png", orig_img)
-NameError: name 'orig_img' is not defined. Did you mean: 'orig_img_np'?
+  File "/home/user/eric123/LineWalker-attack/experiment1.py", line 184, in <module>
+    pred_adv = model(normalize(adv)).argmax(1)
+  File "/home/user/eric123/LineWalker-attack/experiment1.py", line 41, in normalize
+    return (imgs - mean) / std
+TypeError: unsupported operand type(s) for -: 'tuple' and 'Tensor'
