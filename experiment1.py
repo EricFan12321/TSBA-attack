@@ -180,8 +180,16 @@ attack_hsj = HopSkipJumpAttack()
 adv = attack_hsj(fmodel, img_single, label_single, epsilons=None)
 
 
+print(type(adv))
+
+# If adv is a tuple: (adversarial_images, success_flags) or similar
+if isinstance(adv, tuple):
+    adv_images = adv[0]
+else:
+    adv_images = adv
+
 pred_orig = model(normalize(img_single)).argmax(1)
-pred_adv = model(normalize(adv)).argmax(1)
+pred_adv = model(normalize(adv_images)).argmax(1)
 
 
 # Print the original label and 
