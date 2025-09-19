@@ -1,4 +1,3 @@
-
 import torch
 import numpy as np
 import math
@@ -13,10 +12,19 @@ from torch.utils.data import DataLoader
 from collections import defaultdict
 from LineWalker import LineWalker
 
+# Set device
+device = torch.device("cuda" if torch.cuda.is_available() else "CPU")
+
+# ----------------------Normalization parameters for ImageNet---------------------------------
+mean = torch.tensor([0.485, 0.456, 0.406], device=device).reshape(1, 3, 1, 1)
+std = torch.tensor([0.229, 0.224, 0.225], device=device).reshape(1, 3, 1, 1)
+
+def normalize(imgs):
+    # imgs: [N, 3, H, W] or [3, H, W], device must match model
+    return (imgs - mean) / std
 
 
 #-----------------------Dataset(Imagenet)-------------------------------------------------
-# ---------------- 1.  Pre-processing ----------------
 transform = T.Compose([
     T.Resize(256),
     T.CenterCrop(224),
@@ -26,7 +34,6 @@ transform = T.Compose([
 root = "/imagenet"        # folder with 10 sub-dirs
 valset  = ImageFolder(root, transform=transform)
 loader  = DataLoader(valset, batch_size=1, shuffle=True, num_workers=4)
-
 
 #--------------------Models---------------------------------------------------------------
 # Standard model
@@ -40,82 +47,78 @@ model_rs = load_model('Salman2020Do_R50', dataset='imagenet', threat_model='Linf
 fmodel_std = PyTorchModel(model_std, bounds=(0, 1))
 fmodel_adv = PyTorchModel(model_pgd, bounds=(0, 1))
 fmodel_rs = PyTorchModel(model_rs, bounds=(0, 1))
+
 #--------------------Verify the accuracy of models---------------------------------------------------------------
-
-#-----------------------Dataset(Imagenet)-------------------------------------------------
-# ---------------- 1.  Pre-processing ----------------
-transform = T.Compose([
-    T.Resize(256),
-    T.CenterCrop(224),
-    T.ToTensor(),                      # keeps pixel range in [0,1]
-])
-
-root = "/imagenet"        # folder with 10 sub-dirs
-valset  = ImageFolder(root, transform=transform)
-loader  = DataLoader(valset, batch_size=1, shuffle=True, num_workers=4)
-
-# ---------------- 2.  Setup -------------------------
-# Pick 10 random classes from ImageNet for the experiment (or specify which ones you want)
-all_classes = list({label for _, label in valset.samples})
-import random
-chosen_classes = random.sample(all_classes, 10)
-print(f"Chosen classes: {chosen_classes}")
-
-
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-
-# ---------------- 3.  Collect -----------------------
-target_per_cls  = 10                  # 10 images per class → 100 total
-collector       = {c: [] for c in chosen_classes}
-count           = defaultdict(int)
+correct = 0
+total = 0
 with torch.no_grad():
-    for img, lbl in loader:
-        cls = lbl.item()
-        # skip if not in our class list or already full
-        if cls not in chosen_classes or count[cls] >= target_per_cls:
-            continue
-        img = img.to(DEVICE)
-        # batch dim = 1, squeeze → (3,224,224) for storage
-        img_no_batch = img.squeeze(0)
-        # ---------- check prediction correctness ----------
-        if (model_std(img).argmax(1).item() == cls and
-            model_pgd(img).argmax(1).item() == cls and
-            model_rs(img).argmax(1).item()  == cls):
-            collector[cls].append(img_no_batch.cpu())
-            count[cls] += 1
-            # exit early when all classes reach target
-            if all(cnt >= target_per_cls for cnt in count.values()):
-                break
+    for images, labels in loader:
+        images, labels = images.to(device), labels.to(device)
+        predicted = model_std(normalize(images)).argmax(1) 
+        total += labels.size(0)
+        correct += (predicted == labels).sum().item()
+accuracy = 100 * correct / total
+print(f"Test Accuracy of standard model: {accuracy:.2f}%")
 
-# ---------------- 4.  Verify & stack ----------------
-print("Images collected per class:", dict(count))
-# ensure we really have 10 × 10
-assert all(count[c] == target_per_cls for c in chosen_classes), \
-       "Some class does not have 10 images!"
+# -------------------------- Select images -------------------------------------------
+# Select 10 correctly classified per class
+# Parameters
+num_classes = 10
+samples_per_class = 10
+selected_images = []
+selected_labels = []
+class_counts = {i: 0 for i in range(num_classes)}
 
-images = torch.cat([torch.stack(collector[c]) for c in chosen_classes], dim=0)
-labels = torch.tensor([c for c in chosen_classes for _ in range(target_per_cls)])
-print("Dataset ready:", images.shape)     # (100, 3, 224, 224)
+with torch.no_grad():
+    for imgs, labels in testloader:
+        if all(count >= samples_per_class for count in class_counts.values()):
+            break
+        imgs = imgs.to(device)
+        labels = labels.to(device)
+        predictions = model_std(normalize(imgs)).argmax(1)  # Model expects normalized input
+        for img, label, pred in zip(imgs, labels, predictions):
+            if pred == label:
+                class_idx = label.item()
+                if class_counts[class_idx] < samples_per_class:
+                    selected_images.append(img.cpu())  # no need for img[0], already individual
+                    selected_labels.append(class_idx)
+                    class_counts[class_idx] += 1
+
+selected_images = torch.stack(selected_images)   # images are on cpu
+selected_labels = torch.tensor(selected_labels)
 
 
 
 
-#-------------------------Attacks-------------------------------------------------
-# Load attacks
-hsj = HopSkipJumpAttack()
-ba = BoundaryAttack()
-lw = LineWalker()
+# # ---------------- 4.  Verify & stack ----------------
+# print("Images collected per class:", dict(count))
+# # ensure we really have 10 × 10
+# assert all(count[c] == target_per_cls for c in chosen_classes), \
+#        "Some class does not have 10 images!"
 
-#-------------------------Results-------------------------------------------------
-results = {}
+# images = torch.cat([torch.stack(collector[c]) for c in chosen_classes], dim=0)
+# labels = torch.tensor([c for c in chosen_classes for _ in range(target_per_cls)])
+# print("Dataset ready:", images.shape)     # (100, 3, 224, 224)
 
-for name, fmodel in {
-    "Standard": fmodel_std,
-    "Adversarial": fmodel_adv,
-    "SmoothAdv": fmodel_rs
-}.items():
-    results[name] = {}
-    results[name]['HSJ'] = run_attack(hsj, fmodel, images, labels)
-    results[name]['BA']  = run_attack(ba, fmodel, images, labels)
-    results[name]['LW']  = run_attack(lw, fmodel, images, labels)
+
+
+
+# #-------------------------Attacks-------------------------------------------------
+# # Load attacks
+# hsj = HopSkipJumpAttack()
+# ba = BoundaryAttack()
+# lw = LineWalker()
+
+# #-------------------------Results-------------------------------------------------
+# results = {}
+
+# for name, fmodel in {
+#     "Standard": fmodel_std,
+#     "Adversarial": fmodel_adv,
+#     "SmoothAdv": fmodel_rs
+# }.items():
+#     results[name] = {}
+#     results[name]['HSJ'] = run_attack(hsj, fmodel, images, labels)
+#     results[name]['BA']  = run_attack(ba, fmodel, images, labels)
+#     results[name]['LW']  = run_attack(lw, fmodel, images, labels)
 
