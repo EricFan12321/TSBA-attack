@@ -176,7 +176,10 @@ img_single = images[0:1].to(device)  # shape [1, 3, 32, 32], unnormalized
 label_single = labels[0:1].to(device)
 
 # Run HSJ on one image
-attack_hsj = HopSkipJumpAttack()
+epsilons = [0.05, 0.1, 0.2, 0.3, 0.4]  # Try a range, or a single higher value
+attack_hsj = HopSkipJumpAttack(steps=128, max_queries=20000)  # Increased steps/queries
+
+adversarial = attack_hsj(fmodel, img_batch, label_batch, epsilons=epsilons)
 adv = attack_hsj(fmodel, img_single, label_single, epsilons=None)
 
 
