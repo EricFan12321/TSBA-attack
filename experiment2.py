@@ -54,28 +54,42 @@ fmodel_adv = PyTorchModel(model_pgd, bounds=(0, 1))
 fmodel_rs = PyTorchModel(model_rs, bounds=(0, 1))
 
 
-#--------------------check for label mismatch-------------------------------------------
-with torch.no_grad():
-    for i, (images, labels) in enumerate(loader):
-        images, labels = images.to(device), labels.to(device)
-        norm_images = normalize(images)
-        pred_rs50 = model_rs50(norm_images).argmax(1)
-        pred_std = model_std(norm_images).argmax(1)
-        pred_pgd = model_pgd(norm_images).argmax(1)
-        pred_rs = model_rs(norm_images).argmax(1)
+# #--------------------check for label mismatch-------------------------------------------
+# with torch.no_grad():
+#     for i, (images, labels) in enumerate(loader):
+#         images, labels = images.to(device), labels.to(device)
+#         norm_images = normalize(images)
+#         pred_rs50 = model_rs50(norm_images).argmax(1)
+#         pred_std = model_std(norm_images).argmax(1)
+#         pred_pgd = model_pgd(norm_images).argmax(1)
+#         pred_rs = model_rs(norm_images).argmax(1)
 
-        print(f"Batch {i}:")
-        print(f"True labels: {labels.cpu().numpy()}")
-        print(f"pretrained resnet50 model predictions: {pred_rs50.cpu().numpy()}")
-        print(f"Standard model predictions: {pred_std.cpu().numpy()}")
-        print(f"PGD model predictions: {pred_pgd.cpu().numpy()}")
-        print(f"RS model predictions: {pred_rs.cpu().numpy()}")
+#         print(f"Batch {i}:")
+#         print(f"True labels: {labels.cpu().numpy()}")
+#         print(f"pretrained resnet50 model predictions: {pred_rs50.cpu().numpy()}")
+#         print(f"Standard model predictions: {pred_std.cpu().numpy()}")
+#         print(f"PGD model predictions: {pred_pgd.cpu().numpy()}")
+#         print(f"RS model predictions: {pred_rs.cpu().numpy()}")
 
-        if i > 5:
-            break
+#         if i > 5:
+#             break
 
 
 # #--------------------Verify the accuracy of models---------------------------------------------------------------
+correct = 0
+total = 0
+with torch.no_grad():
+    for images, labels in loader:
+        images, labels = images.to(device), labels.to(device)
+        predicted = model_rs50(normalize(images)).argmax(1) 
+        total += labels.size(0)
+        correct += (predicted == labels).sum().item()
+accuracy = 100 * correct / total
+print(f"Test Accuracy of pretrained model: {accuracy:.2f}%")
+
+
+
+
 # correct = 0
 # total = 0
 # with torch.no_grad():
