@@ -6,3 +6,5 @@ linewalker-vision.json
 /data/imagenet/
 /models/
 /__pycache__/
+*.log
+*.out
