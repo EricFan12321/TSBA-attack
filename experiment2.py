@@ -34,6 +34,7 @@ transform = T.Compose([
 root = "data/imagenet"        # folder with 10 sub-dirs
 valset  = ImageFolder(root, transform=transform)
 loader  = DataLoader(valset, batch_size=1, shuffle=True, num_workers=4)
+print(loader.dataset.class_to_idx)
 
 #--------------------Models---------------------------------------------------------------
 # Standard model
