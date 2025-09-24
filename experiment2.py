@@ -5,6 +5,7 @@ from robustbench.utils import load_model
 from foolbox import PyTorchModel
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from utilites import run_attack 
+import torchvision.models as models
 
 import torchvision.transforms as T
 from torchvision.datasets import ImageFolder
@@ -44,6 +45,9 @@ model_pgd    = load_model('Engstrom2019Robustness', dataset='imagenet', threat_m
 # Defense2: (Randomized Smoothing robust)
 model_rs = load_model('Salman2020Do_R50', dataset='imagenet', threat_model='Linf')
 
+#pretrained resnet50
+model_rs50 = models.resnet50(pretrained=True).eval().to(device)
+
 # Wrap with Foolbox
 fmodel_std = PyTorchModel(model_std, bounds=(0, 1))
 fmodel_adv = PyTorchModel(model_pgd, bounds=(0, 1))
@@ -55,12 +59,14 @@ with torch.no_grad():
     for i, (images, labels) in enumerate(loader):
         images, labels = images.to(device), labels.to(device)
         norm_images = normalize(images)
+        pred_rs50 = model_rs50(norm_images).argmax(1)
         pred_std = model_std(norm_images).argmax(1)
         pred_pgd = model_pgd(norm_images).argmax(1)
         pred_rs = model_rs(norm_images).argmax(1)
 
         print(f"Batch {i}:")
         print(f"True labels: {labels.cpu().numpy()}")
+        print(f"pretrained resnet50 model predictions: {pred_rs50.cpu().numpy()}")
         print(f"Standard model predictions: {pred_std.cpu().numpy()}")
         print(f"PGD model predictions: {pred_pgd.cpu().numpy()}")
         print(f"RS model predictions: {pred_rs.cpu().numpy()}")
