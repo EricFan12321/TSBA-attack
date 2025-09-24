@@ -48,69 +48,89 @@ fmodel_std = PyTorchModel(model_std, bounds=(0, 1))
 fmodel_adv = PyTorchModel(model_pgd, bounds=(0, 1))
 fmodel_rs = PyTorchModel(model_rs, bounds=(0, 1))
 
-#--------------------Verify the accuracy of models---------------------------------------------------------------
-correct = 0
-total = 0
+
+#--------------------check for label mismatch-------------------------------------------
 with torch.no_grad():
-    for images, labels in loader:
+    for i, (images, labels) in enumerate(loader):
         images, labels = images.to(device), labels.to(device)
-        predicted = model_std(normalize(images)).argmax(1) 
-        total += labels.size(0)
-        correct += (predicted == labels).sum().item()
-accuracy = 100 * correct / total
-print(f"Test Accuracy of standard model: {accuracy:.2f}%")
+        norm_images = normalize(images)
+        pred_std = model_std(norm_images).argmax(1)
+        pred_pgd = model_pgd(norm_images).argmax(1)
+        pred_rs = model_rs(norm_images).argmax(1)
 
-correct = 0
-total = 0
-with torch.no_grad():
-    for images, labels in loader:
-        images, labels = images.to(device), labels.to(device)
-        predicted = model_pgd(normalize(images)).argmax(1) 
-        total += labels.size(0)
-        correct += (predicted == labels).sum().item()
-accuracy = 100 * correct / total
-print(f"Test Accuracy of pgd model: {accuracy:.2f}%")
+        print(f"Batch {i}:")
+        print(f"True labels: {labels.cpu().numpy()}")
+        print(f"Standard model predictions: {pred_std.cpu().numpy()}")
+        print(f"PGD model predictions: {pred_pgd.cpu().numpy()}")
+        print(f"RS model predictions: {pred_rs.cpu().numpy()}")
 
-
-correct = 0
-total = 0
-with torch.no_grad():
-    for images, labels in loader:
-        images, labels = images.to(device), labels.to(device)
-        predicted = model_rs(normalize(images)).argmax(1) 
-        total += labels.size(0)
-        correct += (predicted == labels).sum().item()
-accuracy = 100 * correct / total
-print(f"Test Accuracy of rs model: {accuracy:.2f}%")
-
-
-
-# -------------------------- Select images -------------------------------------------
-# Select 10 correctly classified per class
-# Parameters
-num_classes = 10
-samples_per_class = 10
-selected_images = []
-selected_labels = []
-class_counts = {i: 0 for i in range(num_classes)}
-
-with torch.no_grad():
-    for imgs, labels in loader:
-        if all(count >= samples_per_class for count in class_counts.values()):
+        if i > 5:
             break
-        imgs = imgs.to(device)
-        labels = labels.to(device)
-        predictions = model_std(normalize(imgs)).argmax(1)  # Model expects normalized input
-        for img, label, pred in zip(imgs, labels, predictions):
-            if pred == label:
-                class_idx = label.item()
-                if class_counts[class_idx] < samples_per_class:
-                    selected_images.append(img.cpu())  # no need for img[0], already individual
-                    selected_labels.append(class_idx)
-                    class_counts[class_idx] += 1
 
-selected_images = torch.stack(selected_images)   # images are on cpu
-selected_labels = torch.tensor(selected_labels)
+
+# #--------------------Verify the accuracy of models---------------------------------------------------------------
+# correct = 0
+# total = 0
+# with torch.no_grad():
+#     for images, labels in loader:
+#         images, labels = images.to(device), labels.to(device)
+#         predicted = model_std(normalize(images)).argmax(1) 
+#         total += labels.size(0)
+#         correct += (predicted == labels).sum().item()
+# accuracy = 100 * correct / total
+# print(f"Test Accuracy of standard model: {accuracy:.2f}%")
+
+# correct = 0
+# total = 0
+# with torch.no_grad():
+#     for images, labels in loader:
+#         images, labels = images.to(device), labels.to(device)
+#         predicted = model_pgd(normalize(images)).argmax(1) 
+#         total += labels.size(0)
+#         correct += (predicted == labels).sum().item()
+# accuracy = 100 * correct / total
+# print(f"Test Accuracy of pgd model: {accuracy:.2f}%")
+
+
+# correct = 0
+# total = 0
+# with torch.no_grad():
+#     for images, labels in loader:
+#         images, labels = images.to(device), labels.to(device)
+#         predicted = model_rs(normalize(images)).argmax(1) 
+#         total += labels.size(0)
+#         correct += (predicted == labels).sum().item()
+# accuracy = 100 * correct / total
+# print(f"Test Accuracy of rs model: {accuracy:.2f}%")
+
+
+
+# # -------------------------- Select images -------------------------------------------
+# # Select 10 correctly classified per class
+# # Parameters
+# num_classes = 10
+# samples_per_class = 10
+# selected_images = []
+# selected_labels = []
+# class_counts = {i: 0 for i in range(num_classes)}
+
+# with torch.no_grad():
+#     for imgs, labels in loader:
+#         if all(count >= samples_per_class for count in class_counts.values()):
+#             break
+#         imgs = imgs.to(device)
+#         labels = labels.to(device)
+#         predictions = model_std(normalize(imgs)).argmax(1)  # Model expects normalized input
+#         for img, label, pred in zip(imgs, labels, predictions):
+#             if pred == label:
+#                 class_idx = label.item()
+#                 if class_counts[class_idx] < samples_per_class:
+#                     selected_images.append(img.cpu())  # no need for img[0], already individual
+#                     selected_labels.append(class_idx)
+#                     class_counts[class_idx] += 1
+
+# selected_images = torch.stack(selected_images)   # images are on cpu
+# selected_labels = torch.tensor(selected_labels)
 
 
 
