@@ -95,7 +95,7 @@ selected_labels = []
 class_counts = {i: 0 for i in range(num_classes)}
 
 with torch.no_grad():
-    for imgs, labels in testloader:
+    for imgs, labels in loader:
         if all(count >= samples_per_class for count in class_counts.values()):
             break
         imgs = imgs.to(device)
