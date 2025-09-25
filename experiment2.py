@@ -13,6 +13,15 @@ from torch.utils.data import DataLoader
 from collections import defaultdict
 from LineWalker import LineWalker
 
+import torchvision
+import os
+
+base = os.path.dirname(torchvision.models.__file__)
+json_path = os.path.join(base, 'imagenet_class_index.json')
+print(json_path)  # Now you can copy it to your working directory
+
+
+
 # Set device
 device = torch.device("cuda" if torch.cuda.is_available() else "CPU")
 
