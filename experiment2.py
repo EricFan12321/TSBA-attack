@@ -13,12 +13,6 @@ from torch.utils.data import DataLoader
 from collections import defaultdict
 from LineWalker import LineWalker
 
-import torchvision
-import os
-
-base = os.path.dirname(torchvision.models.__file__)
-json_path = os.path.join(base, 'imagenet_class_index.json')
-print(json_path)  # Now you can copy it to your working directory
 
 
 
@@ -41,7 +35,7 @@ transform = T.Compose([
     T.ToTensor(),                      # keeps pixel range in [0,1]
 ])
 
-root = "data/imagenet"        # folder with 10 sub-dirs
+root = "data/ILSVRC2012_img_val"        # folder with 10 sub-dirs
 valset  = ImageFolder(root, transform=transform)
 loader  = DataLoader(valset, batch_size=1, shuffle=True, num_workers=4)
 print(loader.dataset.class_to_idx)
@@ -99,39 +93,39 @@ print(f"Test Accuracy of pretrained model: {accuracy:.2f}%")
 
 
 
-# correct = 0
-# total = 0
-# with torch.no_grad():
-#     for images, labels in loader:
-#         images, labels = images.to(device), labels.to(device)
-#         predicted = model_std(normalize(images)).argmax(1) 
-#         total += labels.size(0)
-#         correct += (predicted == labels).sum().item()
-# accuracy = 100 * correct / total
-# print(f"Test Accuracy of standard model: {accuracy:.2f}%")
+correct = 0
+total = 0
+with torch.no_grad():
+    for images, labels in loader:
+        images, labels = images.to(device), labels.to(device)
+        predicted = model_std(normalize(images)).argmax(1) 
+        total += labels.size(0)
+        correct += (predicted == labels).sum().item()
+accuracy = 100 * correct / total
+print(f"Test Accuracy of standard model: {accuracy:.2f}%")
 
-# correct = 0
-# total = 0
-# with torch.no_grad():
-#     for images, labels in loader:
-#         images, labels = images.to(device), labels.to(device)
-#         predicted = model_pgd(normalize(images)).argmax(1) 
-#         total += labels.size(0)
-#         correct += (predicted == labels).sum().item()
-# accuracy = 100 * correct / total
-# print(f"Test Accuracy of pgd model: {accuracy:.2f}%")
+correct = 0
+total = 0
+with torch.no_grad():
+    for images, labels in loader:
+        images, labels = images.to(device), labels.to(device)
+        predicted = model_pgd(normalize(images)).argmax(1) 
+        total += labels.size(0)
+        correct += (predicted == labels).sum().item()
+accuracy = 100 * correct / total
+print(f"Test Accuracy of pgd model: {accuracy:.2f}%")
 
 
-# correct = 0
-# total = 0
-# with torch.no_grad():
-#     for images, labels in loader:
-#         images, labels = images.to(device), labels.to(device)
-#         predicted = model_rs(normalize(images)).argmax(1) 
-#         total += labels.size(0)
-#         correct += (predicted == labels).sum().item()
-# accuracy = 100 * correct / total
-# print(f"Test Accuracy of rs model: {accuracy:.2f}%")
+correct = 0
+total = 0
+with torch.no_grad():
+    for images, labels in loader:
+        images, labels = images.to(device), labels.to(device)
+        predicted = model_rs(normalize(images)).argmax(1) 
+        total += labels.size(0)
+        correct += (predicted == labels).sum().item()
+accuracy = 100 * correct / total
+print(f"Test Accuracy of rs model: {accuracy:.2f}%")
 
 
 
