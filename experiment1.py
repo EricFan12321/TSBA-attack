@@ -100,7 +100,29 @@ print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 
 
 # Case 1: select 10 correctly classified images/each class-------------------------------------
+k =10    # number of images/class
+images_filtered = []
+labels_filtered = []
+class_counts = {i: 0 for i in range(10)}  # 10 classes for cifar
 
+with torch.no_grad():
+    for images, labels in testloader:
+        images, labels = images.to(device), labels.to(device)
+        outputs = model(normalize(images))
+        predicted = outputs.argmax(1)
+        for img, label, pred in zip(images, labels, predicted):
+            class_id = label.item()
+            if pred.item() == class_id and class_counts[class_id] < k:
+                images_filtered.append(img.cpu())
+                labels_filtered.append(label.cpu())
+                class_counts[class_id] += 1
+        if all([count >= 10 for count in class_counts.values()]):
+            break
+
+images_filtered = torch.stack(images_filtered)
+labels_filtered = torch.tensor(labels_filtered)
+print("images_filtered shape:", images_filtered.shape)
+print("labels_filtered shape:", labels_filtered.shape)
 
 # Case 2: select 1 correctly classified image -------------------------------------------------
 
