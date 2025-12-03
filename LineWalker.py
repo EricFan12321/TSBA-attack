@@ -2,21 +2,41 @@ import torch
 import numpy as np
 from sklearn.svm import SVC
 
-"""
+
+'''
+-------------------------------------------------------
+Q1: What are the input arguments of the attack?
+A1: 
+----------call function--------------
+(1) clean images(in the call function)
+(2) clean labels(in the call function)
+(3) targeted black-box model (in the call function)
+
+---------__init__ function------------
 Parameters:
-sigma1: Standard deviation of the random noise added to the original image for generating the initial adversarial example.
-sigma2: Standard deviation of the random noise used to generate neighbor samples around the current adversarial example for boundary estimation.
-sigma3: Scaling factor for probing towards the original image from the current adversarial example to check proximity to the decision boundary.
-eta: Step size used to update the adversarial example along the estimated boundary direction.
-max_queries: Maximum number of model queries allowed per image (the query budget).
-max_iter: Maximum number of update iterations along the estimated boundary direction during the main attack loop.
-max_steps: Maximum number of steps for binary search to find a point close to the decision boundary.
-epsilon_proj: Threshold for the minimum norm of the projected update direction; if below, boundary is considered sufficiently reached.
-min_neighbors: Minimum number of neighbors required for boundary estimation, specifically checked before the final boundary estimation iteration.
-num_neighbors:  Number of neighbor samples generated for SVM-based boundary estimation.
-tolerance: Precision threshold for the binary search when locating a point near the decision boundary. 
-           The binary search stops when the difference between upper and lower bounds becomes smaller than this value.
-"""
+(1)sigma1: Standard deviation of the random noise added to the original image for generating the initial adversarial example.
+(2)sigma2: Standard deviation of the random noise used to generate neighbor samples around the current adversarial example for boundary estimation.
+(3)sigma3: Scaling factor for probing towards the original image from the current adversarial example to check proximity to the decision boundary.
+(4)eta: Step size used to update the adversarial example along the estimated boundary direction.
+(5)max_queries: Maximum number of model queries allowed per image (the query budget).
+(6)max_iter: Maximum number of update iterations along the estimated boundary direction during the main attack loop.
+(7)max_steps: Maximum number of steps for binary search to find a point close to the decision boundary.
+(8)epsilon_proj: Threshold for the minimum norm of the projected update direction; if below, the boundary is considered sufficiently reached.
+(9)min_neighbors: Minimum number of neighbors required for boundary estimation, specifically checked before the final boundary estimation iteration.
+(10)num_neighbors:  Number of neighbor samples generated for SVM-based boundary estimation.
+(11)tolerance: Precision threshold for the binary search when locating a point near the decision boundary. 
+           The binary search stops when the difference between the upper and lower bounds becomes smaller than this value.
+Need to be changed
+(12)targeted or untargeted,  if 'targeted', then need the targeted labels/targeted images
+(13) The 'eta' needs to be adapted to smaller values as the current adversarial images are getting closer to the original image
+
+-------------------------------------------------------
+Q2: What are the outputs of the attack?
+A2: 
+(1) adversarial images
+
+'''
+
 
 class LineWalker:
     def __init__(self, sigma1=0.01, sigma2=0.01, sigma3=0.01, eta=0.01, queries=None, max_queries=10000,
