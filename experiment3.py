@@ -1,3 +1,44 @@
+# Q1: What is the purpose of this experiment?
+# A1: To test the performance of the LineWalker attack against real online models and compare it with 
+
+# Q2: workflow of this experiment?
+'''
+-----dataset
+|----models
+|----attacks
+-----results
+'''
+#----------------------------------Datasets----------------------------------------------
+# Q1: What datasets do we use?
+# Use any face dataset with multiple images per identity, e.g. your own collected set, LFW-style data, VGGFace2, CASIA, etc.
+
+#------------------------------------Models----------------------------------------------
+# Q1: What online models do we use, and why?
+# We use two models: Face++ and Azure 
+# Because these two models are popular(add citations here)
+
+# Q2: How does Face++ work? What is the input and output? 
+# Face++ has many features, we are going to use for Face Comparing(whether the clean image and adversarial image belong the same person)
+# Untargeted verification attack: make the genuine pair be classified as “not the same person”.
+# Targeted impersonation: make an impostor image be accepted as the target identity.
+
+# Q3: How does Azure work? What is the input and output? 
+# same as the Face++
+
+#------------------------------------Attacks----------------------------------------------
+#Q1: What attacks should we use?
+#A1: LineWalker attack, baseline attacks()
+
+
+#------------------------------------Results----------------------------------------------
+# Q1: What would the results look like?
+# 1 clean image, 1 adversarial image, L2 norm for each attack, classification result
+
+# given to the attack: query budget
+
+# Q5: what model do we use to generate adversarial example: we use the output of the target model to update our adversarial example
+
+
 """
 Directory layout (relative to repo root)
 ---------------------------------------
