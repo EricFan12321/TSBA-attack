@@ -1,3 +1,16 @@
+# Q1: What is this experiment for?
+# To test the attacks against 3 different robust models, and compare their performance
+# Q2: What datasets do we use?
+# Imagenet images
+#---Option 1: 3 subdatasets that each model correctly classifies
+#---Option 2: images that all 3 models correctly classify
+
+# Q3: What models do we use, and why?
+# we use 3 different models from the robustbench library: 'Standard_R50', 'Engstrom2019Robustness',  'Salman2020Do_R50'
+
+#Q4: what would the result look like?
+
+
 import torch
 import numpy as np
 import math
