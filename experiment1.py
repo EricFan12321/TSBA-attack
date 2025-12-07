@@ -96,9 +96,6 @@ print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 # Q2: How many images in CIFAR-10 and ImageNet should be used for generating adversarial examples?
 # A2: 10 images per class for CIFAR10 and Imagenet
 
-
-
-
 # Case 1: select 10 correctly classified images/each class-------------------------------------
 k =10    # number of images/class
 images_filtered = []
@@ -125,58 +122,13 @@ print("images_filtered shape:", images_filtered.shape)
 print("labels_filtered shape:", labels_filtered.shape)
 
 # Case 2: select 1 correctly classified image -------------------------------------------------
-import random
 
-# Determine number of classes based on dataset (fallback to 1000 for ImageNet-like datasets)
-if hasattr(testset, 'classes'):
-    num_classes = len(testset.classes)
-else:
-    num_classes = 1000
-
-# First pass: collect up to one correctly-classified example per class (fast single scan)
-class_examples = {}  # class_id -> (img_cpu, label_cpu)
-
-with torch.no_grad():
-    for images, labels in testloader:
-        images, labels = images.to(device), labels.to(device)
-        outputs = model(normalize(images))
-        predicted = outputs.argmax(1)
-        for img, label, pred in zip(images, labels, predicted):
-            cid = label.item()
-            if pred.item() == cid and cid not in class_examples:
-                class_examples[cid] = (img.cpu(), label.cpu())
-        # stop early if we found examples for all classes
-        if len(class_examples) >= num_classes:
-            break
-
-# If we have at least one correctly classified class, pick a random class from those found
-if len(class_examples) > 0:
-    selected_class = random.choice(list(class_examples.keys()))
-    selected_image_cpu, selected_label_cpu = class_examples[selected_class]
-else:
-    # Fallback: scan until we find any correctly classified image
-    selected_image_cpu = None
-    selected_label_cpu = None
-    with torch.no_grad():
-        for images, labels in testloader:
-            images, labels = images.to(device), labels.to(device)
-            outputs = model(normalize(images))
-            predicted = outputs.argmax(1)
-            for img, label, pred in zip(images, labels, predicted):
-                if pred.item() == label.item():
-                    selected_image_cpu = img.cpu()
-                    selected_label_cpu = label.cpu()
-                    break
-            if selected_image_cpu is not None:
-                break
-    if selected_image_cpu is None:
-        raise RuntimeError("Failed to find any correctly classified image in the dataset.")
-    selected_class = selected_label_cpu.item()
-
-# Prepare tensors for attacks (on device, batched)
-img_single = selected_image_cpu.unsqueeze(0).to(device)         # [1, 3, H, W]
-label_single = torch.tensor([selected_label_cpu.item()], device=device)  # [1]
-
+N = images_filtered.shape[0]
+idx = torch.randint(0, N, (1,)) # Random integer in [0, N-1]
+img_single = images_filtered[idx]  # This will have shape [1, 3, H, W]
+label_single = labels_filtered[idx]
+print("imag_single shape:", img_single.shape)
+print("label_single shape:", label_single.shape)
                                                        
 
 #----------------------------------------Run Attacks------------------------------------------------------------
@@ -203,8 +155,20 @@ adv_hsja = attack_hsja(fmodel, img_single, label_single, epsilons=0.2) # generat
 # ---- the L2 norm values 
 # ---- the original label, and the predicted label of the adversarial image
 
+
+
+
+
 # Result 2: 
 # given a fixed query budget, l2 threshold for successfully attacked
 # (1) Return the mean number of queries over successfully attacked examples
 # (2) return average L2 perturbations over successfully attacked examples
+# test1: test on the single image with boundary attack & HSJA attack (untargeted attack)
+
+
+
+
+
+
+
 
