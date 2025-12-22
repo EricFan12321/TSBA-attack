@@ -24,10 +24,11 @@ from .base import raise_if_kwargs
 from .base import verify_input_bounds
 from ..distances import l2, linf
 
+from sklearn.svm import SVC
+
 
 class LineWalkerAttack(MinimizationAttack):
-    """A powerful adversarial attack that requires neither gradients
-    nor probabilities [#Chen19].
+    """A powerful adversarial attack that requires neither gradients nor probabilities [#Chen19].
 
     Args:
         init_attack : Attack to use to find a starting points. Defaults to
@@ -148,19 +149,34 @@ class LineWalkerAttack(MinimizationAttack):
         for step in range(self.steps):
             delta = self.select_delta(originals, distances, step)
 
-            # Choose number of gradient estimation steps.
-            num_gradient_estimation_steps = int(
-                min([self.initial_num_evals * math.sqrt(step + 1), self.max_num_evals])
-            )
+            # # Choose number of gradient estimation steps.
+            # num_gradient_estimation_steps = int(
+            #     min([self.initial_num_evals * math.sqrt(step + 1), self.max_num_evals])
+            # )
 
-            gradients = self.approximate_gradients(
-                is_adversarial, x_advs, num_gradient_estimation_steps, delta
-            )
+            # gradients = self.approximate_gradients(
+            #     is_adversarial, x_advs, num_gradient_estimation_steps, delta
+            # )
 
+            # if self.constraint == "linf":
+            #     update = ep.sign(gradients)
+            # else:
+            #     update = gradients
+
+            # Decision boundary estimation 
+            w = approximate_boundary(model,x_center, num_gradient_estimation_steps,delta) 
+            d = x_advs -x_o
+            d_paral = project_parallel_to_boundary(d, w)  # the component of d (parallel to decision boundary)
+
+            # normalize d_paral to unit vector???
+            #??????
+
+            # ??????
             if self.constraint == "linf":
-                update = ep.sign(gradients)
+                update = ep.sign(d_parallel)
             else:
-                update = gradients
+                update = d_parallel
+            
 
             if self.stepsize_search == "geometric_progression":
                 # find step size.
@@ -234,65 +250,138 @@ class LineWalkerAttack(MinimizationAttack):
 
         return restore_type(x_advs)
 
-    def approximate_gradients(
-        self,
-        is_adversarial: Callable[[ep.Tensor], ep.Tensor],
-        x_advs: ep.Tensor,
-        steps: int,
-        delta: ep.Tensor,
-    ) -> ep.Tensor:
-        # (steps, bs, ...)
-        noise_shape = tuple([steps] + list(x_advs.shape))
-        if self.constraint == "l2":
-            rv = ep.normal(x_advs, noise_shape)
-        elif self.constraint == "linf":
-            rv = ep.uniform(x_advs, low=-1, high=1, shape=noise_shape)
-        rv /= atleast_kd(ep.norms.l2(flatten(rv, keep=1), -1), rv.ndim) + 1e-12
+    
 
-        scaled_rv = atleast_kd(ep.expand_dims(delta, 0), rv.ndim) * rv
+     def approximate_boundary(
+            self,
+            is_adversarial: Callable[[ep.Tensor], ep.Tensor],
+            model: Model,
+            x_center: ep.Tensor,
+            steps: int,                   # number of neighbors for each image
+            delta: ep.Tensor,
+        ) -> ep.Tensor:
+            
+            # get the noise 
+            noise_shape = tuple([steps] + list(x_center.shape))
+            if self.constraint == "l2":
+                noise = ep.normal(x_center, noise_shape)
+            elif self.constraint == "linf":
+                noise = ep.uniform(x_center, low=-1, high=1, shape=noise_shape)
+            noise /= atleast_kd(ep.norms.l2(flatten(noise, keep=1), -1), noise.ndim) + 1e-12  # normalize noise to unit vectors
+            scaled_noise = atleast_kd(ep.expand_dims(delta, 0), noise.ndim) * noise          # scale noise with scaler 'delta'
 
-        perturbed = ep.expand_dims(x_advs, 0) + scaled_rv
-        perturbed = ep.clip(perturbed, 0, 1)
+            # Get the neighbors
+            neighbors = ep.expand_dims(x_center, 0) + scaled_noise   
+            neighbors = ep.clip(neighbors, 0, 1)
 
-        rv = (perturbed - x_advs) / atleast_kd(ep.expand_dims(delta + 1e-8, 0), rv.ndim)
+            # get labels for neighbors by querying 
+            labels = []
+            for x in neighbors:
+                labels.append(int(self.is_adversarial(model, x.unsqueeze(0), label)))
+        
+            x_flat = neighbors.view(num_neighbors, -1).cpu().numpy()
+            y_flat = np.array(labels)
+            
+            try:
+                svm = SVC(kernel='linear', C=1.0)
+                svm.fit(x_flat, y_flat)
+                w = torch.tensor(svm.coef_, dtype=torch.float32).view_as(x_center).to(self.device)
+            except Exception as e:
+                print(f"SVM failed, falling back to random direction: {e}")
+                w = torch.randn_like(x_center)
 
-        multipliers_list: List[ep.Tensor] = []
-        for step in range(steps):
-            decision = is_adversarial(perturbed[step])
-            multipliers_list.append(
-                ep.where(
-                    decision,
-                    ep.ones(
-                        x_advs,
-                        (
-                            len(
-                                x_advs,
-                            )
-                        ),
-                    ),
-                    -ep.ones(
-                        x_advs,
-                        (
-                            len(
-                                decision,
-                            )
-                        ),
-                    ),
-                )
-            )
-        # (steps, bs, ...)
-        multipliers = ep.stack(multipliers_list, 0)
+            return w, neighbors
+    import torch
 
-        vals = ep.where(
-            ep.abs(ep.mean(multipliers, axis=0, keepdims=True)) == 1,
-            multipliers,
-            multipliers - ep.mean(multipliers, axis=0, keepdims=True),
-        )
-        grad = ep.mean(atleast_kd(vals, rv.ndim) * rv, axis=0)
+    def project_parallel_to_boundary(d, w):
+        """
+        Projects d to the direction parallel to the decision boundary.
+        
+        Args:
+            d (torch.Tensor): The original examples (shape: [batch_size, *dims])
+            w (torch.Tensor): Normal vector to the decision boundary (shape: [*dims])
+            
+        Returns:
+            torch.Tensor: The projected vector in the direction parallel to the decision boundary.
+        """
+        # Flatten w and d to ensure dot product compatibility
+        w_flat = w.view(-1)
+        d_flat = d.view(d.size(0), -1)  # Preserve batch size
+    
+        # Calculate the dot product of each d with w and normalize w
+        w_norm_squared = torch.norm(w_flat).pow(2) + 1e-10  # Small constant for numerical stability
+        projection_along_w = torch.einsum('ij,j->i', d_flat, w_flat) / w_norm_squared
+    
+        # Reshape projection coefficients and w to the original shape, and calculate projection
+        projection_vector = w_flat * projection_along_w.view(-1, 1)
+    
+        # Subtract the components along w from d to project onto the decision boundary
+        d_parallel = d_flat - projection_vector
+    
+        # Reshape back to the original dimensions
+        d_parallel = d_parallel.view_as(d)
+        
+        return d_parallel
 
-        grad /= ep.norms.l2(atleast_kd(flatten(grad), grad.ndim)) + 1e-12
+    # def approximate_gradients(
+    #     self,
+    #     is_adversarial: Callable[[ep.Tensor], ep.Tensor],
+    #     x_advs: ep.Tensor,
+    #     steps: int,
+    #     delta: ep.Tensor,
+    # ) -> ep.Tensor:
+    #     # (steps, bs, ...)
+    #     noise_shape = tuple([steps] + list(x_advs.shape))
+    #     if self.constraint == "l2":
+    #         rv = ep.normal(x_advs, noise_shape)
+    #     elif self.constraint == "linf":
+    #         rv = ep.uniform(x_advs, low=-1, high=1, shape=noise_shape)
+    #     rv /= atleast_kd(ep.norms.l2(flatten(rv, keep=1), -1), rv.ndim) + 1e-12
 
-        return grad
+    #     scaled_rv = atleast_kd(ep.expand_dims(delta, 0), rv.ndim) * rv
+
+    #     perturbed = ep.expand_dims(x_advs, 0) + scaled_rv
+    #     perturbed = ep.clip(perturbed, 0, 1)
+
+    #     rv = (perturbed - x_advs) / atleast_kd(ep.expand_dims(delta + 1e-8, 0), rv.ndim)
+
+    #     multipliers_list: List[ep.Tensor] = []
+    #     for step in range(steps):
+    #         decision = is_adversarial(perturbed[step])
+    #         multipliers_list.append(
+    #             ep.where(
+    #                 decision,
+    #                 ep.ones(
+    #                     x_advs,
+    #                     (
+    #                         len(
+    #                             x_advs,
+    #                         )
+    #                     ),
+    #                 ),
+    #                 -ep.ones(
+    #                     x_advs,
+    #                     (
+    #                         len(
+    #                             decision,
+    #                         )
+    #                     ),
+    #                 ),
+    #             )
+    #         )
+    #     # (steps, bs, ...)
+    #     multipliers = ep.stack(multipliers_list, 0)
+
+    #     vals = ep.where(
+    #         ep.abs(ep.mean(multipliers, axis=0, keepdims=True)) == 1,
+    #         multipliers,
+    #         multipliers - ep.mean(multipliers, axis=0, keepdims=True),
+    #     )
+    #     grad = ep.mean(atleast_kd(vals, rv.ndim) * rv, axis=0)
+
+    #     grad /= ep.norms.l2(atleast_kd(flatten(grad), grad.ndim)) + 1e-12
+
+    #     return grad
 
     def _project(
         self, originals: ep.Tensor, perturbed: ep.Tensor, epsilons: ep.Tensor
