@@ -65,10 +65,12 @@ def normalize(imgs):
 
 #----------------------------------------Model---------------------------------------------------------------------
 # Resnet20 for CIFAR-10----------------------------------------------------
+# Test Accuracy of loaded model: 92.59%
 model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pretrained=True) # Load the public available pretrained resnet20 on cifar10
 # model = model.to(device)  # <-- Ensure model is on the correct device
 model.eval()
 fmodel = PyTorchModel(model, bounds=(0, 1), device=device)  # Wrap with Foolbox
+
 
 # # Resnet50 for ImageNet--------------------------------------------------
 # from torchvision.models import resnet50
@@ -143,7 +145,7 @@ label_single = label_single.to(device)  # shape [1]
 
 # Attack 2: HSJA Attack
 attack_hsja = HopSkipJumpAttack(steps=128)  # Load attack
-adv_hsja = attack_hsja(fmodel, img_single, label_single, epsilons=0.2) # generate adversarial examples
+adv_hsja, _, _ = attack_hsja(fmodel, img_single, label_single, epsilons=0.2) # generate adversarial examples
 
 # # Attack 3: LineWalker Attack
 # attack_lw = LineWalker()
