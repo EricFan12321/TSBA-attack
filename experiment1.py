@@ -145,7 +145,7 @@ label_single = label_single.to(device)  # shape [1]
 
 # Attack 2: HSJA Attack
 attack_hsja = HopSkipJumpAttack(steps=128)  # Load attack
-adv_hsja, _, _ = attack_hsja(fmodel, img_single, label_single, epsilons=0.2) # generate adversarial examples
+adv_hsja = attack_hsja(fmodel, img_single, label_single) # generate adversarial examples
 
 # # Attack 3: LineWalker Attack
 # attack_lw = LineWalker()
