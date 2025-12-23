@@ -146,6 +146,15 @@ adv_hsja = attack_hsja(fmodel, img_single, label_single, epsilons=0.2) # generat
 # adv_lw = attack_lw(fmodel, images, labels.to(device))
 
 
+# Tests------------------------------------------------------------------------------------------------
+# Test 1: 
+# Test whether Boundary Attack & HSJA work: generate adversarial examples using these two attacks
+label_adv = model(normalize(adv_hsja)).argmax(1) 
+print("the label of adversarial example is: ", label_adv)
+print("the label of original image is: ", label_single)
+
+
+
 # Results------------------------------------------------------------------------------------------------
 # Result 1: show one image example to compare 3 different attacks---------------------
 # Show 
