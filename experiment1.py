@@ -10,6 +10,7 @@ import random
 from collections import Counter
 from foolbox import PyTorchModel, accuracy, samples
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
+from foolbox.criteria import Misclassification
 from LineWalker import LineWalker
 
 # Set device
@@ -135,6 +136,10 @@ print("label_single shape:", label_single.shape)
 # Already batched and on device from your earlier code, but double-check: 
 img_single = img_single.to(device)   # shape [1, 3, 32, 32]
 label_single = label_single.to(device)  # shape [1]
+print("Original label:", label_single.item())
+
+
+
 
 
 #----------------------------------------Run Attacks------------------------------------------------------------
@@ -144,8 +149,9 @@ label_single = label_single.to(device)  # shape [1]
 
 
 # Attack 2: HSJA Attack
+criterion = Misclassification(label_single)
 attack_hsja = HopSkipJumpAttack(steps=128)  # Load attack
-adv_hsja, clipped, success = attack_hsja(fmodel, img_single, label_single,epsilons=2.0) # generate adversarial examples
+adv_hsja = attack_hsja.run(fmodel, img_single, criterion) # generate adversarial examples
 
 # # Attack 3: LineWalker Attack
 # attack_lw = LineWalker()
@@ -161,12 +167,9 @@ adv_hsja, clipped, success = attack_hsja(fmodel, img_single, label_single,epsilo
 
 
 # Check if attack succeeded: 
-print("Attack success:", success)
-if success:
-    print("Original label:", label_single.item())
-    print("Adversarial label:", model(normalize(clipped. to(device))).argmax(1))
-else:
-    print("Attack failed to find adversarial within epsilon budget")
+print("True label:", label_single.item() )
+print("Original prediction:", model(normalize(img_single)).argmax(1).item())
+print("Adversarial prediction:", model(normalize(adv_hsja. to(device))).argmax(1).item())
 
 
 # Results------------------------------------------------------------------------------------------------
