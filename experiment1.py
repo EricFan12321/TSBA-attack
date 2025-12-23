@@ -163,6 +163,7 @@ adv_hsja, clipped, success = attack_hsja(fmodel, img_single, label_single,epsilo
 # Check if attack succeeded: 
 print("Attack success:", success)
 if success:
+    print("Original label:", label_single.item())
     print("Adversarial label:", model(normalize(clipped. to(device))).argmax(1))
 else:
     print("Attack failed to find adversarial within epsilon budget")
