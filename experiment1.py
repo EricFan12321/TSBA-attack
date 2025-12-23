@@ -143,13 +143,15 @@ print("Original label:", label_single.item())
 
 
 #----------------------------------------Run Attacks------------------------------------------------------------
-# # Attack 1: Boundary Attack
-# attack_ba = BoundaryAttack()    # Load attack
-# adv_ba = attack_ba(fmodel, images, labels.to(device), epsilons=None) # generate adversarial examples
+criterion = Misclassification(label_single)
+
+
+# Attack 1: Boundary Attack
+attack_ba = BoundaryAttack()    # Load attack
+adv_ba = attack_ba.run(fmodel, images, criterion) # generate adversarial examples
 
 
 # Attack 2: HSJA Attack
-criterion = Misclassification(label_single)
 attack_hsja = HopSkipJumpAttack(steps=128)  # Load attack
 adv_hsja = attack_hsja.run(fmodel, img_single, criterion) # generate adversarial examples
 
@@ -169,7 +171,8 @@ adv_hsja = attack_hsja.run(fmodel, img_single, criterion) # generate adversarial
 # Check if attack succeeded: 
 print("True label:", label_single.item() )
 print("Original prediction:", model(normalize(img_single)).argmax(1).item())
-print("Adversarial prediction:", model(normalize(adv_hsja. to(device))).argmax(1).item())
+print("Adversarial prediction of Boundary Attack:", model(normalize(adv_ba.to(device))).argmax(1).item())
+print("Adversarial prediction of HSJA:", model(normalize(adv_hsja.to(device))).argmax(1).item())
 
 
 # Results------------------------------------------------------------------------------------------------
