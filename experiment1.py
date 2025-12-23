@@ -145,7 +145,7 @@ label_single = label_single.to(device)  # shape [1]
 
 # Attack 2: HSJA Attack
 attack_hsja = HopSkipJumpAttack(steps=128)  # Load attack
-adv_hsja = attack_hsja(fmodel, img_single, label_single) # generate adversarial examples
+adv_hsja, clipped, success = attack_hsja(fmodel, img_single, label_single,epsilons=2.0) # generate adversarial examples
 
 # # Attack 3: LineWalker Attack
 # attack_lw = LineWalker()
@@ -155,10 +155,17 @@ adv_hsja = attack_hsja(fmodel, img_single, label_single) # generate adversarial 
 # Tests------------------------------------------------------------------------------------------------
 # Test 1: 
 # Test whether Boundary Attack & HSJA work: generate adversarial examples using these two attacks
-label_adv = model(normalize(adv_hsja)).argmax(1) 
-print("the label of adversarial example is: ", label_adv)
-print("the label of original image is: ", label_single)
+# label_adv = model(normalize(adv_hsja)).argmax(1) 
+# print("the label of adversarial example is: ", label_adv)
+# print("the label of original image is: ", label_single)
 
+
+# Check if attack succeeded: 
+print("Attack success:", success)
+if success:
+    print("Adversarial label:", model(normalize(clipped. to(device))).argmax(1))
+else:
+    print("Attack failed to find adversarial within epsilon budget")
 
 
 # Results------------------------------------------------------------------------------------------------
