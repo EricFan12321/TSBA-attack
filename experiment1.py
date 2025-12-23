@@ -66,9 +66,9 @@ def normalize(imgs):
 #----------------------------------------Model---------------------------------------------------------------------
 # Resnet20 for CIFAR-10----------------------------------------------------
 model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pretrained=True) # Load the public available pretrained resnet20 on cifar10
-model = model.to(device)  # <-- Ensure model is on the correct device
+# model = model.to(device)  # <-- Ensure model is on the correct device
 model.eval()
-fmodel = PyTorchModel(model, bounds=(0, 1))  # Wrap with Foolbox
+fmodel = PyTorchModel(model, bounds=(0, 1), device=device)  # Wrap with Foolbox
 
 # # Resnet50 for ImageNet--------------------------------------------------
 # from torchvision.models import resnet50
@@ -130,6 +130,10 @@ label_single = labels_filtered[idx]
 print("imag_single shape:", img_single.shape)
 print("label_single shape:", label_single.shape)
                                                        
+# Already batched and on device from your earlier code, but double-check: 
+img_single = img_single.to(device)   # shape [1, 3, 32, 32]
+label_single = label_single.to(device)  # shape [1]
+
 
 #----------------------------------------Run Attacks------------------------------------------------------------
 # # Attack 1: Boundary Attack
