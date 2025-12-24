@@ -138,35 +138,52 @@ img_single = img_single.to(device)   # shape [1, 3, 32, 32]
 label_single = label_single.to(device)  # shape [1]
 print("Original label:", label_single.item())
 
+print("\n=== Testing if ANY adversarial exists ===")
 
+# Test 1: Try a completely random image
+random_img = torch.rand_like(img_single).to(device)
+pred_random = model(normalize(random_img)).argmax(1).item()
+print(f"Random image prediction: {pred_random}")
+print(f"Is random image adversarial? {pred_random != label_single.item()}")
+
+# Test 2: Try an image from a different class
+different_class = (label_single. item() + 1) % 10  # Next class
+different_class_mask = labels_filtered == different_class
+if different_class_mask.sum() > 0:
+    other_img = images_filtered[different_class_mask][0:1].to(device)
+    pred_other = model(normalize(other_img)).argmax(1).item()
+    print(f"Different class image prediction: {pred_other}")
+    print(f"Is it adversarial? {pred_other != label_single.item()}")
+else:
+    print("No image from different class found")
 
 
 
 #----------------------------------------Run Attacks------------------------------------------------------------
-criterion = Misclassification(label_single)
+# criterion = Misclassification(label_single)
 
 
-# Attack 1: Boundary Attack
-attack_ba = BoundaryAttack()    # Load attack
-adv_ba = attack_ba.run(fmodel,img_single, criterion) # generate adversarial examples
+# # Attack 1: Boundary Attack
+# attack_ba = BoundaryAttack()    # Load attack
+# adv_ba = attack_ba.run(fmodel,img_single, criterion) # generate adversarial examples
 
 
-# Attack 2: HSJA Attack
-attack_hsja = HopSkipJumpAttack(steps=128)  # Load attack
-adv_hsja = attack_hsja.run(fmodel, img_single, criterion) # generate adversarial examples
+# # Attack 2: HSJA Attack
+# attack_hsja = HopSkipJumpAttack(steps=128)  # Load attack
+# adv_hsja = attack_hsja.run(fmodel, img_single, criterion) # generate adversarial examples
 
-# Check if anything changed
-adv_hsja = adv_hsja.to(device)
-difference = torch.norm((adv_hsja - img_single).flatten()).item()
-print(f"L2 distance from original: {difference:.6f}")
+# # Check if anything changed
+# adv_hsja = adv_hsja.to(device)
+# difference = torch.norm((adv_hsja - img_single).flatten()).item()
+# print(f"L2 distance from original: {difference:.6f}")
 
-if difference < 1e-6:
-    print("WARNING: Attack returned identical image (attack likely failed)")
-else:
-    print(f"Attack made changes (L2={difference:.4f})")
-    pred_hsja = model(normalize(adv_hsja)).argmax(1).item()
-    print(f"Adversarial prediction: {pred_hsja}")
-    print(f"Attack succeeded: {pred_hsja != label_single. item()}")
+# if difference < 1e-6:
+#     print("WARNING: Attack returned identical image (attack likely failed)")
+# else:
+#     print(f"Attack made changes (L2={difference:.4f})")
+#     pred_hsja = model(normalize(adv_hsja)).argmax(1).item()
+#     print(f"Adversarial prediction: {pred_hsja}")
+#     print(f"Attack succeeded: {pred_hsja != label_single. item()}")
 
 # # Attack 3: LineWalker Attack
 # attack_lw = LineWalker()
