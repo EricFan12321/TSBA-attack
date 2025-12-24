@@ -68,7 +68,7 @@ def normalize(imgs):
 # Resnet20 for CIFAR-10----------------------------------------------------
 # Test Accuracy of loaded model: 92.59%
 model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pretrained=True) # Load the public available pretrained resnet20 on cifar10
-# model = model.to(device)  # <-- Ensure model is on the correct device
+model = model.to(device)  # <-- Ensure model is on the correct device
 model.eval()
 fmodel = PyTorchModel(model, bounds=(0, 1), device=device)  # Wrap with Foolbox
 
@@ -155,6 +155,19 @@ adv_ba = attack_ba.run(fmodel,img_single, criterion) # generate adversarial exam
 attack_hsja = HopSkipJumpAttack(steps=128)  # Load attack
 adv_hsja = attack_hsja.run(fmodel, img_single, criterion) # generate adversarial examples
 
+# Check if anything changed
+adv_hsja = adv_hsja.to(device)
+difference = torch.norm((adv_hsja - img_single).flatten()).item()
+print(f"L2 distance from original: {difference:.6f}")
+
+if difference < 1e-6:
+    print("WARNING: Attack returned identical image (attack likely failed)")
+else:
+    print(f"Attack made changes (L2={difference:.4f})")
+    pred_hsja = model(normalize(adv_hsja)).argmax(1).item()
+    print(f"Adversarial prediction: {pred_hsja}")
+    print(f"Attack succeeded: {pred_hsja != label_single. item()}")
+
 # # Attack 3: LineWalker Attack
 # attack_lw = LineWalker()
 # adv_lw = attack_lw(fmodel, images, labels.to(device))
@@ -163,12 +176,6 @@ adv_hsja = attack_hsja.run(fmodel, img_single, criterion) # generate adversarial
 # Tests------------------------------------------------------------------------------------------------
 # Test 1: 
 # Test whether Boundary Attack & HSJA work: generate adversarial examples using these two attacks
-# label_adv = model(normalize(adv_hsja)).argmax(1) 
-# print("the label of adversarial example is: ", label_adv)
-# print("the label of original image is: ", label_single)
-
-
-# Check if attack succeeded: 
 print("True label:", label_single.item() )
 print("Original prediction:", model(normalize(img_single)).argmax(1).item())
 print("Adversarial prediction of Boundary Attack:", model(normalize(adv_ba.to(device))).argmax(1).item())
