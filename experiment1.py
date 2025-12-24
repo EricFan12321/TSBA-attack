@@ -148,7 +148,7 @@ criterion = Misclassification(label_single)
 
 # Attack 1: Boundary Attack
 attack_ba = BoundaryAttack()    # Load attack
-adv_ba = attack_ba.run(fmodel, images, criterion) # generate adversarial examples
+adv_ba = attack_ba.run(fmodel,img_single, criterion) # generate adversarial examples
 
 
 # Attack 2: HSJA Attack
