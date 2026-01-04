@@ -167,7 +167,7 @@ criterion = Misclassification(label_single)
 print("\n=== Testing LinearSearchBlendedUniformNoiseAttack ===")
 from foolbox.attacks import LinearSearchBlendedUniformNoiseAttack
 
-test_init_attack = LinearSearchBlendedUniformNoiseAttack(steps=50)
+test_init_attack = LinearSearchBlendedUniformNoiseAttack(steps=100)
 test_adv = test_init_attack. run(fmodel, img_single, criterion)
 
 # Check if it's adversarial
