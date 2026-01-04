@@ -160,17 +160,31 @@ else:
 
 
 #----------------------------------------Run Attacks------------------------------------------------------------
-# criterion = Misclassification(label_single)
+criterion = Misclassification(label_single)
 
 
-# # Attack 1: Boundary Attack
-# attack_ba = BoundaryAttack()    # Load attack
-# adv_ba = attack_ba.run(fmodel,img_single, criterion) # generate adversarial examples
+# Test the initialization attack directly
+print("\n=== Testing LinearSearchBlendedUniformNoiseAttack ===")
+from foolbox.attacks import LinearSearchBlendedUniformNoiseAttack
+
+test_init_attack = LinearSearchBlendedUniformNoiseAttack(steps=50)
+test_adv = test_init_attack. run(fmodel, img_single, criterion)
+
+# Check if it's adversarial
+test_pred = model(normalize(test_adv. to(device))).argmax(1).item()
+print(f"Init attack prediction: {test_pred}")
+print(f"Original label: {label_single. item()}")
+print(f"Is adversarial?  {test_pred != label_single.item()}")
+print(f"L2 distance: {torch.norm((test_adv. to(device) - img_single).flatten()).item():.6f}")
+
+# Attack 1: Boundary Attack
+attack_ba = BoundaryAttack()    # Load attack
+adv_ba = attack_ba.run(fmodel,img_single, criterion) # generate adversarial examples
 
 
-# # Attack 2: HSJA Attack
-# attack_hsja = HopSkipJumpAttack(steps=128)  # Load attack
-# adv_hsja = attack_hsja.run(fmodel, img_single, criterion) # generate adversarial examples
+# Attack 2: HSJA Attack
+attack_hsja = HopSkipJumpAttack(steps=128)  # Load attack
+adv_hsja = attack_hsja.run(fmodel, img_single, criterion) # generate adversarial examples
 
 # # Check if anything changed
 # adv_hsja = adv_hsja.to(device)
