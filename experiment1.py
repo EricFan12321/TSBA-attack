@@ -188,7 +188,7 @@ if adv_ba is not None:
     adv_ba = adv_ba.to(device)
     pred_ba = model(normalize(adv_ba)).argmax(1).item()
     l2_ba = torch.norm((adv_ba - img_single).flatten()).item()
-    print(f"Boundary Attack - Prediction: {pred_ba}, L2: {l2_ba:. 6f}")
+    print(f"Boundary Attack - Prediction: {pred_ba}, L2: {l2_ba:.6f}")
 else:
     print("Boundary Attack returned None!")
     adv_ba = img_single  # Fallback
