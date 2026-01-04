@@ -177,14 +177,54 @@ print(f"Original label: {label_single. item()}")
 print(f"Is adversarial?  {test_pred != label_single.item()}")
 print(f"L2 distance: {torch.norm((test_adv. to(device) - img_single).flatten()).item():.6f}")
 
-# Attack 1: Boundary Attack
-attack_ba = BoundaryAttack()    # Load attack
-adv_ba = attack_ba.run(fmodel,img_single, criterion) # generate adversarial examples
 
+# Attack 1: Boundary Attack
+print("\n=== Running Boundary Attack ===")
+attack_ba = BoundaryAttack(steps=10000)  # Increase steps
+adv_ba = attack_ba.run(fmodel, img_single, criterion)
+
+# Ensure it's a tensor on the right device
+if adv_ba is not None:
+    adv_ba = adv_ba.to(device)
+    pred_ba = model(normalize(adv_ba)).argmax(1).item()
+    l2_ba = torch.norm((adv_ba - img_single).flatten()).item()
+    print(f"Boundary Attack - Prediction: {pred_ba}, L2: {l2_ba:. 6f}")
+else:
+    print("Boundary Attack returned None!")
+    adv_ba = img_single  # Fallback
 
 # Attack 2: HSJA Attack
-attack_hsja = HopSkipJumpAttack(steps=128)  # Load attack
-adv_hsja = attack_hsja.run(fmodel, img_single, criterion) # generate adversarial examples
+print("\n=== Running HSJA Attack ===")
+attack_hsja = HopSkipJumpAttack(steps=128)
+adv_hsja = attack_hsja.run(fmodel, img_single, criterion)
+
+# Check the result
+if adv_hsja is not None:
+    adv_hsja = adv_hsja.to(device)
+    pred_hsja = model(normalize(adv_hsja)).argmax(1).item()
+    l2_hsja = torch.norm((adv_hsja - img_single).flatten()).item()
+    print(f"HSJA - Prediction: {pred_hsja}, L2: {l2_hsja:.6f}")
+    
+    # Check if anything changed from initialization
+    difference = torch.norm((adv_hsja - img_single).flatten()).item()
+    print(f"L2 distance from original: {difference:.6f}")
+    
+    if difference < 1e-6:
+        print("WARNING: Attack returned identical image")
+    else:
+        print(f"Attack made changes (L2={difference:.4f})")
+else:
+    print("HSJA returned None!")
+    adv_hsja = img_single  # Fallback
+
+# # Attack 1: Boundary Attack
+# attack_ba = BoundaryAttack()    # Load attack
+# adv_ba = attack_ba.run(fmodel,img_single, criterion) # generate adversarial examples
+
+
+# # Attack 2: HSJA Attack
+# attack_hsja = HopSkipJumpAttack(steps=128)  # Load attack
+# adv_hsja = attack_hsja.run(fmodel, img_single, criterion) # generate adversarial examples
 
 # # Check if anything changed
 # adv_hsja = adv_hsja.to(device)
@@ -205,12 +245,12 @@ adv_hsja = attack_hsja.run(fmodel, img_single, criterion) # generate adversarial
 
 
 # Tests------------------------------------------------------------------------------------------------
-# Test 1: 
-# Test whether Boundary Attack & HSJA work: generate adversarial examples using these two attacks
-print("True label:", label_single.item() )
-print("Original prediction:", model(normalize(img_single)).argmax(1).item())
-print("Adversarial prediction of Boundary Attack:", model(normalize(adv_ba.to(device))).argmax(1).item())
-print("Adversarial prediction of HSJA:", model(normalize(adv_hsja.to(device))).argmax(1).item())
+# # Test 1: 
+# # Test whether Boundary Attack & HSJA work: generate adversarial examples using these two attacks
+# print("True label:", label_single.item() )
+# print("Original prediction:", model(normalize(img_single)).argmax(1).item())
+# print("Adversarial prediction of Boundary Attack:", model(normalize(adv_ba.to(device))).argmax(1).item())
+# print("Adversarial prediction of HSJA:", model(normalize(adv_hsja.to(device))).argmax(1).item())
 
 
 # Results------------------------------------------------------------------------------------------------
