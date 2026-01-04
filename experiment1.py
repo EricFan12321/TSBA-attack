@@ -13,6 +13,8 @@ from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from foolbox.criteria import Misclassification
 from LineWalker import LineWalker
 
+
+print(f"Foolbox version: {foolbox.__version__}")
 # Set device
 device = torch.device("cuda" if torch.cuda.is_available() else "CPU")
 
