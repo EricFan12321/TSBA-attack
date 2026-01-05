@@ -72,7 +72,10 @@ def normalize(imgs):
 model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pretrained=True) # Load the public available pretrained resnet20 on cifar10
 model = model.to(device)  # <-- Ensure model is on the correct device
 model.eval()
-fmodel = PyTorchModel(model, bounds=(0, 1), device=device)  # Wrap with Foolbox
+# fmodel = PyTorchModel(model, bounds=(0, 1), device=device)  # Wrap with Foolbox
+def fb_forward(x):
+    return model(normalize(x))
+fmodel = PyTorchModel(fb_forward, bounds=(0, 1), device=device)
 
 
 # # Resnet50 for ImageNet--------------------------------------------------
