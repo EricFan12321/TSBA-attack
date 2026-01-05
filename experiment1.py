@@ -1,12 +1,13 @@
 # Purpose of this experiment: to prove our attack(LineWalker) is better(more queries-efficient) than other attacks(boundary attack, HSJA)
-
-import torch
-import torchvision
-import torchvision.transforms as transforms
+import foolbox
 import numpy as np
 import matplotlib.pyplot as plt
+import torch
+import torch.nn as nn
+import torchvision
+import torchvision.transforms as transforms
 import random
-import foolbox
+
 
 
 from collections import Counter
@@ -15,6 +16,18 @@ from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from foolbox.criteria import Misclassification
 from LineWalker import LineWalker
 
+
+
+class NormalizedModel(nn.Module):
+    def __init__(self, model, mean, std):
+        super().__init__()
+        self.model = model
+        self.register_buffer("mean", mean)
+        self.register_buffer("std", std)
+
+    def forward(self, x):
+        x = (x - self.mean) / self.std
+        return self.model(x)
 
 print(f"Foolbox version: {foolbox.__version__}")
 # Set device
@@ -75,9 +88,13 @@ model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pre
 model = model.to(device)  # <-- Ensure model is on the correct device
 model.eval()
 # fmodel = PyTorchModel(model, bounds=(0, 1), device=device)  # Wrap with Foolbox
-def fb_forward(x):
-    return model(normalize(x))
-fmodel = PyTorchModel(fb_forward, bounds=(0, 1), device=device)
+
+
+
+wrapped_model = NormalizedModel(model, mean, std).to(device)
+wrapped_model.eval()
+fmodel = PyTorchModel(wrapped_model, bounds=(0, 1), device=device)
+
 
 
 # # Resnet50 for ImageNet--------------------------------------------------
@@ -175,14 +192,14 @@ print("\n=== Testing LinearSearchBlendedUniformNoiseAttack ===")
 from foolbox.attacks import LinearSearchBlendedUniformNoiseAttack
 
 test_init_attack = LinearSearchBlendedUniformNoiseAttack(steps=100)
-test_adv = test_init_attack. run(fmodel, img_single, criterion)
+test_adv = test_init_attack.run(fmodel, img_single, criterion)
 
 # Check if it's adversarial
-test_pred = model(normalize(test_adv. to(device))).argmax(1).item()
+test_pred = model(normalize(test_adv.to(device))).argmax(1).item()
 print(f"Init attack prediction: {test_pred}")
-print(f"Original label: {label_single. item()}")
+print(f"Original label: {label_single.item()}")
 print(f"Is adversarial?  {test_pred != label_single.item()}")
-print(f"L2 distance: {torch.norm((test_adv. to(device) - img_single).flatten()).item():.6f}")
+print(f"L2 distance: {torch.norm((test_adv.to(device) - img_single).flatten()).item():.6f}")
 
 
 # Attack 1: Boundary Attack
