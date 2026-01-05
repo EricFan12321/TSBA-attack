@@ -6,6 +6,8 @@ import torchvision.transforms as transforms
 import numpy as np
 import matplotlib.pyplot as plt
 import random
+import foolbox
+
 
 from collections import Counter
 from foolbox import PyTorchModel, accuracy, samples
