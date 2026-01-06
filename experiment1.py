@@ -33,7 +33,8 @@ class NormalizedModel(nn.Module):
 
 print(f"Foolbox version: {foolbox.__version__}")
 # Set device
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+# device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+device = torch.device("cpu")
 
 #----------------------------------------Dataset------------------------------------------------------------------
 # CIFAR10-------------------------------------------------------------------
@@ -89,11 +90,9 @@ def normalize(imgs):
 model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pretrained=True) # Load the public available pretrained resnet20 on cifar10
 model = model.to(device)  # <-- Ensure model is on the correct device
 model.eval()
-# fmodel = PyTorchModel(model, bounds=(0, 1), device=device)  # Wrap with Foolbox
 
 
-
-wrapped_model = NormalizedModel(model, mean, std).to(device)
+wrapped_model = NormalizedModel(model, mean, std)
 wrapped_model.eval()
 fmodel = PyTorchModel(wrapped_model, bounds=(0, 1), device=device)
 
@@ -112,9 +111,7 @@ correct = 0
 total = 0
 with torch.no_grad():
     for images, labels in testloader:
-        images, labels = images.to(device), labels.to(device)
-        predicted = wrapped_model(images).argmax(1) 
-        # predicted = model(normalize(images)).argmax(1) 
+        predicted = wrapped_model(images).argmax(1)  
         total += labels.size(0)
         correct += (predicted == labels).sum().item()
 accuracy = 100 * correct / total
@@ -134,14 +131,13 @@ class_counts = {i: 0 for i in range(10)}  # 10 classes for cifar
 
 with torch.no_grad():
     for images, labels in testloader:
-        images, labels = images.to(device), labels.to(device)
         outputs = wrapped_model(images)
         predicted = outputs.argmax(1)
         for img, label, pred in zip(images, labels, predicted):
             class_id = label.item()
             if pred.item() == class_id and class_counts[class_id] < k:
-                images_filtered.append(img.cpu())
-                labels_filtered.append(label.cpu())
+                images_filtered.append(img)
+                labels_filtered.append(label)
                 class_counts[class_id] += 1
         if all([count >= 10 for count in class_counts.values()]):
             break
