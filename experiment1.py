@@ -149,19 +149,19 @@ labels_filtered = torch.tensor(labels_filtered)
 print("images_filtered shape:", images_filtered.shape)
 print("labels_filtered shape:", labels_filtered.shape)
 
-# Case 2: select 1 correctly classified image -------------------------------------------------
-print("\n=== Selecting one images from the filtered images ===") 
-N = images_filtered.shape[0]
-idx = torch.randint(0, N, (1,)) # Random integer in [0, N-1]
-images_filtered = images_filtered[idx]  # This will have shape [1, 3, H, W]
-labels_filtered = labels_filtered[idx]
-print("imag_single shape:", images_filtered.shape)
-print("label_single shape:", labels_filtered.shape)
+# # Case 2: select 1 correctly classified image -------------------------------------------------
+# print("\n=== Selecting one images from the filtered images ===") 
+# N = images_filtered.shape[0]
+# idx = torch.randint(0, N, (1,)) # Random integer in [0, N-1]
+# images_filtered = images_filtered[idx]  # This will have shape [1, 3, H, W]
+# labels_filtered = labels_filtered[idx]
+# print("imag_single shape:", images_filtered.shape)
+# print("label_single shape:", labels_filtered.shape)
                                                        
-# Already batched and on device from your earlier code, but double-check: 
-images_filtered = images_filtered.to(device)   # shape [1, 3, 32, 32]
-labels_filtered = labels_filtered.to(device)  # shape [1]
-print("Original label:", labels_filtered.item())
+# # Already batched and on device from your earlier code, but double-check: 
+# images_filtered = images_filtered.to(device)   # shape [1, 3, 32, 32]
+# labels_filtered = labels_filtered.to(device)  # shape [1]
+# print("Original label:", labels_filtered.item())
 
 # print("\n=== Testing if ANY adversarial exists ===") -----------------
 
@@ -289,7 +289,7 @@ advs_ba = attack_ba.run(fmodel, images_filtered, criterion)
 # Attack 2: HSJA Attack
 print("\n=== Running HSJA Attack ===")
 attack_hsja = HopSkipJumpAttack(steps=128)
-advs_hsja = attack_hsja.run(fmodel, images_filtered, criterion)   # case 1: k images/class
+advs_hsja = attack_hsja.run(fmodel, images_filtered, criterion)   
 
 
 # # Check the result
