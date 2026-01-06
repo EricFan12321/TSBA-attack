@@ -26,12 +26,14 @@ class NormalizedModel(nn.Module):
         self.register_buffer("std", std)
 
     def forward(self, x):
-        x = (x - self.mean) / self.std
+        mean = self.mean.to(x.device)
+        std = self.std.to(x.device)
+        x = (x - mean) / std
         return self.model(x)
 
 print(f"Foolbox version: {foolbox.__version__}")
 # Set device
-device = torch.device("cuda" if torch.cuda.is_available() else "CPU")
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 #----------------------------------------Dataset------------------------------------------------------------------
 # CIFAR10-------------------------------------------------------------------
@@ -69,8 +71,8 @@ testloader = torch.utils.data.DataLoader(
 
 
 # Normalization parameters for CIFAR-10-----------------------------------------
-mean = torch.tensor([0.4914, 0.4822, 0.4465], device=device).reshape(1, 3, 1, 1)
-std = torch.tensor([0.2023, 0.1994, 0.2010], device=device).reshape(1, 3, 1, 1)
+mean = torch.tensor([0.4914, 0.4822, 0.4465]).reshape(1, 3, 1, 1)
+std = torch.tensor([0.2023, 0.1994, 0.2010]).reshape(1, 3, 1, 1)
 
 # # Normalization parameters for ImageNet-----------------------------------------
 # mean = torch.tensor([0.485, 0.456, 0.406], device=device).reshape(1, 3, 1, 1)
@@ -161,7 +163,7 @@ print("labels_filtered shape:", labels_filtered.shape)
 # # Already batched and on device from your earlier code, but double-check: 
 # images_filtered = images_filtered.to(device)   # shape [1, 3, 32, 32]
 # labels_filtered = labels_filtered.to(device)  # shape [1]
-# print("Original label:", labels_filtered.item())
+# print("Original label:", labels_filtered.tolist())
 
 # print("\n=== Testing if ANY adversarial exists ===") -----------------
 
@@ -243,21 +245,22 @@ def evaluate_adversarial(
 
 #----------------------------------------Run Attacks------------------------------------------------------------
 criterion = Misclassification(labels_filtered) 
+print(f"Original label: {labels_filtered.tolist()}")
 
+# # Test the initialization attack directly--------------------------------
+# print("\n=== Testing LinearSearchBlendedUniformNoiseAttack ===")
+# from foolbox.attacks import LinearSearchBlendedUniformNoiseAttack
 
-# Test the initialization attack directly--------------------------------
-print("\n=== Testing LinearSearchBlendedUniformNoiseAttack ===")
-from foolbox.attacks import LinearSearchBlendedUniformNoiseAttack
+# test_init_attack = LinearSearchBlendedUniformNoiseAttack(steps=100)
+# test_advs = test_init_attack.run(fmodel, images_filtered, criterion)
 
-test_init_attack = LinearSearchBlendedUniformNoiseAttack(steps=100)
-test_advs = test_init_attack.run(fmodel, images_filtered, criterion)
-
-# Check if it's adversarial
-test_preds = wrapped_model(test_advs.to(device)).argmax(1).item() 
-print(f"Init attack prediction: {test_preds}")
-print(f"Original label: {labels_filtered.item()}")
-print(f"Is adversarial?  {test_preds != labels_filtered.item()}")
-print(f"L2 distance: {torch.norm((test_advs.to(device) - images_filtered).flatten()).item():.6f}")
+# # Check if it's adversarial
+# test_preds = wrapped_model(test_advs.to(device)).argmax(1) 
+# is_adv = test_preds.ne(labels_filtered.to(device)) 
+# print(f"Init attack prediction: {test_preds}")
+# print(f"Original label: {labels_filtered.tolist()}")
+# print("Is adversarial(per sample): ", is_adv.cpu().tolist())
+# print(f"L2 distance: {torch.norm((test_advs.to(device) - images_filtered).flatten()).item():.6f}")
 
 
 # Attack 1: Boundary Attack------------------------------------------
