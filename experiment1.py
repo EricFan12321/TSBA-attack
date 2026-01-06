@@ -111,7 +111,8 @@ total = 0
 with torch.no_grad():
     for images, labels in testloader:
         images, labels = images.to(device), labels.to(device)
-        predicted = model(normalize(images)).argmax(1) 
+        predicted = wrapped_model(images).argmax(1) 
+        # predicted = model(normalize(images)).argmax(1) 
         total += labels.size(0)
         correct += (predicted == labels).sum().item()
 accuracy = 100 * correct / total
@@ -123,8 +124,8 @@ print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 # Q2: How many images in CIFAR-10 and ImageNet should be used for generating adversarial examples?
 # A2: 10 images per class for CIFAR10 and Imagenet
 
-# Case 1: select 10 correctly classified images/each class-------------------------------------
-k =10    # number of images/class
+# Case 1: select k images/each class (correctly classified)-------------------------------------
+k =1    # number of images/class
 images_filtered = []
 labels_filtered = []
 class_counts = {i: 0 for i in range(10)}  # 10 classes for cifar
@@ -150,118 +151,165 @@ print("labels_filtered shape:", labels_filtered.shape)
 
 # Case 2: select 1 correctly classified image -------------------------------------------------
 
-N = images_filtered.shape[0]
-idx = torch.randint(0, N, (1,)) # Random integer in [0, N-1]
-img_single = images_filtered[idx]  # This will have shape [1, 3, H, W]
-label_single = labels_filtered[idx]
-print("imag_single shape:", img_single.shape)
-print("label_single shape:", label_single.shape)
+# N = images_filtered.shape[0]
+# idx = torch.randint(0, N, (1,)) # Random integer in [0, N-1]
+# images_filtered = images_filtered[idx]  # This will have shape [1, 3, H, W]
+# labels_filtered = labels_filtered[idx]
+# print("imag_single shape:", images_filtered.shape)
+# print("label_single shape:", labels_filtered.shape)
                                                        
-# Already batched and on device from your earlier code, but double-check: 
-img_single = img_single.to(device)   # shape [1, 3, 32, 32]
-label_single = label_single.to(device)  # shape [1]
-print("Original label:", label_single.item())
+# # Already batched and on device from your earlier code, but double-check: 
+# images_filtered = images_filtered.to(device)   # shape [1, 3, 32, 32]
+# labels_filtered = labels_filtered.to(device)  # shape [1]
+# print("Original label:", labels_filtered.item())
 
-print("\n=== Testing if ANY adversarial exists ===")
+# print("\n=== Testing if ANY adversarial exists ===") -----------------
 
-# Test 1: Try a completely random image
-random_img = torch.rand_like(img_single).to(device)
-pred_random = model(normalize(random_img)).argmax(1).item()
-print(f"Random image prediction: {pred_random}")
-print(f"Is random image adversarial? {pred_random != label_single.item()}")
+# # Test 1: Try a completely random image
+# random_img = torch.rand_like(img_single).to(device)
+# pred_random = model(normalize(random_img)).argmax(1).item()
+# print(f"Random image prediction: {pred_random}")
+# print(f"Is random image adversarial? {pred_random != label_single.item()}")
 
-# Test 2: Try an image from a different class
-different_class = (label_single. item() + 1) % 10  # Next class
-different_class_mask = labels_filtered == different_class
-if different_class_mask.sum() > 0:
-    other_img = images_filtered[different_class_mask][0:1].to(device)
-    pred_other = model(normalize(other_img)).argmax(1).item()
-    print(f"Different class image prediction: {pred_other}")
-    print(f"Is it adversarial? {pred_other != label_single.item()}")
-else:
-    print("No image from different class found")
+# # Test 2: Try an image from a different class
+# different_class = (label_single. item() + 1) % 10  # Next class
+# different_class_mask = labels_filtered == different_class
+# if different_class_mask.sum() > 0:
+#     other_img = images_filtered[different_class_mask][0:1].to(device)
+#     pred_other = model(normalize(other_img)).argmax(1).item()
+#     print(f"Different class image prediction: {pred_other}")
+#     print(f"Is it adversarial? {pred_other != label_single.item()}")
+# else:
+#     print("No image from different class found")
+
+
+def evaluate_adversarial(
+    adv,
+    original,
+    model,
+    true_labels,
+    device,
+    attack_name,
+    eps_check=1e-6,
+):
+    """
+    Works for both single image (B=1) and batch (B>1).
+    """
+
+    if adv is None:
+        raise ValueError(
+            f"{attack_name} failed to return adversarial examples."
+        )
+
+    adv = adv.to(device)
+    original = original.to(device)
+    true_labels = true_labels.to(device)
+
+    # Safety check
+    if adv.shape != original.shape:
+        raise ValueError(
+            f"{attack_name}: shape mismatch "
+            f"adv {adv.shape} vs original {original.shape}"
+        )
+
+    with torch.no_grad():
+        preds = model(adv).argmax(dim=1)  # [B]
+
+    diff = adv - original
+    l2 = torch.norm(diff.view(diff.shape[0], -1), dim=1)  # [B]
+
+    success = preds.ne(true_labels)  # [B]
+
+    print(f"{attack_name} results:")
+    print(f"  Batch size: {adv.shape[0]}")
+    print(f"  Success rate: {success.float().mean().item() * 100:.2f}%")
+
+    if success.any():
+        print(f"  Mean L2 (successful): {l2[success].mean().item():.4f}")
+    else:
+        print("  No successful attacks")
+
+    return {
+        "preds": preds,            # [B]
+        "l2": l2,                  # [B]
+        "success": success,        # [B]
+        "success_rate": success.float().mean().item(),
+    }
+
+
+
 
 
 
 #----------------------------------------Run Attacks------------------------------------------------------------
-criterion = Misclassification(label_single)
+criterion = Misclassification(labels_filtered) 
 
 
-# Test the initialization attack directly
+# Test the initialization attack directly--------------------------------
 print("\n=== Testing LinearSearchBlendedUniformNoiseAttack ===")
 from foolbox.attacks import LinearSearchBlendedUniformNoiseAttack
 
 test_init_attack = LinearSearchBlendedUniformNoiseAttack(steps=100)
-test_adv = test_init_attack.run(fmodel, img_single, criterion)
+test_advs = test_init_attack.run(fmodel, images_filtered, criterion)
 
 # Check if it's adversarial
-test_pred = model(normalize(test_adv.to(device))).argmax(1).item()
-print(f"Init attack prediction: {test_pred}")
-print(f"Original label: {label_single.item()}")
-print(f"Is adversarial?  {test_pred != label_single.item()}")
-print(f"L2 distance: {torch.norm((test_adv.to(device) - img_single).flatten()).item():.6f}")
+test_preds = wrapped_model(test_advs.to(device)).argmax(1).item() 
+print(f"Init attack prediction: {test_preds}")
+print(f"Original label: {labels_filtered.item()}")
+print(f"Is adversarial?  {test_preds != labels_filtered.item()}")
+print(f"L2 distance: {torch.norm((test_advs.to(device) - images_filtered).flatten()).item():.6f}")
 
 
-# Attack 1: Boundary Attack
+# Attack 1: Boundary Attack------------------------------------------
 print("\n=== Running Boundary Attack ===")
 attack_ba = BoundaryAttack(steps=10000)  # Increase steps
-adv_ba = attack_ba.run(fmodel, img_single, criterion)
+advs_ba = attack_ba.run(fmodel, images_filtered, criterion)   
 
-# Ensure it's a tensor on the right device
-if adv_ba is not None:
-    adv_ba = adv_ba.to(device)
-    pred_ba = model(normalize(adv_ba)).argmax(1).item()
-    l2_ba = torch.norm((adv_ba - img_single).flatten()).item()
-    print(f"Boundary Attack - Prediction: {pred_ba}, L2: {l2_ba:.6f}")
-else:
-    print("Boundary Attack returned None!")
-    adv_ba = img_single  # Fallback
+
+# # Ensure it's a tensor on the right device
+# if adv_ba is not None:
+#     adv_ba = adv_ba.to(device)
+#     with torch.no_grad():
+#         pred_ba = wrapped_model(adv_ba).argmax(1).item()
+#     l2_ba = torch.norm((adv_ba - img_single).flatten()).item()
+#     print(f"Boundary Attack - Prediction: {pred_ba}")
+#     print(f"L2 distance from original: {l2_ba:.6f}")
+#     if l2_ba < 1e-6:
+#         print("WARNING: Attack returned identical image")
+#     else:
+#         print(f"Attack made changes (L2={l2_ba:.4f})")
+# else:
+#     raise ValueError(
+#         "Boundary Attack failed to return an adversarial example. "
+#         "This indicates a configuration or implementation error."
+#     )
+
+
 
 # Attack 2: HSJA Attack
 print("\n=== Running HSJA Attack ===")
 attack_hsja = HopSkipJumpAttack(steps=128)
-adv_hsja = attack_hsja.run(fmodel, img_single, criterion)
-
-# Check the result
-if adv_hsja is not None:
-    adv_hsja = adv_hsja.to(device)
-    pred_hsja = model(normalize(adv_hsja)).argmax(1).item()
-    l2_hsja = torch.norm((adv_hsja - img_single).flatten()).item()
-    print(f"HSJA - Prediction: {pred_hsja}, L2: {l2_hsja:.6f}")
-    
-    # Check if anything changed from initialization
-    difference = torch.norm((adv_hsja - img_single).flatten()).item()
-    print(f"L2 distance from original: {difference:.6f}")
-    
-    if difference < 1e-6:
-        print("WARNING: Attack returned identical image")
-    else:
-        print(f"Attack made changes (L2={difference:.4f})")
-else:
-    print("HSJA returned None!")
-    adv_hsja = img_single  # Fallback
-
-# # Attack 1: Boundary Attack
-# attack_ba = BoundaryAttack()    # Load attack
-# adv_ba = attack_ba.run(fmodel,img_single, criterion) # generate adversarial examples
+adv_hsja = attack_hsja.run(fmodel, images_filtered, criterion)   # case 1: k images/class
 
 
-# # Attack 2: HSJA Attack
-# attack_hsja = HopSkipJumpAttack(steps=128)  # Load attack
-# adv_hsja = attack_hsja.run(fmodel, img_single, criterion) # generate adversarial examples
-
-# # Check if anything changed
-# adv_hsja = adv_hsja.to(device)
-# difference = torch.norm((adv_hsja - img_single).flatten()).item()
-# print(f"L2 distance from original: {difference:.6f}")
-
-# if difference < 1e-6:
-#     print("WARNING: Attack returned identical image (attack likely failed)")
-# else:
-#     print(f"Attack made changes (L2={difference:.4f})")
+# # Check the result
+# if adv_hsja is not None:
+#     adv_hsja = adv_hsja.to(device)
 #     pred_hsja = model(normalize(adv_hsja)).argmax(1).item()
-#     print(f"Adversarial prediction: {pred_hsja}")
-#     print(f"Attack succeeded: {pred_hsja != label_single. item()}")
+#     l2_hsja = torch.norm((adv_hsja - img_single).flatten()).item()
+#     print(f"HSJA - Prediction: {pred_hsja}")
+#     print(f"L2 distance from original: {l2_hsja:.6f}")    
+#     if l2_hsja < 1e-6:
+#         print("WARNING: Attack returned identical image")
+#     else:
+#         print(f"Attack made changes (L2={l2_hsja:.4f})")
+# else:
+#     raise ValueError(
+#         "HSJA failed to return an adversarial example. "
+#         "Check query budget, model wrapping, or attack parameters."
+#     )
+
+
 
 # # Attack 3: LineWalker Attack
 # attack_lw = LineWalker()
@@ -269,12 +317,12 @@ else:
 
 
 # Tests------------------------------------------------------------------------------------------------
-# # Test 1: 
-# # Test whether Boundary Attack & HSJA work: generate adversarial examples using these two attacks
-# print("True label:", label_single.item() )
-# print("Original prediction:", model(normalize(img_single)).argmax(1).item())
-# print("Adversarial prediction of Boundary Attack:", model(normalize(adv_ba.to(device))).argmax(1).item())
-# print("Adversarial prediction of HSJA:", model(normalize(adv_hsja.to(device))).argmax(1).item())
+# # Test 1: Test whether Boundary Attack & HSJA work: using 1 image
+
+
+
+# Test 2: Test whether Boundary Attack & HSJA work: using image batch
+
 
 
 # Results------------------------------------------------------------------------------------------------
@@ -285,6 +333,10 @@ else:
 # ---- 3 perturbations,
 # ---- the L2 norm values 
 # ---- the original label, and the predicted label of the adversarial image
+
+
+
+
 
 
 
