@@ -14,6 +14,7 @@ class QueryRMSELimitedModel(torch.nn.Module):
         self.queries = 0
         self.best_adv = None
         self.success = False
+        self.best_rmse = float("inf")
 
     def forward(self, x):
         self.queries += 1
@@ -25,7 +26,7 @@ class QueryRMSELimitedModel(torch.nn.Module):
 
         logits = self.model(x)
         preds = logits.argmax(dim=1)
-
+        
         # 检查 adversarial
         is_adv = preds.ne(self.true_label)
 
@@ -35,15 +36,21 @@ class QueryRMSELimitedModel(torch.nn.Module):
                 torch.mean(diff.view(diff.shape[0], -1) ** 2, dim=1)
             )
 
-            # Triangle Attack 语义：RMSE ≤ τ 即成功
-            if (rmse <= self.rmse_threshold).any():
-                self.best_adv = x.detach().clone()
+            # Take the best (minimum RMSE) in the batch
+            rmse_val, idx = rmse.min(dim=0)
+            rmse_val = rmse_val.item()
+
+            # ---- 4. Update best-so-far strictly by RMSE ----
+            if rmse_val < self.best_rmse:
+                self.best_rmse = rmse_val
+                self.best_adv = x[idx : idx + 1].detach().clone()
+
+            # ---- 5. Triangle-Attack-style early stop ----
+            if rmse_val <= self.rmse_threshold:
                 self.success = True
-                raise StopIteration("RMSE threshold reached")
-
-            # 否则记录 best-so-far（可选，但推荐）
-            self.best_adv = x.detach().clone()
-
+                raise StopIteration(
+                    f"RMSE threshold reached: {rmse_val:.6f} <= {self.rmse_threshold}"
+                )
         return logits
 
 class NormalizedModel(nn.Module):
@@ -73,9 +80,12 @@ def evaluate_adversarial(
     """
 
     if adv is None:
-        raise ValueError(
-            f"{attack_name} failed to return adversarial examples."
-        )
+        return {
+            "preds": None,
+            "l2": None,
+            "success": torch.tensor([False]),
+            "success_rate": 0.0,
+        }
 
     adv = adv.to(device)
     original = original.to(device)
