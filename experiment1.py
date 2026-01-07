@@ -115,6 +115,13 @@ fmodel = PyTorchModel(wrapped_model, bounds=(0, 1), device=device)
 # model.eval()
 # fmodel = PyTorchModel(model, bounds=(0, 1))  # # Wrap with Foolbox
 
+# ResNet18 for ImageNet -----------------------------------------------
+from torchvision.models import resnet18, ResNet18_Weights
+
+model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
+model = model.to(device)   # device = cpu
+model.eval()
+
 
 # Evaluate accuracy of model----------------------------------------------------
 correct = 0
