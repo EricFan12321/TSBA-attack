@@ -8,14 +8,24 @@ import torchvision
 import torchvision.transforms as transforms
 import random
 
-
-
 from collections import Counter
 from foolbox import PyTorchModel, accuracy, samples
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from foolbox.criteria import Misclassification
 from LineWalker import LineWalker
 
+class QueryCounter:
+    def __init__(self, max_queries):
+        self.max_queries = max_queries
+        self.queries = 0
+
+    def __call__(self, x):
+        """
+        This callback is called after each model query.
+        """
+        self.queries += x.shape[0]
+        if self.queries >= self.max_queries:
+            raise StopIteration
 
 
 class NormalizedModel(nn.Module):
@@ -258,59 +268,38 @@ print(f"Original label: {labels_filtered.tolist()}")
 # print("Is adversarial(per sample): ", is_adv.cpu().tolist())
 # print(f"L2 distance: {torch.norm((test_advs.to(device) - images_filtered).flatten()).item():.6f}")
 
+# Insert Query Budget
+max_queries_ba   = 3000
+max_queries_hsja = 1000
+counter_ba = QueryCounter(max_queries_ba)
+counter_hsja = QueryCounter(max_queries_hsja)
+
 
 # Attack 1: Boundary Attack------------------------------------------
 print("\n=== Running Boundary Attack ===")
-attack_ba = BoundaryAttack(steps=10000)  # Increase steps
-advs_ba = attack_ba.run(fmodel, images_filtered, criterion)   
+# attack_ba = BoundaryAttack(steps=10000)  # Increase steps
+# advs_ba = attack_ba.run(fmodel, images_filtered, criterion) 
+
+attack_ba = BoundaryAttack(steps=3000, callbacks=[counter_ba])
+try:
+    advs_ba = attack_ba.run(fmodel, images_filtered, criterion)
+except StopIteration:
+    pass
 
 
-# # Ensure it's a tensor on the right device
-# if adv_ba is not None:
-#     adv_ba = adv_ba.to(device)
-#     with torch.no_grad():
-#         pred_ba = wrapped_model(adv_ba).argmax(1).item()
-#     l2_ba = torch.norm((adv_ba - img_single).flatten()).item()
-#     print(f"Boundary Attack - Prediction: {pred_ba}")
-#     print(f"L2 distance from original: {l2_ba:.6f}")
-#     if l2_ba < 1e-6:
-#         print("WARNING: Attack returned identical image")
-#     else:
-#         print(f"Attack made changes (L2={l2_ba:.4f})")
-# else:
-#     raise ValueError(
-#         "Boundary Attack failed to return an adversarial example. "
-#         "This indicates a configuration or implementation error."
-#     )
-
-
-
-# Attack 2: HSJA Attack
+# Attack 2: HSJA Attack------------------------------------------
 print("\n=== Running HSJA Attack ===")
-attack_hsja = HopSkipJumpAttack(steps=128)
-advs_hsja = attack_hsja.run(fmodel, images_filtered, criterion)   
+# attack_hsja = HopSkipJumpAttack(steps=128)
+# advs_hsja = attack_hsja.run(fmodel, images_filtered, criterion)  
+
+attack_hsja = HopSkipJumpAttack(steps=64, callbacks=[counter_hsja])
+try:
+    advs_hsja = attack_hsja.run(fmodel, images_filtered, criterion)
+except StopIteration:
+    pass
 
 
-# # Check the result
-# if adv_hsja is not None:
-#     adv_hsja = adv_hsja.to(device)
-#     pred_hsja = model(normalize(adv_hsja)).argmax(1).item()
-#     l2_hsja = torch.norm((adv_hsja - img_single).flatten()).item()
-#     print(f"HSJA - Prediction: {pred_hsja}")
-#     print(f"L2 distance from original: {l2_hsja:.6f}")    
-#     if l2_hsja < 1e-6:
-#         print("WARNING: Attack returned identical image")
-#     else:
-#         print(f"Attack made changes (L2={l2_hsja:.4f})")
-# else:
-#     raise ValueError(
-#         "HSJA failed to return an adversarial example. "
-#         "Check query budget, model wrapping, or attack parameters."
-#     )
-
-
-
-# # Attack 3: LineWalker Attack
+# # Attack 3: LineWalker Attack-----------------------------------
 # attack_lw = LineWalker()
 # adv_lw = attack_lw(fmodel, images, labels.to(device))
 
@@ -325,6 +314,8 @@ ba_stats = evaluate_adversarial(
     device=device,
     attack_name="BA",
 )
+
+ba_stats["queries"] = counter_ba.queries
 print(ba_stats)
 hsja_stats = evaluate_adversarial(
     adv=advs_hsja,
@@ -334,6 +325,7 @@ hsja_stats = evaluate_adversarial(
     device=device,
     attack_name="HSJA",
 )
+hsja_stats["queries"] = counter_hsja.queries
 print(hsja_stats)
 
 
