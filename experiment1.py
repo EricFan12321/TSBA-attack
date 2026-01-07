@@ -13,7 +13,8 @@ from foolbox import PyTorchModel, accuracy, samples
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from foolbox.criteria import Misclassification
 from LineWalker import LineWalker
-from core import NormalizedModel, QueryLimitedModel, evaluate_adversarial
+from core import NormalizedModel, QueryRMSELimitedModel, evaluate_adversarial
+
 
 
 # Set device
@@ -28,7 +29,7 @@ testloader = torch.utils.data.DataLoader(
     testset,
     batch_size=batch_size,
     shuffle=False,
-    num_workers=4
+    num_workers=0
 )
 
 
