@@ -1,12 +1,19 @@
 import torch
 import torch.nn as nn
 
-class QueryLimitedModel(torch.nn.Module):
-    def __init__(self, model, max_queries):
+
+class QueryRMSELimitedModel(torch.nn.Module):
+    def __init__(self, model, max_queries, original, true_label, rmse_threshold):
         super().__init__()
         self.model = model
         self.max_queries = max_queries
+        self.original = original.detach()
+        self.true_label = true_label.detach()
+        self.rmse_threshold = rmse_threshold
+
         self.queries = 0
+        self.best_adv = None
+        self.success = False
 
     def forward(self, x):
         self.queries += 1
@@ -16,7 +23,28 @@ class QueryLimitedModel(torch.nn.Module):
                 f"Query budget exceeded: {self.queries} > {self.max_queries}"
             )
 
-        return self.model(x)
+        logits = self.model(x)
+        preds = logits.argmax(dim=1)
+
+        # 检查 adversarial
+        is_adv = preds.ne(self.true_label)
+
+        if is_adv.any():
+            diff = x - self.original
+            rmse = torch.sqrt(
+                torch.mean(diff.view(diff.shape[0], -1) ** 2, dim=1)
+            )
+
+            # Triangle Attack 语义：RMSE ≤ τ 即成功
+            if (rmse <= self.rmse_threshold).any():
+                self.best_adv = x.detach().clone()
+                self.success = True
+                raise StopIteration("RMSE threshold reached")
+
+            # 否则记录 best-so-far（可选，但推荐）
+            self.best_adv = x.detach().clone()
+
+        return logits
 
 class NormalizedModel(nn.Module):
     def __init__(self, model, mean, std):
