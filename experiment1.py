@@ -14,19 +14,23 @@ from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from foolbox.criteria import Misclassification
 from LineWalker import LineWalker
 
-class QueryCounter:
-    def __init__(self, max_queries):
+class QueryLimitedModel(torch.nn.Module):
+    def __init__(self, model, max_queries):
+        super().__init__()
+        self.model = model
         self.max_queries = max_queries
         self.queries = 0
 
-    def __call__(self, x):
-        """
-        This callback is called after each model query.
-        """
-        self.queries += x.shape[0]
-        if self.queries >= self.max_queries:
-            raise StopIteration
+    def forward(self, x):
+        batch_size = x.shape[0]
+        self.queries += batch_size
 
+        if self.queries > self.max_queries:
+            raise StopIteration(
+                f"Query budget exceeded: {self.queries} > {self.max_queries}"
+            )
+
+        return self.model(x)
 
 class NormalizedModel(nn.Module):
     def __init__(self, model, mean, std):
@@ -40,8 +44,63 @@ class NormalizedModel(nn.Module):
         std = self.std.to(x.device)
         x = (x - mean) / std
         return self.model(x)
+        
+def evaluate_adversarial(
+    adv,
+    original,
+    model,
+    true_labels,
+    device,
+    attack_name,
+    eps_check=1e-6,
+):
+    """
+    Works for both single image (B=1) and batch (B>1).
+    """
+
+    if adv is None:
+        raise ValueError(
+            f"{attack_name} failed to return adversarial examples."
+        )
+
+    adv = adv.to(device)
+    original = original.to(device)
+    true_labels = true_labels.to(device)
+
+    # Safety check
+    if adv.shape != original.shape:
+        raise ValueError(
+            f"{attack_name}: shape mismatch "
+            f"adv {adv.shape} vs original {original.shape}"
+        )
+
+    with torch.no_grad():
+        preds = model(adv).argmax(dim=1)  # [B]
+
+    diff = adv - original
+    l2 = torch.norm(diff.view(diff.shape[0], -1), dim=1)  # [B]
+
+    success = preds.ne(true_labels)  # [B]
+
+    print(f"{attack_name} results:")
+    print(f"  Batch size: {adv.shape[0]}")
+    print(f"  Success rate: {success.float().mean().item() * 100:.2f}%")
+
+    if success.any():
+        print(f"  Mean L2 (successful): {l2[success].mean().item():.4f}")
+    else:
+        print("  No successful attacks")
+
+    return {
+        "preds": preds,            # [B]
+        "l2": l2,                  # [B]
+        "success": success,        # [B]
+        "success_rate": success.float().mean().item(),
+    }
 
 print(f"Foolbox version: {foolbox.__version__}")
+
+
 # Set device
 # device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 device = torch.device("cpu")
@@ -89,9 +148,7 @@ std = torch.tensor([0.2023, 0.1994, 0.2010]).reshape(1, 3, 1, 1)
 # mean = torch.tensor([0.485, 0.456, 0.406], device=device).reshape(1, 3, 1, 1)
 # std = torch.tensor(std=[0.229, 0.224, 0.225], device=device).reshape(1, 3, 1, 1)
 
-def normalize(imgs):
-    # imgs: [N, 3, 32, 32] or [3, 32, 32], device must match model
-    return (imgs - mean) / std
+
 
 
 #----------------------------------------Model---------------------------------------------------------------------
@@ -101,10 +158,9 @@ model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pre
 model = model.to(device)  # <-- Ensure model is on the correct device
 model.eval()
 
-
 wrapped_model = NormalizedModel(model, mean, std)
 wrapped_model.eval()
-fmodel = PyTorchModel(wrapped_model, bounds=(0, 1), device=device)
+
 
 
 
@@ -115,12 +171,11 @@ fmodel = PyTorchModel(wrapped_model, bounds=(0, 1), device=device)
 # model.eval()
 # fmodel = PyTorchModel(model, bounds=(0, 1))  # # Wrap with Foolbox
 
-# ResNet18 for ImageNet -----------------------------------------------
-from torchvision.models import resnet18, ResNet18_Weights
-
-model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
-model = model.to(device)   # device = cpu
-model.eval()
+# # ResNet18 for ImageNet -----------------------------------------------
+# from torchvision.models import resnet18, ResNet18_Weights
+# model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
+# model = model.to(device)   # device = cpu
+# model.eval()
 
 
 # Evaluate accuracy of model----------------------------------------------------
@@ -178,108 +233,15 @@ print("labels_filtered shape:", labels_filtered.shape)
 # labels_filtered = labels_filtered.to(device)  # shape [1]
 # print("Original label:", labels_filtered.tolist())
 
-# print("\n=== Testing if ANY adversarial exists ===") -----------------
-
-# # Test 1: Try a completely random image
-# random_img = torch.rand_like(img_single).to(device)
-# pred_random = model(normalize(random_img)).argmax(1).item()
-# print(f"Random image prediction: {pred_random}")
-# print(f"Is random image adversarial? {pred_random != label_single.item()}")
-
-# # Test 2: Try an image from a different class
-# different_class = (label_single. item() + 1) % 10  # Next class
-# different_class_mask = labels_filtered == different_class
-# if different_class_mask.sum() > 0:
-#     other_img = images_filtered[different_class_mask][0:1].to(device)
-#     pred_other = model(normalize(other_img)).argmax(1).item()
-#     print(f"Different class image prediction: {pred_other}")
-#     print(f"Is it adversarial? {pred_other != label_single.item()}")
-# else:
-#     print("No image from different class found")
-
-
-def evaluate_adversarial(
-    adv,
-    original,
-    model,
-    true_labels,
-    device,
-    attack_name,
-    eps_check=1e-6,
-):
-    """
-    Works for both single image (B=1) and batch (B>1).
-    """
-
-    if adv is None:
-        raise ValueError(
-            f"{attack_name} failed to return adversarial examples."
-        )
-
-    adv = adv.to(device)
-    original = original.to(device)
-    true_labels = true_labels.to(device)
-
-    # Safety check
-    if adv.shape != original.shape:
-        raise ValueError(
-            f"{attack_name}: shape mismatch "
-            f"adv {adv.shape} vs original {original.shape}"
-        )
-
-    with torch.no_grad():
-        preds = model(adv).argmax(dim=1)  # [B]
-
-    diff = adv - original
-    l2 = torch.norm(diff.view(diff.shape[0], -1), dim=1)  # [B]
-
-    success = preds.ne(true_labels)  # [B]
-
-    print(f"{attack_name} results:")
-    print(f"  Batch size: {adv.shape[0]}")
-    print(f"  Success rate: {success.float().mean().item() * 100:.2f}%")
-
-    if success.any():
-        print(f"  Mean L2 (successful): {l2[success].mean().item():.4f}")
-    else:
-        print("  No successful attacks")
-
-    return {
-        "preds": preds,            # [B]
-        "l2": l2,                  # [B]
-        "success": success,        # [B]
-        "success_rate": success.float().mean().item(),
-    }
-
-
-
-
-
 
 #----------------------------------------Run Attacks------------------------------------------------------------
 criterion = Misclassification(labels_filtered) 
 print(f"Original label: {labels_filtered.tolist()}")
 
-# # Test the initialization attack directly--------------------------------
-# print("\n=== Testing LinearSearchBlendedUniformNoiseAttack ===")
-# from foolbox.attacks import LinearSearchBlendedUniformNoiseAttack
-
-# test_init_attack = LinearSearchBlendedUniformNoiseAttack(steps=100)
-# test_advs = test_init_attack.run(fmodel, images_filtered, criterion)
-
-# # Check if it's adversarial
-# test_preds = wrapped_model(test_advs.to(device)).argmax(1) 
-# is_adv = test_preds.ne(labels_filtered.to(device)) 
-# print(f"Init attack prediction: {test_preds}")
-# print(f"Original label: {labels_filtered.tolist()}")
-# print("Is adversarial(per sample): ", is_adv.cpu().tolist())
-# print(f"L2 distance: {torch.norm((test_advs.to(device) - images_filtered).flatten()).item():.6f}")
 
 # Insert Query Budget
 max_queries_ba   = 3000
 max_queries_hsja = 1000
-counter_ba = QueryCounter(max_queries_ba)
-counter_hsja = QueryCounter(max_queries_hsja)
 
 
 # Attack 1: Boundary Attack------------------------------------------
@@ -287,24 +249,32 @@ print("\n=== Running Boundary Attack ===")
 # attack_ba = BoundaryAttack(steps=10000)  # Increase steps
 # advs_ba = attack_ba.run(fmodel, images_filtered, criterion) 
 
+query_limited_model_ba = QueryLimitedModel(wrapped_model, max_queries=max_queries_ba)
+query_limited_model_ba.eval()
+fmodel_ba = PyTorchModel(query_limited_model_ba, bounds=(0, 1), device=device)
+
 attack_ba = BoundaryAttack(steps=3000)
 try:
-    advs_ba = attack_ba.run(fmodel, images_filtered, criterion,  callbacks=[counter_ba])
+    advs_ba = attack_ba.run(fmodel_ba, images_filtered, criterion)
 except StopIteration:
     pass
-
+print("BA queries used:", query_limited_model_ba.queries)
 
 # Attack 2: HSJA Attack------------------------------------------
 print("\n=== Running HSJA Attack ===")
 # attack_hsja = HopSkipJumpAttack(steps=128)
 # advs_hsja = attack_hsja.run(fmodel, images_filtered, criterion)  
 
-attack_hsja = HopSkipJumpAttack(steps=64)
+query_limited_model_hsja = QueryLimitedModel(wrapped_model, max_queries=max_queries_hsja)
+query_limited_model_hsja.eval()
+fmodel_hsja = PyTorchModel(query_limited_model_hsja, bounds=(0, 1), device=device)
+
+attack_hsja = HopSkipJumpAttack(steps=128)
 try:
-    advs_hsja = attack_hsja.run(fmodel, images_filtered, criterion, callbacks=[counter_hsja])
+    advs_hsja = attack_hsja.run(fmodel_hsja, images_filtered, criterion)
 except StopIteration:
     pass
-
+print("HSJA queries used:", query_limited_model_hsja.queries)
 
 # # Attack 3: LineWalker Attack-----------------------------------
 # attack_lw = LineWalker()
@@ -321,8 +291,6 @@ ba_stats = evaluate_adversarial(
     device=device,
     attack_name="BA",
 )
-
-ba_stats["queries"] = counter_ba.queries
 print(ba_stats)
 hsja_stats = evaluate_adversarial(
     adv=advs_hsja,
@@ -332,7 +300,6 @@ hsja_stats = evaluate_adversarial(
     device=device,
     attack_name="HSJA",
 )
-hsja_stats["queries"] = counter_hsja.queries
 print(hsja_stats)
 
 
@@ -366,6 +333,20 @@ print(hsja_stats)
 
 
 
+# # Test the initialization attack directly--------------------------------
+# print("\n=== Testing LinearSearchBlendedUniformNoiseAttack ===")
+# from foolbox.attacks import LinearSearchBlendedUniformNoiseAttack
+
+# test_init_attack = LinearSearchBlendedUniformNoiseAttack(steps=100)
+# test_advs = test_init_attack.run(fmodel, images_filtered, criterion)
+
+# # Check if it's adversarial
+# test_preds = wrapped_model(test_advs.to(device)).argmax(1) 
+# is_adv = test_preds.ne(labels_filtered.to(device)) 
+# print(f"Init attack prediction: {test_preds}")
+# print(f"Original label: {labels_filtered.tolist()}")
+# print("Is adversarial(per sample): ", is_adv.cpu().tolist())
+# print(f"L2 distance: {torch.norm((test_advs.to(device) - images_filtered).flatten()).item():.6f}")
 
 
 
