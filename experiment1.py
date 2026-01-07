@@ -160,7 +160,7 @@ max_queries_hsja = 1000
 all_stats = {
     "BA": [],
     "HSJA": [],
-    "LW": [],
+    # "LW": [],
 }
 
 for i in range(images_filtered.shape[0]):
@@ -257,7 +257,7 @@ for i in range(images_filtered.shape[0]):
     #     })
 
 
-for atk in ["BA", "HSJA", "LW"]:
+for atk in ["BA", "HSJA"]:
     success_rate = sum(s.get("success", False) for s in all_stats[atk]) / len(all_stats[atk])
     mean_queries = sum(s["queries"] for s in all_stats[atk]) / len(all_stats[atk])
     print(atk, success_rate, mean_queries)
