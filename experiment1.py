@@ -153,8 +153,8 @@ print("labels_filtered shape:", labels_filtered.shape)
 
 
 # Insert Query Budget
-max_queries_ba   = 3000
-max_queries_hsja = 1000
+max_queries_ba   = 10000
+max_queries_hsja = 5000
 
 
 all_stats = {
