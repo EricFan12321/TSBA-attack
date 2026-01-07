@@ -155,6 +155,8 @@ print("labels_filtered shape:", labels_filtered.shape)
 # Insert Query Budget
 max_queries_ba   = 10000
 max_queries_hsja = 5000
+rmse_threshold = 0.1   # 你之后可以 sweep：0.03 / 0.05 / 0.1
+
 
 
 all_stats = {
@@ -171,15 +173,26 @@ for i in range(images_filtered.shape[0]):
     # ======================
     # Boundary Attack
     # ======================
-    qlm_ba = QueryLimitedModel(wrapped_model, max_queries_ba)
+    qlm_ba = QueryRMSELimitedModel(
+        model=wrapped_model,
+        max_queries=max_queries_ba,
+        original=img,
+        true_label=label,
+        rmse_threshold=rmse_threshold,
+    )
     fmodel_ba = PyTorchModel(qlm_ba, bounds=(0,1), device=device)
+
     
     attack_ba = BoundaryAttack(steps=10000)  
     adv_ba = None
     try:
         adv_ba = attack_ba.run(fmodel_ba, img, criterion)
     except StopIteration:
-        print("Boundary Attack stopped due to query budget")
+        if qlm_ba.success:
+            adv_ba = qlm_ba.best_adv
+            print("Boundary Attack succeeded (RMSE threshold reached)")
+        else:
+            print("Boundary Attack stopped (budget exhausted)")
 
     if adv_ba is not None:
         ba_stats = evaluate_adversarial(
@@ -201,7 +214,13 @@ for i in range(images_filtered.shape[0]):
     # ======================
     # HSJA
     # ======================
-    qlm_hsja = QueryLimitedModel(wrapped_model, max_queries_hsja)
+    qlm_hsja = QueryRMSELimitedModel(
+        model=wrapped_model,
+        max_queries=max_queries_hsja,
+        original=img,
+        true_label=label,
+        rmse_threshold=rmse_threshold,
+    )
     fmodel_hsja = PyTorchModel(qlm_hsja, bounds=(0,1), device=device)
 
     attack_hsja = HopSkipJumpAttack(steps=128) 
@@ -209,7 +228,11 @@ for i in range(images_filtered.shape[0]):
     try:
         adv_hsja = attack_hsja.run(fmodel_hsja,img,criterion)
     except StopIteration:
-        print("HSJA Attack stopped due to query budget")
+        if qlm_hsja.success:
+            adv_hsja = qlm_hsja.best_adv
+            print("HSJA succeeded (RMSE threshold reached)")
+        else:
+            print("HSJA stopped (budget exhausted)")
 
     if adv_hsja is not None:
         hsja_stats = evaluate_adversarial(
@@ -231,31 +254,6 @@ for i in range(images_filtered.shape[0]):
     # # ======================
     # # LineWalker (your method)
     # # ======================
-    # qlm_lw = QueryLimitedModel(wrapped_model, max_queries_lw)
-
-    # adv_lw = None
-    # try:
-    #     adv_lw = linewalker_attack.run(qlm_lw, img, criterion)
-    # except StopIteration:
-    #     print("LineWalker Attack stopped due to query budget")
-
-    # if adv_lw is not None:
-    #     lw_stats = evaluate_adversarial(
-    #         adv=adv_lw,
-    #         original=img,
-    #         model=wrapped_model,
-    #         true_labels=label,
-    #         device=device,
-    #         attack_name="LineWalker",
-    #     )
-    #     lw_stats["queries"] = qlm_lw.queries
-    #     all_stats["LW"].append(lw_stats)
-    # else:
-    #     all_stats["LW"].append({
-    #         "success": False,
-    #         "queries": qlm_lw.queries,
-    #     })
-
 
 for atk in ["BA", "HSJA"]:
     success_rate = sum(s.get("success", False) for s in all_stats[atk]) / len(all_stats[atk])
