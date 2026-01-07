@@ -1,3 +1,6 @@
+import torch
+import torch.nn as nn
+
 class QueryLimitedModel(torch.nn.Module):
     def __init__(self, model, max_queries):
         super().__init__()
