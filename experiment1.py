@@ -287,9 +287,9 @@ print("\n=== Running Boundary Attack ===")
 # attack_ba = BoundaryAttack(steps=10000)  # Increase steps
 # advs_ba = attack_ba.run(fmodel, images_filtered, criterion) 
 
-attack_ba = BoundaryAttack(steps=3000, callbacks=[counter_ba])
+attack_ba = BoundaryAttack(steps=3000)
 try:
-    advs_ba = attack_ba.run(fmodel, images_filtered, criterion)
+    advs_ba = attack_ba.run(fmodel, images_filtered, criterion,  callbacks=[counter_ba])
 except StopIteration:
     pass
 
@@ -299,9 +299,9 @@ print("\n=== Running HSJA Attack ===")
 # attack_hsja = HopSkipJumpAttack(steps=128)
 # advs_hsja = attack_hsja.run(fmodel, images_filtered, criterion)  
 
-attack_hsja = HopSkipJumpAttack(steps=64, callbacks=[counter_hsja])
+attack_hsja = HopSkipJumpAttack(steps=64)
 try:
-    advs_hsja = attack_hsja.run(fmodel, images_filtered, criterion)
+    advs_hsja = attack_hsja.run(fmodel, images_filtered, criterion, callbacks=[counter_hsja])
 except StopIteration:
     pass
 
