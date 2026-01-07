@@ -173,7 +173,8 @@ for i in range(images_filtered.shape[0]):
     # ======================
     qlm_ba = QueryLimitedModel(wrapped_model, max_queries_ba)
     fmodel_ba = PyTorchModel(qlm_ba, bounds=(0,1), device=device)
-
+    
+    attack_ba = BoundaryAttack(steps=10000)  
     adv_ba = None
     try:
         adv_ba = attack_ba.run(fmodel_ba, img, criterion)
@@ -203,6 +204,7 @@ for i in range(images_filtered.shape[0]):
     qlm_hsja = QueryLimitedModel(wrapped_model, max_queries_hsja)
     fmodel_hsja = PyTorchModel(qlm_hsja, bounds=(0,1), device=device)
 
+    attack_hsja = HopSkipJumpAttack(steps=128) 
     adv_hsja = None
     try:
         adv_hsja = attack_hsja.run(fmodel_hsja,img,criterion)
