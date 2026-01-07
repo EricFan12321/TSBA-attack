@@ -1,6 +1,6 @@
 6.1.2026
-- Single image test on BA, HSJA attack (√)
-- Batch images on BA, HSJA attack ('Boundary Attack（以及 HSJA）在 Foolbox 中是“CPU 驱动型”的攻击, so we changed our code to run on cpu）(√)
+- Single image(CIFAR10) test on BA, HSJA attack (√)
+- Batch images(CIFAR10) on BA, HSJA attack ('Boundary Attack（以及 HSJA）在 Foolbox 中是“CPU 驱动型”的攻击, so we changed our code to run on cpu）(√)
 - Add query budget to BA, HSJA attack (status: still needs to be tested)
 - initial draft of LineWalkerAttack.py (status: still needs to be tested)
 
