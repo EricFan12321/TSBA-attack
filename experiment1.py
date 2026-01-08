@@ -1,24 +1,22 @@
 # Purpose of this experiment: to prove our attack(LineWalker) is better(more queries-efficient) than other attacks(boundary attack, HSJA)
-import foolbox
-import numpy as np
-import matplotlib.pyplot as plt
 import torch
-import torch.nn as nn
 import torchvision
 import torchvision.transforms as transforms
-import random
 
-from collections import Counter
-from foolbox import PyTorchModel, accuracy, samples
+from foolbox.models import PyTorchModel
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
-from foolbox.criteria import Misclassification
-from LineWalker import LineWalker
-from core import NormalizedModel, QueryRMSELimitedModel, evaluate_adversarial
+from core import NormalizedModel, run_attack_and_collect_stats
 
 
 
 # Set device
 device = torch.device("cpu")
+torch.manual_seed(0)
+
+# Insert Query Budget
+max_queries_ba   = 10000
+max_queries_hsja = 5000
+rmse_threshold = 0.1     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 
 #----------------------------------------Dataset------------------------------------------------------------------
 # CIFAR10-------------------------------------------------------------------
@@ -150,116 +148,165 @@ print("labels_filtered shape:", labels_filtered.shape)
 
 
 #----------------------------------------Run Attacks------------------------------------------------------------
-# print(f"Original label: {labels_filtered.tolist()}")
+
+# ============================================================
+# Initialize attacks
+# ============================================================
+attack_ba = BoundaryAttack(steps=5000)
+attack_hsja = HopSkipJumpAttack(steps=128)
 
 
-# Insert Query Budget
-max_queries_ba   = 10000
-max_queries_hsja = 5000
-rmse_threshold = 0.1   # 你之后可以 sweep：0.03 / 0.05 / 0.1
 
+# ============================================================
+# Run attacks and get statistics
+# ============================================================
+ba_stats = run_attack_and_collect_stats(
+    attack=attack_ba,
+    attack_name="Boundary Attack",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model,
+    max_queries=max_queries_ba,
+    rmse_threshold=rmse_threshold,
+    device=device,
+)
 
+hsja_stats = run_attack_and_collect_stats(
+    attack=attack_hsja,
+    attack_name="HSJA",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model,
+    max_queries=max_queries_hsja,
+    rmse_threshold=rmse_threshold,
+    device=device,
+)
 
-all_stats = {
-    "BA": [],
-    "HSJA": [],
-    # "LW": [],
-}
+# ============================================================
+# Final summary (dataset-level)
+# ============================================================
+print("\n=========== FINAL SUMMARY ===========")
+for stats in [ba_stats, hsja_stats]:
+    print(f"{stats['attack']}:")
+    print(f"  Success rate: {stats['success_rate'] * 100:.2f}%")
+    print(f"  Mean L2 (successful): {stats['mean_l2']:.4f}")
+    print(f"  Mean queries: {stats['mean_queries']:.1f}")
+    print("-----------------------------------")
+print("====================================")
 
-for i in range(images_filtered.shape[0]):
-    img = images_filtered[i:i+1]
-    label = labels_filtered[i:i+1]
-    criterion = Misclassification(label)
+# all_stats = {
+#     "BA": [],
+#     "HSJA": [],
+#     # "LW": [],
+# }
+# success_list = []
+# l2_list = []
+# query_list = []
 
-    # ======================
-    # Boundary Attack
-    # ======================
-    qlm_ba = QueryRMSELimitedModel(
-        model=wrapped_model,
-        max_queries=max_queries_ba,
-        original=img,
-        true_label=label,
-        rmse_threshold=rmse_threshold,
-    )
-    fmodel_ba = PyTorchModel(qlm_ba, bounds=(0,1), device=device)
+# # ---- Boundary Attack statistics ----
+# ba_success = []
+# ba_l2 = []
+# ba_queries = []
+
+# # ---- HSJA statistics ----
+# hsja_success = []
+# hsja_l2 = []
+# hsja_queries = []
+
+# for i in range(images_filtered.shape[0]):
+#     img = images_filtered[i:i+1]
+#     label = labels_filtered[i:i+1]
+#     criterion = Misclassification(label)
+
+#     # ======================
+#     # Boundary Attack
+#     # ======================
+#     qlm_ba = QueryRMSELimitedModel(
+#         model=wrapped_model,
+#         max_queries=max_queries_ba,
+#         original=img,
+#         true_label=label,
+#         rmse_threshold=rmse_threshold,
+#     )
+#     fmodel_ba = PyTorchModel(qlm_ba, bounds=(0,1), device=device)
 
     
-    attack_ba = BoundaryAttack(steps=10000)  
-    adv_ba = None
-    try:
-        adv_ba = attack_ba.run(fmodel_ba, img, criterion)
-    except StopIteration:
-        if qlm_ba.success:
-            adv_ba = qlm_ba.best_adv
-            print("Boundary Attack succeeded (RMSE threshold reached)")
-        else:
-            print("Boundary Attack stopped (budget exhausted)")
+#     attack_ba = BoundaryAttack(steps=10000)  
+#     adv_ba = None
+#     try:
+#         adv_ba = attack_ba.run(fmodel_ba, img, criterion)
+#     except StopIteration:
+#         if qlm_ba.success:
+#             adv_ba = qlm_ba.best_adv
+#             print("Boundary Attack succeeded (RMSE threshold reached)")
+#         else:
+#             print("Boundary Attack stopped (budget exhausted)")
 
-    if adv_ba is not None:
-        ba_stats = evaluate_adversarial(
-            adv=adv_ba,
-            original=img,
-            model=wrapped_model,
-            true_labels=label,
-            device=device,
-            attack_name="BA",
-        )
-        ba_stats["queries"] = qlm_ba.queries
-        all_stats["BA"].append(ba_stats)
-    else:
-        all_stats["BA"].append({
-            "success": False,
-            "queries": qlm_ba.queries,
-        })
+#     if adv_ba is not None:
+#         ba_stats = evaluate_adversarial(
+#             adv=adv_ba,
+#             original=img,
+#             model=wrapped_model,
+#             true_labels=label,
+#             device=device,
+#             attack_name="BA",
+#         )
+#         ba_stats["queries"] = qlm_ba.queries
+#         all_stats["BA"].append(ba_stats)
+#     else:
+#         all_stats["BA"].append({
+#             "success": False,
+#             "queries": qlm_ba.queries,
+#         })
 
-    # ======================
-    # HSJA
-    # ======================
-    qlm_hsja = QueryRMSELimitedModel(
-        model=wrapped_model,
-        max_queries=max_queries_hsja,
-        original=img,
-        true_label=label,
-        rmse_threshold=rmse_threshold,
-    )
-    fmodel_hsja = PyTorchModel(qlm_hsja, bounds=(0,1), device=device)
+#     # ======================
+#     # HSJA
+#     # ======================
+#     qlm_hsja = QueryRMSELimitedModel(
+#         model=wrapped_model,
+#         max_queries=max_queries_hsja,
+#         original=img,
+#         true_label=label,
+#         rmse_threshold=rmse_threshold,
+#     )
+#     fmodel_hsja = PyTorchModel(qlm_hsja, bounds=(0,1), device=device)
 
-    attack_hsja = HopSkipJumpAttack(steps=128) 
-    adv_hsja = None
-    try:
-        adv_hsja = attack_hsja.run(fmodel_hsja,img,criterion)
-    except StopIteration:
-        if qlm_hsja.success:
-            adv_hsja = qlm_hsja.best_adv
-            print("HSJA succeeded (RMSE threshold reached)")
-        else:
-            print("HSJA stopped (budget exhausted)")
+#     attack_hsja = HopSkipJumpAttack(steps=128) 
+#     adv_hsja = None
+#     try:
+#         adv_hsja = attack_hsja.run(fmodel_hsja,img,criterion)
+#     except StopIteration:
+#         if qlm_hsja.success:
+#             adv_hsja = qlm_hsja.best_adv
+#             print("HSJA succeeded (RMSE threshold reached)")
+#         else:
+#             print("HSJA stopped (budget exhausted)")
 
-    if adv_hsja is not None:
-        hsja_stats = evaluate_adversarial(
-            adv=adv_hsja,
-            original=img,
-            model=wrapped_model,
-            true_labels=label,
-            device=device,
-            attack_name="HSJA",
-        )
-        hsja_stats["queries"] = qlm_hsja.queries
-        all_stats["HSJA"].append(hsja_stats)
-    else:
-        all_stats["HSJA"].append({
-            "success": False,
-            "queries": qlm_hsja.queries,
-        })
+#     if adv_hsja is not None:
+#         hsja_stats = evaluate_adversarial(
+#             adv=adv_hsja,
+#             original=img,
+#             model=wrapped_model,
+#             true_labels=label,
+#             device=device,
+#             attack_name="HSJA",
+#         )
+#         hsja_stats["queries"] = qlm_hsja.queries
+#         all_stats["HSJA"].append(hsja_stats)
+#     else:
+#         all_stats["HSJA"].append({
+#             "success": False,
+#             "queries": qlm_hsja.queries,
+#         })
 
-    # # ======================
-    # # LineWalker (your method)
-    # # ======================
+#     # # ======================
+#     # # LineWalker (your method)
+#     # # ======================
 
-for atk in ["BA", "HSJA"]:
-    success_rate = sum(s.get("success", False) for s in all_stats[atk]) / len(all_stats[atk])
-    mean_queries = sum(s["queries"] for s in all_stats[atk]) / len(all_stats[atk])
-    print(atk, success_rate, mean_queries)
+# for atk in ["BA", "HSJA"]:
+#     success_rate = sum(s.get("success", False) for s in all_stats[atk]) / len(all_stats[atk])
+#     mean_queries = sum(s["queries"] for s in all_stats[atk]) / len(all_stats[atk])
+#     print(atk, success_rate, mean_queries)
 
 
 
