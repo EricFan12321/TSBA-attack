@@ -14,8 +14,9 @@ device = torch.device("cpu")
 torch.manual_seed(0)
 
 # Insert Query Budget
-max_queries_ba   = 10000
-max_queries_hsja = 5000
+# max_queries_ba   = 1000
+# max_queries_hsja = 1000
+max_queries = 1000
 rmse_threshold = 0.1     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 
 #----------------------------------------Dataset------------------------------------------------------------------
@@ -153,7 +154,7 @@ print("labels_filtered shape:", labels_filtered.shape)
 # Initialize attacks
 # ============================================================
 attack_ba = BoundaryAttack(steps=5000)
-attack_hsja = HopSkipJumpAttack(steps=128)
+attack_hsja = HopSkipJumpAttack(steps=5000)
 
 
 
@@ -166,7 +167,7 @@ ba_stats = run_attack_and_collect_stats(
     images=images_filtered,
     labels=labels_filtered,
     wrapped_model=wrapped_model,
-    max_queries=max_queries_ba,
+    max_queries=max_queries,
     rmse_threshold=rmse_threshold,
     device=device,
 )
@@ -177,7 +178,7 @@ hsja_stats = run_attack_and_collect_stats(
     images=images_filtered,
     labels=labels_filtered,
     wrapped_model=wrapped_model,
-    max_queries=max_queries_hsja,
+    max_queries=max_queries,
     rmse_threshold=rmse_threshold,
     device=device,
 )
