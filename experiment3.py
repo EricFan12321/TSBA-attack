@@ -14,8 +14,8 @@ from attacks.hsja import HSJA
 from attacks.linewalker import LineWalkerAttack
 
 # -------------------- CONFIG --------------------------------
-DATA_DIR = Path("./data")
-OUT_DIR = Path("./results")
+DATA_DIR = Path("./data/experiment3_data")
+OUT_DIR = Path("./data/experiment3_out")
 OUT_DIR.mkdir(exist_ok=True)
 
 REF_IMG_PATH = DATA_DIR / "ref.jpg"
