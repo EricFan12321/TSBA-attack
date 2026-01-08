@@ -1,5 +1,8 @@
 import torch
 import torch.nn as nn
+import numpy as np
+from foolbox import PyTorchModel
+from foolbox.criteria import Misclassification
 
 
 class QueryRMSELimitedModel(torch.nn.Module):
@@ -65,59 +68,157 @@ class NormalizedModel(nn.Module):
         std = self.std.to(x.device)
         x = (x - mean) / std
         return self.model(x)
-        
-def evaluate_adversarial(
-    adv,
-    original,
-    model,
-    true_labels,
-    device,
-    attack_name,
-    eps_check=1e-6,
+
+
+
+def run_attack_and_collect_stats(
+    attack,
+    attack_name: str,
+    images: torch.Tensor,
+    labels: torch.Tensor,
+    wrapped_model: torch.nn.Module,
+    max_queries: int,
+    rmse_threshold: float,
+    device: torch.device,
 ):
     """
-    Works for both single image (B=1) and batch (B>1).
+    Run a decision-based attack per image and collect dataset-level statistics
+    (Triangle Attack Table 1 style).
+
+    Returns:
+        dict with keys:
+            - success_rate
+            - mean_l2
+            - mean_queries
+            - num_images
     """
 
-    if adv is None:
-        return {
-            "preds": None,
-            "l2": None,
-            "success": torch.tensor([False]),
-            "success_rate": 0.0,
-        }
+    success_list = []
+    l2_list = []
+    query_list = []
 
-    adv = adv.to(device)
-    original = original.to(device)
-    true_labels = true_labels.to(device)
+    num_images = images.shape[0]
 
-    # Safety check
-    if adv.shape != original.shape:
-        raise ValueError(
-            f"{attack_name}: shape mismatch "
-            f"adv {adv.shape} vs original {original.shape}"
+    for i in range(num_images):
+        img = images[i : i + 1].to(device)
+        label = labels[i : i + 1].to(device)
+
+        # ---- Query + RMSE aware wrapper ----
+        qlm = QueryRMSELimitedModel(
+            model=wrapped_model,
+            max_queries=max_queries,
+            original=img,
+            true_label=label,
+            rmse_threshold=rmse_threshold,
         )
 
-    with torch.no_grad():
-        preds = model(adv).argmax(dim=1)  # [B]
+        fmodel = PyTorchModel(qlm, bounds=(0, 1), device=device)
 
-    diff = adv - original
-    l2 = torch.norm(diff.view(diff.shape[0], -1), dim=1)  # [B]
+        adv = None
+        try:
+            adv = attack.run(
+                fmodel,
+                img,
+                Misclassification(label),
+            )
+        except StopIteration:
+            # early stop (success or budget exhausted)
+            adv = qlm.best_adv
 
-    success = preds.ne(true_labels)  # [B]
+        # ---- Record per-image result ----
+        if qlm.success and adv is not None:
+            l2_val = torch.norm(
+                (adv - img).view(1, -1), p=2
+            ).item()
 
-    print(f"{attack_name} results:")
-    print(f"  Batch size: {adv.shape[0]}")
-    print(f"  Success rate: {success.float().mean().item() * 100:.2f}%")
+            success_list.append(1)
+            l2_list.append(l2_val)
+        else:
+            success_list.append(0)
 
-    if success.any():
-        print(f"  Mean L2 (successful): {l2[success].mean().item():.4f}")
+        query_list.append(qlm.queries)
+
+    # ---- Dataset-level aggregation ----
+    success_array = np.array(success_list)
+    query_array = np.array(query_list)
+
+    success_rate = success_array.mean()
+    mean_queries = query_array.mean()
+
+    if success_array.sum() > 0:
+        mean_l2 = float(np.mean(l2_list))
     else:
-        print("  No successful attacks")
+        mean_l2 = float("nan")
+
+    # ---- Pretty print (optional but useful) ----
+    print(f"{attack_name} results:")
+    print(f"  Number of images: {num_images}")
+    print(f"  Success rate: {success_rate * 100:.2f}%")
+    print(f"  Mean L2 (successful): {mean_l2:.4f}")
+    print(f"  Mean queries: {mean_queries:.1f}")
+    print("--------------------------------------")
 
     return {
-        "preds": preds,            # [B]
-        "l2": l2,                  # [B]
-        "success": success,        # [B]
-        "success_rate": success.float().mean().item(),
+        "attack": attack_name,
+        "num_images": num_images,
+        "success_rate": success_rate,
+        "mean_l2": mean_l2,
+        "mean_queries": mean_queries,
     }
+
+        
+# def evaluate_adversarial(
+#     adv,
+#     original,
+#     model,
+#     true_labels,
+#     device,
+#     attack_name,
+#     eps_check=1e-6,
+# ):
+#     """
+#     Works for both single image (B=1) and batch (B>1).
+#     """
+
+#     if adv is None:
+#         return {
+#             "preds": None,
+#             "l2": None,
+#             "success": torch.tensor([False]),
+#             "success_rate": 0.0,
+#         }
+
+#     adv = adv.to(device)
+#     original = original.to(device)
+#     true_labels = true_labels.to(device)
+
+#     # Safety check
+#     if adv.shape != original.shape:
+#         raise ValueError(
+#             f"{attack_name}: shape mismatch "
+#             f"adv {adv.shape} vs original {original.shape}"
+#         )
+
+#     with torch.no_grad():
+#         preds = model(adv).argmax(dim=1)  # [B]
+
+#     diff = adv - original
+#     l2 = torch.norm(diff.view(diff.shape[0], -1), dim=1)  # [B]
+
+#     success = preds.ne(true_labels)  # [B]
+
+#     print(f"{attack_name} results:")
+#     print(f"  Batch size: {adv.shape[0]}")
+#     print(f"  Success rate: {success.float().mean().item() * 100:.2f}%")
+
+#     if success.any():
+#         print(f"  Mean L2 (successful): {l2[success].mean().item():.4f}")
+#     else:
+#         print("  No successful attacks")
+
+#     return {
+#         "preds": preds,            # [B]
+#         "l2": l2,                  # [B]
+#         "success": success,        # [B]
+#         "success_rate": success.float().mean().item(),
+#     }
