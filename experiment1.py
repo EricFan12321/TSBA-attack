@@ -3,8 +3,10 @@ import torch
 import torchvision
 import torchvision.transforms as transforms
 
+
 from foolbox.models import PyTorchModel
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
+from torchvision.datasets import ImageFolder
 from core import NormalizedModel, run_attack_and_collect_stats
 
 
@@ -39,21 +41,20 @@ rmse_threshold = 0.1     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 # ImageNet-------------------------------------------------------------------
 batch_size = 256
 transform = transforms.Compose([
-    transforms.Resize(256),               # Resize to 256 on smaller edge
-    transforms.CenterCrop(224),           # Crop to 224x224
-    transforms.ToTensor()
+    transforms.Resize(256),        # Resize shorter side to 256
+    transforms.CenterCrop(224),    # Crop to 224x224
+    transforms.ToTensor(),
 ])
-imagenet_val_path = './data/ILSVRC2012_img_val'  
-testset = torchvision.datasets.ImageNet(
+imagenet_val_path = "./data/ILSVRC2012_img_val"
+testset = ImageFolder(
     root=imagenet_val_path,
-    split='val',
-    transform=transform
+    transform=transform,
 )
 testloader = torch.utils.data.DataLoader(
     testset,
     batch_size=batch_size,
     shuffle=False,
-    num_workers=0
+    num_workers=0,
 )
 
 # Normalization parameters for ImageNet-----------------------------------------
