@@ -102,71 +102,56 @@ wrapped_model.eval()
 # Q2: How many images in CIFAR-10 and ImageNet should be used for generating adversarial examples?
 # A2: 10 images per class for CIFAR10 and Imagenet
 
-# Case 1: select k images/each class (correctly classified)-------------------------------------
-k =1    # number of images/class
-images_filtered = []
-labels_filtered = []
-# # ------CIFAR10-------
-# class_counts = {i: 0 for i in range(10)}  # 10 classes for cifar
+# # Case 1: select k images/each class (correctly classified)-------------------------------------
+# k =1    # number of images/class
+# images_filtered = []
+# labels_filtered = []
+# # # ------CIFAR10-------
+# # class_counts = {i: 0 for i in range(10)}  # 10 classes for cifar
 
-# -------Imagenet------
-from collections import defaultdict
-class_counts = defaultdict(int)
+# # -------Imagenet------
+# from collections import defaultdict
+# class_counts = defaultdict(int)
 
 
-with torch.no_grad():
-    for images, labels in testloader:
-        outputs = wrapped_model(images)
-        predicted = outputs.argmax(1)
-        for img, label, pred in zip(images, labels, predicted):
-            class_id = label.item()
-            if pred.item() == class_id and class_counts[class_id] < k:
-                images_filtered.append(img)
-                labels_filtered.append(label)
-                class_counts[class_id] += 1
-        if all([count >= 10 for count in class_counts.values()]):
-            break
+# with torch.no_grad():
+#     for images, labels in testloader:
+#         outputs = wrapped_model(images)
+#         predicted = outputs.argmax(1)
+#         for img, label, pred in zip(images, labels, predicted):
+#             class_id = label.item()
+#             if pred.item() == class_id and class_counts[class_id] < k:
+#                 images_filtered.append(img)
+#                 labels_filtered.append(label)
+#                 class_counts[class_id] += 1
+#         if all([count >= 10 for count in class_counts.values()]):
+#             break
 
-images_filtered = torch.stack(images_filtered)
-labels_filtered = torch.tensor(labels_filtered)
-print("images_filtered shape:", images_filtered.shape)
-print("labels_filtered shape:", labels_filtered.shape)
+# images_filtered = torch.stack(images_filtered)
+# labels_filtered = torch.tensor(labels_filtered)
+# print("images_filtered shape:", images_filtered.shape)
+# print("labels_filtered shape:", labels_filtered.shape)
 
-# Case 2: select 1 correctly classified image -------------------------------------------------
-print("\n=== Selecting one images from the filtered images ===") 
-N = images_filtered.shape[0]
-idx = torch.randint(0, N, (1,)) # Random integer in [0, N-1]
-images_filtered = images_filtered[idx]  # This will have shape [1, 3, H, W]
-labels_filtered = labels_filtered[idx]
-print("imag_single shape:", images_filtered.shape)
-print("label_single shape:", labels_filtered.shape)                                                       
-print("Original label:", labels_filtered.tolist())
+# # Case 2: select 1 correctly classified image -------------------------------------------------
+# print("\n=== Selecting one images from the filtered images ===") 
+# N = images_filtered.shape[0]
+# idx = torch.randint(0, N, (1,)) # Random integer in [0, N-1]
+# images_filtered = images_filtered[idx]  # This will have shape [1, 3, H, W]
+# labels_filtered = labels_filtered[idx]
+# print("imag_single shape:", images_filtered.shape)
+# print("label_single shape:", labels_filtered.shape)                                                       
+# print("Original label:", labels_filtered.tolist())
 
 
 
 
 #------------------------------Filter Images(Imagenet)---------------------------
 from collections import defaultdict
-import torch
 
-# ---------------------------------
-# Config
-# ---------------------------------
 k = 1                     # number of images wanted(1 image per class)
-device = torch.device("cpu")
-
-# ---------------------------------
-# Containers
-# ---------------------------------
 images_filtered = []
 labels_filtered = []
-
 class_selected = set()     # record which classes are already used
-
-# ---------------------------------
-# Filtering loop
-# ---------------------------------
-wrapped_model.eval()
 
 with torch.no_grad():
     for img, label in testloader:
