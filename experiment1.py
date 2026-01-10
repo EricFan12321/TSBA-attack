@@ -67,18 +67,11 @@ std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
 # # Resnet20 for CIFAR-10----------------------------------------------------
 # model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pretrained=True) # Load the public available pretrained resnet20 on cifar10
 
-# # Resnet50 for ImageNet--------------------------------------------------
-# from torchvision.models import resnet50
-# model = resnet50(pretrained=True)
-# model = model.to(device)  # <-- Ensure model is on the correct device
-# model.eval()
-# fmodel = PyTorchModel(model, bounds=(0, 1))  # # Wrap with Foolbox
 
-# ResNet18 for ImageNet -----------------------------------------------
+# ResNet18 for ImageNet ----------------------------------------------------
 from torchvision.models import resnet18, ResNet18_Weights
 model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
 
-# 
 model = model.to(device)  
 model.eval()
 wrapped_model = NormalizedModel(model, mean, std)
@@ -86,15 +79,9 @@ wrapped_model.eval()
 
 
 # # Evaluate accuracy of model ( Resnet20 for CIFAR-10: 92.59%; )------------------------------------
-# correct = 0
-# total = 0
-# with torch.no_grad():
-#     for images, labels in testloader:
-#         predicted = wrapped_model(images).argmax(1)  
-#         total += labels.size(0)
-#         correct += (predicted == labels).sum().item()
-# accuracy = 100 * correct / total
+# accuracy = evaluate_model_accuracy(dataloader=testloader, wrapped_model=wrapped_model, device=device)
 # print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
+
 
 #--------------------------------------------Filter Images-------------------------------------------------------------
 # Q1: What images should be used for generating adversarial examples?
@@ -102,37 +89,15 @@ wrapped_model.eval()
 # Q2: How many images in CIFAR-10 and ImageNet should be used for generating adversarial examples?
 # A2: 10 images per class for CIFAR10 and Imagenet
 
-# # Case 1: select k images/each class (correctly classified)-------------------------------------
-# k =1    # number of images/class
-# images_filtered = []
-# labels_filtered = []
-# # # ------CIFAR10-------
-# # class_counts = {i: 0 for i in range(10)}  # 10 classes for cifar
+# # ------------------------------Filter Images(CIFAR10)---------------------------
+# images_filtered, labels_filtered = filter_correct_cifar10_images(
+#     testloader=testloader,
+#     wrapped_model=wrapped_model,
+#     k=1,
+#     device=device,
+# )
 
-# # -------Imagenet------
-# from collections import defaultdict
-# class_counts = defaultdict(int)
-
-
-# with torch.no_grad():
-#     for images, labels in testloader:
-#         outputs = wrapped_model(images)
-#         predicted = outputs.argmax(1)
-#         for img, label, pred in zip(images, labels, predicted):
-#             class_id = label.item()
-#             if pred.item() == class_id and class_counts[class_id] < k:
-#                 images_filtered.append(img)
-#                 labels_filtered.append(label)
-#                 class_counts[class_id] += 1
-#         if all([count >= 10 for count in class_counts.values()]):
-#             break
-
-# images_filtered = torch.stack(images_filtered)
-# labels_filtered = torch.tensor(labels_filtered)
-# print("images_filtered shape:", images_filtered.shape)
-# print("labels_filtered shape:", labels_filtered.shape)
-
-# # Case 2: select 1 correctly classified image -------------------------------------------------
+# # Test: select 1 correctly classified image -------------------------------------------------
 # print("\n=== Selecting one images from the filtered images ===") 
 # N = images_filtered.shape[0]
 # idx = torch.randint(0, N, (1,)) # Random integer in [0, N-1]
@@ -142,59 +107,17 @@ wrapped_model.eval()
 # print("label_single shape:", labels_filtered.shape)                                                       
 # print("Original label:", labels_filtered.tolist())
 
-
-
-
 #------------------------------Filter Images(Imagenet)---------------------------
-from collections import defaultdict
-
-k = 1                     # number of images wanted(1 image per class)
-images_filtered = []
-labels_filtered = []
-class_selected = set()     # record which classes are already used
-
-with torch.no_grad():
-    for img, label in testloader:
-        img = img.to(device)
-        label = label.to(device)
-
-        class_id = label.item()
-
-        # skip if this class already selected
-        if class_id in class_selected:
-            continue
-
-        # model prediction
-        pred = wrapped_model(img).argmax(dim=1).item()
-
-        # keep only correctly classified samples
-        if pred == class_id:
-            images_filtered.append(img.cpu())
-            labels_filtered.append(label.cpu())
-            class_selected.add(class_id)
-
-        # stop once we have k different classes
-        if len(class_selected) >= k:
-            break
-
-# ---------------------------------
-# Final check & stack
-# ---------------------------------
-if len(images_filtered) < k:
-    print(
-        f"Warning: only collected {len(images_filtered)} "
-        f"correctly classified images from distinct classes."
-    )
-
-images_filtered = torch.cat(images_filtered, dim=0)
-labels_filtered = torch.cat(labels_filtered, dim=0)
-
-print(f"Filtered images shape: {images_filtered.shape}")
-print(f"Filtered labels shape: {labels_filtered.shape}")
-print(f"Selected classes: {sorted(class_selected)}")
+images_filtered, labels_filtered = filter_correct_imagenet_images(
+    testloader=testloader,
+    wrapped_model=wrapped_model,
+    k=1,          # e.g. 5–10 for ImageNet
+    device=device,
+)
 
 
-
+print("The shape of filtered images:", images_filtered.shape)
+print("The shape of filtered labels:", labels_filtered.shape)
 #----------------------------------------Run Attacks------------------------------------------------------------
 
 # ============================================================
