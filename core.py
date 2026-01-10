@@ -6,6 +6,67 @@ from foolbox import PyTorchModel
 from foolbox.criteria import Misclassification
 from typing import Tuple
 
+import torch
+
+@torch.no_grad()
+def select_k_shared_correct_images(
+    loader,
+    models,     # list of wrapped models (NormalizedModel)
+    k,
+    device,
+    max_trials=None
+):
+    """
+    Select k images that are correctly classified by ALL models.
+
+    Args:
+        loader: PyTorch DataLoader (batch_size=1 recommended)
+        models: list of wrapped models (already include normalization)
+        k: number of images to select
+        device: torch.device
+        max_trials: optional safety cap
+
+    Returns:
+        images: Tensor [k, 3, H, W]  (on CPU, unnormalized, in [0,1])
+        labels: Tensor [k]
+    """
+    selected_images = []
+    selected_labels = []
+
+    trials = 0
+    max_trials = max_trials or float("inf")
+
+    for images, labels in loader:
+        if len(selected_images) >= k or trials >= max_trials:
+            break
+
+        trials += 1
+        images = images.to(device)
+        labels = labels.to(device)
+
+        all_correct = True
+        for model in models:
+            preds = model(images).argmax(dim=1)
+            if not torch.equal(preds, labels):
+                all_correct = False
+                break
+
+        if all_correct:
+            selected_images.append(images.cpu())
+            selected_labels.append(labels.cpu())
+
+    if len(selected_images) < k:
+        raise RuntimeError(
+            f"Only found {len(selected_images)} shared-correct images, "
+            f"but k={k}. Increase max_trials or reduce k."
+        )
+
+    images = torch.cat(selected_images, dim=0)
+    labels = torch.cat(selected_labels, dim=0)
+
+    return images, labels
+
+
 class QueryRMSELimitedModel(torch.nn.Module):
     def __init__(self, model, max_queries, original, true_label, rmse_threshold):
         super().__init__()
