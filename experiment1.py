@@ -107,7 +107,13 @@ print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 k =1    # number of images/class
 images_filtered = []
 labels_filtered = []
-class_counts = {i: 0 for i in range(10)}  # 10 classes for cifar
+# # ------CIFAR10-------
+# class_counts = {i: 0 for i in range(10)}  # 10 classes for cifar
+
+# -------Imagenet------
+from collections import defaultdict
+class_counts = defaultdict(int)
+
 
 with torch.no_grad():
     for images, labels in testloader:
