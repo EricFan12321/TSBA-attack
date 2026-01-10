@@ -7,17 +7,39 @@ import torchvision.transforms as transforms
 from foolbox.models import PyTorchModel
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from torchvision.datasets import ImageFolder
-from core import NormalizedModel, run_attack_and_collect_stats
+from core import (
+    NormalizedModel,
+    run_attack_and_collect_stats,
+    filter_correct_imagenet_images,
+)
 
 
+# ============================================================
+# Device: CPU / GPU auto switch
+# ============================================================
+use_cuda = torch.cuda.is_available()          # ★ CHANGED
+device = torch.device("cuda" if use_cuda else "cpu")  # ★ CHANGED
 
-# Set device
-device = torch.device("cpu")
+print("=" * 60)
+print(f"Running on device: {device}")
+if use_cuda:
+    print(f"GPU: {torch.cuda.get_device_name(0)}")
+else:
+    print("GPU not available, using CPU only")
+print("=" * 60)
+
 torch.manual_seed(0)
+if use_cuda:
+    torch.cuda.manual_seed_all(0)
 
-# Insert Query Budget
-# max_queries_ba   = 1000
-# max_queries_hsja = 1000
+# (Optional but useful for CNNs on GPU)
+if use_cuda:
+    torch.backends.cudnn.benchmark = True
+
+
+# ============================================================
+# Experiment config
+# ============================================================
 max_queries = 1000
 rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 
@@ -68,6 +90,10 @@ std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
 # model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pretrained=True) # Load the public available pretrained resnet20 on cifar10
 
 
+# # Evaluate accuracy of model ( Resnet20 for CIFAR-10: 92.59%; )------------------------------------
+# accuracy = evaluate_model_accuracy(dataloader=testloader, wrapped_model=wrapped_model, device=device)
+# print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
+
 # ResNet18 for ImageNet ----------------------------------------------------
 from torchvision.models import resnet18, ResNet18_Weights
 model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
@@ -76,11 +102,6 @@ model = model.to(device)
 model.eval()
 wrapped_model = NormalizedModel(model, mean, std)
 wrapped_model.eval()
-
-
-# # Evaluate accuracy of model ( Resnet20 for CIFAR-10: 92.59%; )------------------------------------
-# accuracy = evaluate_model_accuracy(dataloader=testloader, wrapped_model=wrapped_model, device=device)
-# print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 
 
 #--------------------------------------------Filter Images-------------------------------------------------------------
@@ -123,8 +144,8 @@ print("The shape of filtered labels:", labels_filtered.shape)
 # ============================================================
 # Initialize attacks
 # ============================================================
-attack_ba = BoundaryAttack(steps=1000)
-attack_hsja = HopSkipJumpAttack(steps=1000)
+attack_ba = BoundaryAttack(steps=2000)
+attack_hsja = HopSkipJumpAttack(steps=2000)
 
 # ============================================================
 # Run attacks and get statistics
@@ -163,119 +184,6 @@ for stats in [ba_stats, hsja_stats]:
     print("-----------------------------------")
 print("====================================")
 
-# all_stats = {
-#     "BA": [],
-#     "HSJA": [],
-#     # "LW": [],
-# }
-# success_list = []
-# l2_list = []
-# query_list = []
-
-# # ---- Boundary Attack statistics ----
-# ba_success = []
-# ba_l2 = []
-# ba_queries = []
-
-# # ---- HSJA statistics ----
-# hsja_success = []
-# hsja_l2 = []
-# hsja_queries = []
-
-# for i in range(images_filtered.shape[0]):
-#     img = images_filtered[i:i+1]
-#     label = labels_filtered[i:i+1]
-#     criterion = Misclassification(label)
-
-#     # ======================
-#     # Boundary Attack
-#     # ======================
-#     qlm_ba = QueryRMSELimitedModel(
-#         model=wrapped_model,
-#         max_queries=max_queries_ba,
-#         original=img,
-#         true_label=label,
-#         rmse_threshold=rmse_threshold,
-#     )
-#     fmodel_ba = PyTorchModel(qlm_ba, bounds=(0,1), device=device)
-
-    
-#     attack_ba = BoundaryAttack(steps=10000)  
-#     adv_ba = None
-#     try:
-#         adv_ba = attack_ba.run(fmodel_ba, img, criterion)
-#     except StopIteration:
-#         if qlm_ba.success:
-#             adv_ba = qlm_ba.best_adv
-#             print("Boundary Attack succeeded (RMSE threshold reached)")
-#         else:
-#             print("Boundary Attack stopped (budget exhausted)")
-
-#     if adv_ba is not None:
-#         ba_stats = evaluate_adversarial(
-#             adv=adv_ba,
-#             original=img,
-#             model=wrapped_model,
-#             true_labels=label,
-#             device=device,
-#             attack_name="BA",
-#         )
-#         ba_stats["queries"] = qlm_ba.queries
-#         all_stats["BA"].append(ba_stats)
-#     else:
-#         all_stats["BA"].append({
-#             "success": False,
-#             "queries": qlm_ba.queries,
-#         })
-
-#     # ======================
-#     # HSJA
-#     # ======================
-#     qlm_hsja = QueryRMSELimitedModel(
-#         model=wrapped_model,
-#         max_queries=max_queries_hsja,
-#         original=img,
-#         true_label=label,
-#         rmse_threshold=rmse_threshold,
-#     )
-#     fmodel_hsja = PyTorchModel(qlm_hsja, bounds=(0,1), device=device)
-
-#     attack_hsja = HopSkipJumpAttack(steps=128) 
-#     adv_hsja = None
-#     try:
-#         adv_hsja = attack_hsja.run(fmodel_hsja,img,criterion)
-#     except StopIteration:
-#         if qlm_hsja.success:
-#             adv_hsja = qlm_hsja.best_adv
-#             print("HSJA succeeded (RMSE threshold reached)")
-#         else:
-#             print("HSJA stopped (budget exhausted)")
-
-#     if adv_hsja is not None:
-#         hsja_stats = evaluate_adversarial(
-#             adv=adv_hsja,
-#             original=img,
-#             model=wrapped_model,
-#             true_labels=label,
-#             device=device,
-#             attack_name="HSJA",
-#         )
-#         hsja_stats["queries"] = qlm_hsja.queries
-#         all_stats["HSJA"].append(hsja_stats)
-#     else:
-#         all_stats["HSJA"].append({
-#             "success": False,
-#             "queries": qlm_hsja.queries,
-#         })
-
-#     # # ======================
-#     # # LineWalker (your method)
-#     # # ======================
-
-# for atk in ["BA", "HSJA"]:
-#     success_rate = sum(s.get("success", False) for s in all_stats[atk]) / len(all_stats[atk])
-#     mean_queries = sum(s["queries"] for s in all_stats[atk]) / len(all_stats[atk])
-#     print(atk, success_rate, mean_queries)
 
 
 
@@ -310,81 +218,5 @@ print("====================================")
 
 
 
-# # Test the initialization attack directly--------------------------------
-# print("\n=== Testing LinearSearchBlendedUniformNoiseAttack ===")
-# from foolbox.attacks import LinearSearchBlendedUniformNoiseAttack
-
-# test_init_attack = LinearSearchBlendedUniformNoiseAttack(steps=100)
-# test_advs = test_init_attack.run(fmodel, images_filtered, criterion)
-
-# # Check if it's adversarial
-# test_preds = wrapped_model(test_advs.to(device)).argmax(1) 
-# is_adv = test_preds.ne(labels_filtered.to(device)) 
-# print(f"Init attack prediction: {test_preds}")
-# print(f"Original label: {labels_filtered.tolist()}")
-# print("Is adversarial(per sample): ", is_adv.cpu().tolist())
-# print(f"L2 distance: {torch.norm((test_advs.to(device) - images_filtered).flatten()).item():.6f}")
-
-
-# # Attack 1: Boundary Attack------------------------------------------
-# print("\n=== Running Boundary Attack ===")
-# # attack_ba = BoundaryAttack(steps=10000)  # Increase steps
-# # advs_ba = attack_ba.run(fmodel, images_filtered, criterion) 
-
-# query_limited_model_ba = QueryLimitedModel(wrapped_model, max_queries=max_queries_ba)
-# query_limited_model_ba.eval()
-# fmodel_ba = PyTorchModel(query_limited_model_ba, bounds=(0, 1), device=device)
-
-# attack_ba = BoundaryAttack(steps=10000)
-# advs_ba = None
-# try:
-#     advs_ba = attack_ba.run(fmodel_ba, images_filtered, criterion)
-# except StopIteration:
-#     print("Boundary Attack stopped due to query budget")
-
-# if advs_ba is None:
-#     print("Boundary Attack did not return an adversarial example")
-# else:
-#     ba_stats = evaluate_adversarial(
-#         adv=advs_ba,
-#         original=images_filtered,
-#         model=wrapped_model,
-#         true_labels=labels_filtered,
-#         device=device,
-#         attack_name="Boundary Attack",
-#     )
-#     ba_stats["queries"] = query_limited_model_ba.queries
-#     print(ba_stats)
-    
-
-# # Attack 2: HSJA Attack------------------------------------------
-# print("\n=== Running HSJA Attack ===")
-# # attack_hsja = HopSkipJumpAttack(steps=128)
-# # advs_hsja = attack_hsja.run(fmodel, images_filtered, criterion)  
-
-# query_limited_model_hsja = QueryLimitedModel(wrapped_model, max_queries=max_queries_hsja)
-# query_limited_model_hsja.eval()
-# fmodel_hsja = PyTorchModel(query_limited_model_hsja, bounds=(0, 1), device=device)
-
-# attack_hsja = HopSkipJumpAttack(steps=128)
-# advs_hsja = None
-# try:
-#     advs_hsja = attack_hsja.run(fmodel_hsja, images_filtered, criterion)
-# except StopIteration:
-#     print("HSJA Attack stopped due to query budget")
-
-# if advs_hsja is None:
-#     print("HSJA Attack did not return an adversarial example")
-# else:
-#     hsja_stats = evaluate_adversarial(
-#         adv=advs_hsja,
-#         original=images_filtered,
-#         model=wrapped_model,
-#         true_labels=labels_filtered,
-#         device=device,
-#         attack_name="HSJA Attack",
-#     )
-#     hsja_stats["queries"] = query_limited_model_hsja.queries
-#     print(hsja_stats)
 
 
