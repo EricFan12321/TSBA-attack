@@ -1,9 +1,10 @@
 import torch
 import torch.nn as nn
 import numpy as np
+
 from foolbox import PyTorchModel
 from foolbox.criteria import Misclassification
-
+from typing import Tuple
 
 class QueryRMSELimitedModel(torch.nn.Module):
     def __init__(self, model, max_queries, original, true_label, rmse_threshold):
@@ -166,59 +167,127 @@ def run_attack_and_collect_stats(
         "mean_queries": mean_queries,
     }
 
-        
-# def evaluate_adversarial(
-#     adv,
-#     original,
-#     model,
-#     true_labels,
-#     device,
-#     attack_name,
-#     eps_check=1e-6,
-# ):
-#     """
-#     Works for both single image (B=1) and batch (B>1).
-#     """
 
-#     if adv is None:
-#         return {
-#             "preds": None,
-#             "l2": None,
-#             "success": torch.tensor([False]),
-#             "success_rate": 0.0,
-#         }
 
-#     adv = adv.to(device)
-#     original = original.to(device)
-#     true_labels = true_labels.to(device)
 
-#     # Safety check
-#     if adv.shape != original.shape:
-#         raise ValueError(
-#             f"{attack_name}: shape mismatch "
-#             f"adv {adv.shape} vs original {original.shape}"
-#         )
+def filter_correct_cifar10_images(
+    testloader,
+    wrapped_model: torch.nn.Module,
+    k: int,
+    device: torch.device,
+) -> Tuple[torch.Tensor, torch.Tensor]:
+    """
+    Filter correctly classified CIFAR-10 images.
+    Select k images per class (10 classes).
 
-#     with torch.no_grad():
-#         preds = model(adv).argmax(dim=1)  # [B]
+    Args:
+        testloader: DataLoader over CIFAR-10 test set.
+        wrapped_model: Normalized classification model.
+        k: Number of images per class.
+        device: torch.device.
 
-#     diff = adv - original
-#     l2 = torch.norm(diff.view(diff.shape[0], -1), dim=1)  # [B]
+    Returns:
+        images_filtered: Tensor of shape [10*k, 3, H, W]
+        labels_filtered: Tensor of shape [10*k]
+    """
 
-#     success = preds.ne(true_labels)  # [B]
+    wrapped_model.eval()
 
-#     print(f"{attack_name} results:")
-#     print(f"  Batch size: {adv.shape[0]}")
-#     print(f"  Success rate: {success.float().mean().item() * 100:.2f}%")
+    images_filtered = []
+    labels_filtered = []
 
-#     if success.any():
-#         print(f"  Mean L2 (successful): {l2[success].mean().item():.4f}")
-#     else:
-#         print("  No successful attacks")
+    class_counts = {i: 0 for i in range(10)}
 
-#     return {
-#         "preds": preds,            # [B]
-#         "l2": l2,                  # [B]
-#         "success": success,        # [B]
-#         "success_rate": success.float().mean().item(),
-#     }
+    with torch.no_grad():
+        for images, labels in testloader:
+            images = images.to(device)
+            labels = labels.to(device)
+
+            outputs = wrapped_model(images)
+            preds = outputs.argmax(dim=1)
+
+            for img, label, pred in zip(images, labels, preds):
+                class_id = label.item()
+
+                if pred.item() == class_id and class_counts[class_id] < k:
+                    images_filtered.append(img.cpu())
+                    labels_filtered.append(label.cpu())
+                    class_counts[class_id] += 1
+
+            # stop when each class has k samples
+            if all(count >= k for count in class_counts.values()):
+                break
+
+    if len(images_filtered) == 0:
+        raise RuntimeError("No correctly classified CIFAR-10 images found.")
+
+    images_filtered = torch.stack(images_filtered, dim=0)
+    labels_filtered = torch.stack(labels_filtered, dim=0)
+
+    return images_filtered, labels_filtered
+
+
+
+def filter_correct_imagenet_images(
+    testloader,
+    wrapped_model: torch.nn.Module,
+    k: int,
+    device: torch.device,
+) -> Tuple[torch.Tensor, torch.Tensor]:
+    """
+    Filter k correctly classified ImageNet images,
+    one image per class.
+
+    Args:
+        testloader: DataLoader over ImageNet validation set (batch_size=1).
+        wrapped_model: Normalized classification model.
+        k: Number of distinct classes/images to collect.
+        device: torch.device.
+
+    Returns:
+        images_filtered: Tensor of shape [k, 3, H, W]
+        labels_filtered: Tensor of shape [k]
+    """
+
+    wrapped_model.eval()
+
+    images_filtered = []
+    labels_filtered = []
+    selected_classes = set()
+
+    with torch.no_grad():
+        for img, label in testloader:
+            img = img.to(device)
+            label = label.to(device)
+
+            class_id = label.item()
+
+            # skip if this class already selected
+            if class_id in selected_classes:
+                continue
+
+            pred = wrapped_model(img).argmax(dim=1).item()
+
+            if pred == class_id:
+                images_filtered.append(img.cpu())
+                labels_filtered.append(label.cpu())
+                selected_classes.add(class_id)
+
+            # stop once k distinct classes are collected
+            if len(selected_classes) >= k:
+                break
+
+    if len(images_filtered) < k:
+        print(
+            f"Warning: only collected {len(images_filtered)} "
+            f"correctly classified images from distinct classes."
+        )
+
+    if len(images_filtered) == 0:
+        raise RuntimeError("No correctly classified ImageNet images found.")
+
+    images_filtered = torch.cat(images_filtered, dim=0)
+    labels_filtered = torch.cat(labels_filtered, dim=0)
+
+    return images_filtered, labels_filtered
+
