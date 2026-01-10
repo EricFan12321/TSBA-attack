@@ -19,7 +19,7 @@ torch.manual_seed(0)
 # max_queries_ba   = 1000
 # max_queries_hsja = 1000
 max_queries = 1000
-rmse_threshold = 0.1     # 你之后可以 sweep：0.03 / 0.05 / 0.1
+rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 
 #----------------------------------------Dataset------------------------------------------------------------------
 # # CIFAR10-------------------------------------------------------------------
@@ -39,7 +39,6 @@ rmse_threshold = 0.1     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 
 
 # ImageNet-------------------------------------------------------------------
-batch_size = 256
 transform = transforms.Compose([
     transforms.Resize(256),        # Resize shorter side to 256
     transforms.CenterCrop(224),    # Crop to 224x224
@@ -52,8 +51,8 @@ testset = ImageFolder(
 )
 testloader = torch.utils.data.DataLoader(
     testset,
-    batch_size=batch_size,
-    shuffle=False,
+    batch_size=1,
+    shuffle=True,
     num_workers=0,
 )
 
@@ -86,16 +85,16 @@ wrapped_model = NormalizedModel(model, mean, std)
 wrapped_model.eval()
 
 
-# Evaluate accuracy of model ( Resnet20 for CIFAR-10: 92.59%; )------------------------------------
-correct = 0
-total = 0
-with torch.no_grad():
-    for images, labels in testloader:
-        predicted = wrapped_model(images).argmax(1)  
-        total += labels.size(0)
-        correct += (predicted == labels).sum().item()
-accuracy = 100 * correct / total
-print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
+# # Evaluate accuracy of model ( Resnet20 for CIFAR-10: 92.59%; )------------------------------------
+# correct = 0
+# total = 0
+# with torch.no_grad():
+#     for images, labels in testloader:
+#         predicted = wrapped_model(images).argmax(1)  
+#         total += labels.size(0)
+#         correct += (predicted == labels).sum().item()
+# accuracy = 100 * correct / total
+# print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 
 #--------------------------------------------Filter Images-------------------------------------------------------------
 # Q1: What images should be used for generating adversarial examples?
@@ -144,13 +143,80 @@ print("label_single shape:", labels_filtered.shape)
 print("Original label:", labels_filtered.tolist())
 
 
+
+
+#------------------------------Filter Images(Imagenet)---------------------------
+from collections import defaultdict
+import torch
+
+# ---------------------------------
+# Config
+# ---------------------------------
+k = 1                     # number of images wanted(1 image per class)
+device = torch.device("cpu")
+
+# ---------------------------------
+# Containers
+# ---------------------------------
+images_filtered = []
+labels_filtered = []
+
+class_selected = set()     # record which classes are already used
+
+# ---------------------------------
+# Filtering loop
+# ---------------------------------
+wrapped_model.eval()
+
+with torch.no_grad():
+    for img, label in testloader:
+        img = img.to(device)
+        label = label.to(device)
+
+        class_id = label.item()
+
+        # skip if this class already selected
+        if class_id in class_selected:
+            continue
+
+        # model prediction
+        pred = wrapped_model(img).argmax(dim=1).item()
+
+        # keep only correctly classified samples
+        if pred == class_id:
+            images_filtered.append(img.cpu())
+            labels_filtered.append(label.cpu())
+            class_selected.add(class_id)
+
+        # stop once we have k different classes
+        if len(class_selected) >= k:
+            break
+
+# ---------------------------------
+# Final check & stack
+# ---------------------------------
+if len(images_filtered) < k:
+    print(
+        f"Warning: only collected {len(images_filtered)} "
+        f"correctly classified images from distinct classes."
+    )
+
+images_filtered = torch.cat(images_filtered, dim=0)
+labels_filtered = torch.cat(labels_filtered, dim=0)
+
+print(f"Filtered images shape: {images_filtered.shape}")
+print(f"Filtered labels shape: {labels_filtered.shape}")
+print(f"Selected classes: {sorted(class_selected)}")
+
+
+
 #----------------------------------------Run Attacks------------------------------------------------------------
 
 # ============================================================
 # Initialize attacks
 # ============================================================
-attack_ba = BoundaryAttack(steps=5000)
-attack_hsja = HopSkipJumpAttack(steps=5000)
+attack_ba = BoundaryAttack(steps=1000)
+attack_hsja = HopSkipJumpAttack(steps=1000)
 
 # ============================================================
 # Run attacks and get statistics
