@@ -3,204 +3,217 @@
 # Q2: What datasets do we use?
 # Imagenet images
 #---Option 1: 3 subdatasets that each model correctly classifies
-#---Option 2: images that all 3 models correctly classify
+#---Option 2: images that all 3 models correctly classify(√)
 
 # Q3: What models do we use, and why?
 # we use 3 different models from the robustbench library: 'Standard_R50', 'Engstrom2019Robustness',  'Salman2020Do_R50'
 
 #Q4: what would the result look like?
 
-
 import torch
-import numpy as np
-import math
-from robustbench.utils import load_model
-from foolbox import PyTorchModel
+import torchvision
+import torchvision.transforms as transforms
+
+
+from foolbox.models import PyTorchModel
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
-from utilites import run_attack 
-import torchvision.models as models
-
-import torchvision.transforms as T
 from torchvision.datasets import ImageFolder
-from torch.utils.data import DataLoader
-from collections import defaultdict
-from LineWalker import LineWalker
+from core import NormalizedModel, run_attack_and_collect_stats, select_k_shared_correct_images
 
 
 
+# ============================================================
+# Device: GPU 
+# ============================================================
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+print("=" * 60)
+print(f"Running on device: {device}")
+if use_cuda:
+    print(f"GPU: {torch.cuda.get_device_name(0)}")
+else:
+    print("GPU not available, using CPU only")
+print("=" * 60)
 
-# Set device
-device = torch.device("cuda" if torch.cuda.is_available() else "CPU")
+torch.manual_seed(0)
+if use_cuda:
+    torch.cuda.manual_seed_all(0)
 
-# ----------------------Normalization parameters for ImageNet---------------------------------
-mean = torch.tensor([0.485, 0.456, 0.406], device=device).reshape(1, 3, 1, 1)
-std = torch.tensor([0.229, 0.224, 0.225], device=device).reshape(1, 3, 1, 1)
-
-def normalize(imgs):
-    # imgs: [N, 3, H, W] or [3, H, W], device must match model
-    return (imgs - mean) / std
+# (Optional but useful for CNNs on GPU)
+if use_cuda:
+    torch.backends.cudnn.benchmark = True
 
 
-#-----------------------Dataset(Imagenet)-------------------------------------------------
-transform = T.Compose([
-    T.Resize(256),
-    T.CenterCrop(224),
-    T.ToTensor(),                      # keeps pixel range in [0,1]
+# ============================================================
+# Experiment config
+# ============================================================
+max_queries = 1000
+rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
+
+# ============================================================
+# Dataset(Imagenet)
+# ============================================================
+transform = transforms.Compose([
+    transforms.Resize(256),        # Resize shorter side to 256
+    transforms.CenterCrop(224),    # Crop to 224x224
+    transforms.ToTensor(),
 ])
+imagenet_val_path = "./data/ILSVRC2012_img_val"
+testset = ImageFolder(
+    root=imagenet_val_path,
+    transform=transform,
+)
+testloader = torch.utils.data.DataLoader(
+    testset,
+    batch_size=1,
+    shuffle=True,
+    num_workers=0,
+)
 
-root = "data/ILSVRC2012_img_val"        # folder with 10 sub-dirs
-valset  = ImageFolder(root, transform=transform)
-loader  = DataLoader(valset, batch_size=1, shuffle=True, num_workers=4)
-print(loader.dataset.class_to_idx)
+# Normalization parameters for ImageNet-----------------------------------------
+mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
+std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
 
-#--------------------Models---------------------------------------------------------------
+
+# ============================================================
+# Three Robust Models
+# ============================================================
 # Standard model
-model_std    = load_model('Standard_R50', dataset='imagenet', threat_model='Linf')
+model_std    = load_model('Standard_R50', dataset='imagenet', threat_model='Linf')  
+model_std = model_std.to(device)  
+model_std.eval()
+
 # Defense1:  (PGD / TRADES robust)
-model_pgd    = load_model('Engstrom2019Robustness', dataset='imagenet', threat_model='Linf')
+model_pgd    = load_model('Engstrom2019Robustness', dataset='imagenet', threat_model='Linf') 
+model_pgd = model_pgd.to(device)  
+model_pgd.eval()
+
 # Defense2: (Randomized Smoothing robust)
-model_rs = load_model('Salman2020Do_R50', dataset='imagenet', threat_model='Linf')
+model_rs = load_model('Salman2020Do_R50', dataset='imagenet', threat_model='Linf') 
+model_rs = model_rs.to(device)  
+model_rs.eval()
 
-#pretrained resnet50
-model_rs50 = models.resnet50(pretrained=True).eval().to(device)
+# Wrap models 
+wrapped_model_std = NormalizedModel(model_std, mean, std)
+wrapped_model_std.eval()
 
-# Wrap with Foolbox
-fmodel_std = PyTorchModel(model_std, bounds=(0, 1))
-fmodel_adv = PyTorchModel(model_pgd, bounds=(0, 1))
-fmodel_rs = PyTorchModel(model_rs, bounds=(0, 1))
+wrapped_model_pgd = NormalizedModel(model_pgd, mean, std)
+wrapped_model_pgd.eval()
 
+wrapped_model_rs = NormalizedModel(model_rs, mean, std)
+wrapped_model_rs.eval()
 
-# #--------------------check for label mismatch-------------------------------------------
-# with torch.no_grad():
-#     for i, (images, labels) in enumerate(loader):
-#         images, labels = images.to(device), labels.to(device)
-#         norm_images = normalize(images)
-#         pred_rs50 = model_rs50(norm_images).argmax(1)
-#         pred_std = model_std(norm_images).argmax(1)
-#         pred_pgd = model_pgd(norm_images).argmax(1)
-#         pred_rs = model_rs(norm_images).argmax(1)
+# ============================================================
+# Filter Images
+# ============================================================
 
-#         print(f"Batch {i}:")
-#         print(f"True labels: {labels.cpu().numpy()}")
-#         print(f"pretrained resnet50 model predictions: {pred_rs50.cpu().numpy()}")
-#         print(f"Standard model predictions: {pred_std.cpu().numpy()}")
-#         print(f"PGD model predictions: {pred_pgd.cpu().numpy()}")
-#         print(f"RS model predictions: {pred_rs.cpu().numpy()}")
+models = [
+    wrapped_model_std,
+    wrapped_model_pgd,
+    wrapped_model_rs,
+]
 
-#         if i > 5:
-#             break
+images_filtered, labels_filtered = select_k_shared_correct_images(
+    loader=loader,
+    models=models,
+    k=100,
+    device=device,
+    max_trials=5000
+)
 
-
-# #--------------------Verify the accuracy of models---------------------------------------------------------------
-correct = 0
-total = 0
-with torch.no_grad():
-    for images, labels in loader:
-        images, labels = images.to(device), labels.to(device)
-        predicted = model_rs50(normalize(images)).argmax(1) 
-        total += labels.size(0)
-        correct += (predicted == labels).sum().item()
-accuracy = 100 * correct / total
-print(f"Test Accuracy of pretrained model: {accuracy:.2f}%")
+print("The shape of filtered images:", images_filtered.shape)
+print("The shape of filtered labels:", labels_filtered.shape)
 
 
 
+# ============================================================
+# Initialize attacks
+# ============================================================
+attack_ba = BoundaryAttack(steps=2000)
+attack_hsja = HopSkipJumpAttack(steps=2000)
 
-correct = 0
-total = 0
-with torch.no_grad():
-    for images, labels in loader:
-        images, labels = images.to(device), labels.to(device)
-        predicted = model_std(normalize(images)).argmax(1) 
-        total += labels.size(0)
-        correct += (predicted == labels).sum().item()
-accuracy = 100 * correct / total
-print(f"Test Accuracy of standard model: {accuracy:.2f}%")
+# ============================================================
+# Run attacks and get statistics
+# ============================================================
+ba_stats_std = run_attack_and_collect_stats(
+    attack=attack_ba,
+    attack_name="Boundary Attack",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model_std,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+)
+ba_stats_pgd = run_attack_and_collect_stats(
+    attack=attack_ba,
+    attack_name="Boundary Attack",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model_pgd,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+)
 
-correct = 0
-total = 0
-with torch.no_grad():
-    for images, labels in loader:
-        images, labels = images.to(device), labels.to(device)
-        predicted = model_pgd(normalize(images)).argmax(1) 
-        total += labels.size(0)
-        correct += (predicted == labels).sum().item()
-accuracy = 100 * correct / total
-print(f"Test Accuracy of pgd model: {accuracy:.2f}%")
-
-
-correct = 0
-total = 0
-with torch.no_grad():
-    for images, labels in loader:
-        images, labels = images.to(device), labels.to(device)
-        predicted = model_rs(normalize(images)).argmax(1) 
-        total += labels.size(0)
-        correct += (predicted == labels).sum().item()
-accuracy = 100 * correct / total
-print(f"Test Accuracy of rs model: {accuracy:.2f}%")
-
-
-
-# # -------------------------- Select images -------------------------------------------
-# # Select 10 correctly classified per class
-# # Parameters
-# num_classes = 10
-# samples_per_class = 10
-# selected_images = []
-# selected_labels = []
-# class_counts = {i: 0 for i in range(num_classes)}
-
-# with torch.no_grad():
-#     for imgs, labels in loader:
-#         if all(count >= samples_per_class for count in class_counts.values()):
-#             break
-#         imgs = imgs.to(device)
-#         labels = labels.to(device)
-#         predictions = model_std(normalize(imgs)).argmax(1)  # Model expects normalized input
-#         for img, label, pred in zip(imgs, labels, predictions):
-#             if pred == label:
-#                 class_idx = label.item()
-#                 if class_counts[class_idx] < samples_per_class:
-#                     selected_images.append(img.cpu())  # no need for img[0], already individual
-#                     selected_labels.append(class_idx)
-#                     class_counts[class_idx] += 1
-
-# selected_images = torch.stack(selected_images)   # images are on cpu
-# selected_labels = torch.tensor(selected_labels)
+ba_stats_rs = run_attack_and_collect_stats(
+    attack=attack_ba,
+    attack_name="Boundary Attack",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model_rs,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+)
 
 
 
+hsja_stats_std = run_attack_and_collect_stats(
+    attack=attack_hsja,
+    attack_name="HSJA",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model_std,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+)
 
-# # ---------------- 4.  Verify & stack ----------------
-# print("Images collected per class:", dict(count))
-# # ensure we really have 10 × 10
-# assert all(count[c] == target_per_cls for c in chosen_classes), \
-#        "Some class does not have 10 images!"
+hsja_stats_pgd = run_attack_and_collect_stats(
+    attack=attack_hsja,
+    attack_name="HSJA",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model_pgd,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+)
 
-# images = torch.cat([torch.stack(collector[c]) for c in chosen_classes], dim=0)
-# labels = torch.tensor([c for c in chosen_classes for _ in range(target_per_cls)])
-# print("Dataset ready:", images.shape)     # (100, 3, 224, 224)
+hsja_stats_rs = run_attack_and_collect_stats(
+    attack=attack_hsja,
+    attack_name="HSJA",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model_rs,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+)
+
+
+# ============================================================
+# Final summary (dataset-level)
+# ============================================================
+print("\n=========== FINAL SUMMARY ===========")
+for stats in [ba_stats, hsja_stats]:
+    print(f"{stats['attack']}:")
+    print(f"  Success rate: {stats['success_rate'] * 100:.2f}%")
+    print(f"  Mean L2 (successful): {stats['mean_l2']:.4f}")
+    print(f"  Mean queries: {stats['mean_queries']:.1f}")
+    print("-----------------------------------")
+print("====================================")
 
 
 
-
-# #-------------------------Attacks-------------------------------------------------
-# # Load attacks
-# hsj = HopSkipJumpAttack()
-# ba = BoundaryAttack()
-# lw = LineWalker()
-
-# #-------------------------Results-------------------------------------------------
-# results = {}
-
-# for name, fmodel in {
-#     "Standard": fmodel_std,
-#     "Adversarial": fmodel_adv,
-#     "SmoothAdv": fmodel_rs
-# }.items():
-#     results[name] = {}
-#     results[name]['HSJ'] = run_attack(hsj, fmodel, images, labels)
-#     results[name]['BA']  = run_attack(ba, fmodel, images, labels)
-#     results[name]['LW']  = run_attack(lw, fmodel, images, labels)
 
