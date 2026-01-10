@@ -291,3 +291,40 @@ def filter_correct_imagenet_images(
 
     return images_filtered, labels_filtered
 
+
+def evaluate_model_accuracy(
+    dataloader,
+    wrapped_model: torch.nn.Module,
+    device: torch.device,
+) -> float:
+    """
+    Evaluate top-1 accuracy of a classification model.
+
+    Args:
+        dataloader: DataLoader for evaluation dataset.
+        wrapped_model: Normalized classification model.
+        device: torch.device.
+
+    Returns:
+        accuracy: float, accuracy in percentage.
+    """
+
+    wrapped_model.eval()
+
+    correct = 0
+    total = 0
+
+    with torch.no_grad():
+        for images, labels in dataloader:
+            images = images.to(device)
+            labels = labels.to(device)
+
+            preds = wrapped_model(images).argmax(dim=1)
+
+            total += labels.size(0)
+            correct += (preds == labels).sum().item()
+
+    accuracy = 100.0 * correct / total
+    return accuracy
+
+
