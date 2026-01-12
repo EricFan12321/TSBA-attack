@@ -164,46 +164,94 @@ class LineWalkerAttack(MinimizationAttack):
 
         return restore_type(x_advs)
 
-    
+    # def _estimate_boundary_normal(
+    #     self,
+    #     is_adversarial,
+    #     x_advs: ep.Tensor,
+    #     delta: ep.Tensor,
+    #     steps: int,
+    # ) -> ep.Tensor:
 
+    #     noise_shape = tuple([steps] + list(x_advs.shape))
+    #     if self.constraint == "l2":
+    #         noise = ep.normal(x_advs, noise_shape)
+    #     else:
+    #         noise = ep.uniform(x_advs, -1, 1, noise_shape)
+
+    #     noise /= atleast_kd(
+    #         ep.norms.l2(flatten(noise), axis=-1) + 1e-12, noise.ndim
+    #     )
+
+    #     # perturbed = ep.expand_dims(x, 0) + atleast_kd(delta, noise.ndim) * noise       
+    #     perturbed = x_advs + atleast_kd(delta, noise.ndim) * noise
+    #     perturbed = ep.clip(perturbed, 0, 1)
+    #     decisions = is_adversarial(perturbed)
+
+    #     labels = ep.where(
+    #         atleast_kd(decisions, noise.ndim),
+    #         ep.ones_like(noise),
+    #         -ep.ones_like(noise),
+    #     )
+
+    #     normal = ep.mean(labels * noise, axis=0)
+    #     normal /= ep.norms.l2(flatten(normal), axis=-1) + 1e-12
+    #     return normal
     def _estimate_boundary_normal(
         self,
         is_adversarial,
-        x: ep.Tensor,
+        x_advs: ep.Tensor,
         delta: ep.Tensor,
         steps: int,
     ) -> ep.Tensor:
-
-        x0 = x.squeeze(0)   
-        noise_shape = (steps,) + x0.shape
+        # (steps, bs, ...)
+        noise_shape = tuple([steps] + list(x_advs.shape))
+    
         if self.constraint == "l2":
-            noise = ep.normal(x0, noise_shape)
-        else:
-            noise = ep.uniform(x0, -1, 1, noise_shape)
-
-        noise /= atleast_kd(
-            ep.norms.l2(flatten(noise), axis=-1) + 1e-12, noise.ndim
-        )
-
-        # perturbed = ep.expand_dims(x, 0) + atleast_kd(delta, noise.ndim) * noise       
-        perturbed = x0 + atleast_kd(delta, noise.ndim) * noise
+            rv = ep.normal(x_advs, noise_shape)
+        elif self.constraint == "linf":
+            rv = ep.uniform(x_advs, low=-1, high=1, shape=noise_shape)
+    
+        # normalize random directions
+        rv /= atleast_kd(
+            ep.norms.l2(flatten(rv, keep=1), -1),
+            rv.ndim,
+        ) + 1e-12
+    
+        # scale noise
+        scaled_rv = atleast_kd(ep.expand_dims(delta, 0), rv.ndim) * rv
+    
+        # generate neighbors
+        perturbed = ep.expand_dims(x_advs, 0) + scaled_rv
         perturbed = ep.clip(perturbed, 0, 1)
-        
-        # Safety: remove accidental singleton batch dim
-        if perturbed.ndim == 5 and perturbed.shape[1] == 1:
-            perturbed = perturbed.squeeze(1)
-
-        decisions = is_adversarial(perturbed)
-
-        labels = ep.where(
-            atleast_kd(decisions, noise.ndim),
-            ep.ones_like(noise),
-            -ep.ones_like(noise),
+    
+        # ---- HSJA-style decision loop ----
+        multipliers_list = []
+        for step in range(steps):
+            decision = is_adversarial(perturbed[step])  # (bs,)
+            multipliers_list.append(
+                ep.where(
+                    decision,
+                    ep.ones(x_advs, (len(x_advs),)),
+                    -ep.ones(x_advs, (len(x_advs),)),
+                )
+            )
+    
+        # (steps, bs)
+        multipliers = ep.stack(multipliers_list, 0)
+    
+        # estimate normal as sign-weighted average
+        normal = ep.mean(
+            atleast_kd(multipliers, rv.ndim) * rv,
+            axis=0,
         )
-
-        normal = ep.mean(labels * noise, axis=0)
-        normal /= ep.norms.l2(flatten(normal), axis=-1) + 1e-12
+    
+        # normalize
+        normal /= ep.norms.l2(
+            atleast_kd(flatten(normal), normal.ndim)
+        ) + 1e-12
+    
         return normal
+
         
     def _project_to_tangent(self, d: ep.Tensor, normal: ep.Tensor) -> ep.Tensor:
         d_flat = flatten(d)
