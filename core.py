@@ -1,12 +1,33 @@
 import torch
 import torch.nn as nn
 import numpy as np
+import os
 
 from foolbox import PyTorchModel
 from foolbox.criteria import Misclassification
 from typing import Tuple
+from torchvision.utils import save_image
 
-import torch
+
+def save_tensor_image(
+    img: torch.Tensor,
+    save_path: str,
+):
+    """
+    Save a single image tensor to disk.
+
+    Args:
+        img: Tensor of shape [1, 3, H, W] or [3, H, W], range [0, 1]
+        save_path: Path ending with .png
+    """
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
+
+    if img.dim() == 4:
+        img = img.squeeze(0)
+
+    save_image(img.clamp(0, 1), save_path)
+
+
 
 @torch.no_grad()
 def select_k_shared_correct_images(
