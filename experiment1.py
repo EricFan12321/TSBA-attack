@@ -11,7 +11,7 @@ from core import (
     NormalizedModel,
     run_attack_and_collect_stats,
     filter_correct_imagenet_images,
-    filter_correct_cifar10_images，
+    filter_correct_cifar10_images,
 )
 
 
