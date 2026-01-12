@@ -7,6 +7,7 @@ import torchvision.transforms as transforms
 from foolbox.models import PyTorchModel
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from torchvision.datasets import ImageFolder
+from LineWalkerAttack import LineWalkerAttack
 from core import (
     NormalizedModel,
     run_attack_and_collect_stats,
@@ -151,6 +152,7 @@ images_filtered, labels_filtered = filter_correct_cifar10_images(
 # ============================================================
 attack_ba = BoundaryAttack(steps=800)  # CIFAR10: steps= 300 Imagenet: steps= 2000
 attack_hsja = HopSkipJumpAttack(steps=800)
+attack_lw = LineWalkerAttack(steps=800) 
 
 # ============================================================
 # Run attacks and get statistics
@@ -177,11 +179,22 @@ hsja_stats = run_attack_and_collect_stats(
     device=device,
 )
 
+lw_stats = run_attack_and_collect_stats(
+    attack=attack_lw,
+    attack_name="LineWalker",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+)
+
 # ============================================================
 # Final summary (dataset-level)
 # ============================================================
 print("\n=========== FINAL SUMMARY ===========")
-for stats in [ba_stats, hsja_stats]:
+for stats in [ba_stats, hsja_stats, lw_stats]:
     print(f"{stats['attack']}:")
     print(f"  Success rate: {stats['success_rate'] * 100:.2f}%")
     print(f"  Mean L2 (successful): {stats['mean_l2']:.4f}")
