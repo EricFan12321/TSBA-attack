@@ -115,7 +115,7 @@ class LineWalkerAttack(MinimizationAttack):
                     proposals = ep.clip(
                         x_advs + atleast_kd(epsilons, x_advs.ndim) * update, 0, 1
                     )
-                    success = is_adversarial(x_advs_proposals)
+                    success = is_adversarial(proposals)
                     epsilons = ep.where(success, epsilons, epsilons / 2.0)
 
                     if ep.all(success):
@@ -233,7 +233,7 @@ class LineWalkerAttack(MinimizationAttack):
 
 
     # Choose delta (same as HSJA)
-    def _select_delta(self, originals, distances, step):
+    def select_delta(self, originals, distances, step):
         if step == 0:
             result = 0.1 * ep.ones_like(distances)
         else:
