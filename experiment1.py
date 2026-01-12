@@ -166,6 +166,7 @@ ba_stats = run_attack_and_collect_stats(
     max_queries=max_queries,
     rmse_threshold=rmse_threshold,
     device=device,
+    save_adv_dir="outputs/adversarial/BoundaryAttack",
 )
 
 hsja_stats = run_attack_and_collect_stats(
@@ -177,6 +178,7 @@ hsja_stats = run_attack_and_collect_stats(
     max_queries=max_queries,
     rmse_threshold=rmse_threshold,
     device=device,
+    save_adv_dir="outputs/adversarial/HSJA",
 )
 
 lw_stats = run_attack_and_collect_stats(
@@ -188,6 +190,7 @@ lw_stats = run_attack_and_collect_stats(
     max_queries=max_queries,
     rmse_threshold=rmse_threshold,
     device=device,
+    save_adv_dir="outputs/adversarial/LineWalker",
 )
 
 # ============================================================
@@ -219,6 +222,18 @@ print("====================================")
 # ---- 3 perturbations,
 # ---- the L2 norm values 
 # ---- the original label, and the predicted label of the adversarial image
+
+# ============================================================
+# Save clean images
+# ============================================================
+clean_dir = "outputs/clean"
+
+for i in range(images_filtered.shape[0]):
+    img = images_filtered[i]
+    label = labels_filtered[i].item()
+
+    save_path = f"{clean_dir}/img_{i:03d}_label_{label}.png"
+    save_tensor_image(img, save_path)
 
 
 
