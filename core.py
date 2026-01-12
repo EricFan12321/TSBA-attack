@@ -141,6 +141,7 @@ def run_attack_and_collect_stats(
     max_queries: int,
     rmse_threshold: float,
     device: torch.device,
+    save_adv_dir: str = None,   # ★ 新增
 ):
     """
     Run a decision-based attack per image and collect dataset-level statistics
@@ -185,6 +186,14 @@ def run_attack_and_collect_stats(
         except StopIteration:
             # early stop (success or budget exhausted)
             adv = qlm.best_adv
+        # =========================================================
+        # <<< INSERT HERE: save best adversarial image >>>
+        # =========================================================
+        if qlm.best_adv is not None and save_adv_dir is not None:
+            save_path = (
+                f"{save_adv_dir}/img_{i:03d}_label_{label.item()}.png"
+            )
+            save_tensor_image(qlm.best_adv.cpu(), save_path)
 
         # ---- Record per-image result ----
         if qlm.success and adv is not None:
