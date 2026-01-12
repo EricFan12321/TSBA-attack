@@ -121,7 +121,7 @@ wrapped_model.eval()
 images_filtered, labels_filtered = filter_correct_cifar10_images(
     testloader=testloader,
     wrapped_model=wrapped_model,
-    k=10,
+    k=100,
     device=device,
 )
 
@@ -206,7 +206,7 @@ images_filtered, labels_filtered = filter_correct_cifar10_images(
 # print("====================================")
 
 
-lambdas = [i * 0.1 for i in range(0, 11)]
+lambdas = [i * 0.5 for i in range(0, 11)]
 
 for lambda_ in lambdas: 
     attack_lw = LineWalkerAttack(steps=800, lambda_tangent=lambda_)
