@@ -166,7 +166,7 @@ ba_stats = run_attack_and_collect_stats(
     max_queries=max_queries,
     rmse_threshold=rmse_threshold,
     device=device,
-    save_adv_dir="outputs/adversarial/BoundaryAttack",
+    # save_adv_dir="outputs/adversarial/BoundaryAttack",
 )
 
 hsja_stats = run_attack_and_collect_stats(
@@ -178,7 +178,7 @@ hsja_stats = run_attack_and_collect_stats(
     max_queries=max_queries,
     rmse_threshold=rmse_threshold,
     device=device,
-    save_adv_dir="outputs/adversarial/HSJA",
+    # save_adv_dir="outputs/adversarial/HSJA",
 )
 
 lw_stats = run_attack_and_collect_stats(
@@ -190,7 +190,7 @@ lw_stats = run_attack_and_collect_stats(
     max_queries=max_queries,
     rmse_threshold=rmse_threshold,
     device=device,
-    save_adv_dir="outputs/adversarial/LineWalker",
+    # save_adv_dir="outputs/adversarial/LineWalker",
 )
 
 # ============================================================
