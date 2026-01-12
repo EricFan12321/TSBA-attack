@@ -82,8 +82,10 @@ class QueryRMSELimitedModel(torch.nn.Module):
         self.best_rmse = float("inf")
 
     def forward(self, x):
-        assert x.shape[0] == 1, "QueryRMSELimitedModel assumes batch_size = 1"
-        self.queries += 1
+        # assert x.shape[0] == 1, "QueryRMSELimitedModel assumes batch_size = 1"
+        # self.queries += 1
+        batch_size = x.shape[0]
+        self.queries += batch_size
 
         if self.queries > self.max_queries:
             raise StopIteration(
@@ -91,10 +93,10 @@ class QueryRMSELimitedModel(torch.nn.Module):
             )
 
         logits = self.model(x)
-        pred = logits.argmax(dim=1).item()
-        is_adv = (pred != self.true_label)
+        preds = logits.argmax(dim=1)
+        is_adv = preds.ne(self.true_label)
 
-        if is_adv:
+        if is_adv.any():
             diff = x - self.original
             rmse = torch.sqrt(
                 torch.mean(diff.view(diff.shape[0], -1) ** 2, dim=1)
