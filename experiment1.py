@@ -223,17 +223,17 @@ print("====================================")
 # ---- the L2 norm values 
 # ---- the original label, and the predicted label of the adversarial image
 
-# ============================================================
-# Save clean images
-# ============================================================
-clean_dir = "outputs/clean"
+# # ============================================================
+# # Save clean images
+# # ============================================================
+# clean_dir = "outputs/clean"
 
-for i in range(images_filtered.shape[0]):
-    img = images_filtered[i]
-    label = labels_filtered[i].item()
+# for i in range(images_filtered.shape[0]):
+#     img = images_filtered[i]
+#     label = labels_filtered[i].item()
 
-    save_path = f"{clean_dir}/img_{i:03d}_label_{label}.png"
-    save_tensor_image(img, save_path)
+#     save_path = f"{clean_dir}/img_{i:03d}_label_{label}.png"
+#     save_tensor_image(img, save_path)
 
 
 
