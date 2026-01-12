@@ -246,3 +246,13 @@ class LineWalkerAttack(MinimizationAttack):
                 theta = self.gamma / (d * np.sqrt(d))
                 result = np.sqrt(d) * theta * distances
         return result
+        
+    def distance(self, x):
+        """
+        Required by Foolbox MinimizationAttack interface.
+        This distance is only used for bookkeeping and does not
+        affect the attack logic.
+        """
+        # x is an EagerPy tensor
+        return ep.norms.l2(x, axis=(1, 2, 3))
+
