@@ -42,8 +42,8 @@ if use_cuda:
 # Experiment config
 # ============================================================
 # CIFAR10 
-max_queries = 200
-rmse_threshold = 0.02     # 你之后可以 sweep：0.03 / 0.05 / 0.1
+max_queries = 500
+rmse_threshold = 0.1     
 
 # # Imagenet
 # max_queries = 1000
@@ -124,15 +124,15 @@ images_filtered, labels_filtered = filter_correct_cifar10_images(
     device=device,
 )
 
-# Test: select 1 correctly classified image -------------------------------------------------
-print("\n=== Selecting one images from the filtered images ===") 
-N = images_filtered.shape[0]
-idx = torch.randint(0, N, (1,)) # Random integer in [0, N-1]
-images_filtered = images_filtered[idx]  # This will have shape [1, 3, H, W]
-labels_filtered = labels_filtered[idx]
-print("imag_single shape:", images_filtered.shape)
-print("label_single shape:", labels_filtered.shape)                                                       
-print("Original label:", labels_filtered.tolist())
+# # Test: select 1 correctly classified image -------------------------------------------------
+# print("\n=== Selecting one images from the filtered images ===") 
+# N = images_filtered.shape[0]
+# idx = torch.randint(0, N, (1,)) # Random integer in [0, N-1]
+# images_filtered = images_filtered[idx]  # This will have shape [1, 3, H, W]
+# labels_filtered = labels_filtered[idx]
+# print("imag_single shape:", images_filtered.shape)
+# print("label_single shape:", labels_filtered.shape)                                                       
+# print("Original label:", labels_filtered.tolist())
 
 # #------------------------------Filter Images(Imagenet)---------------------------
 # images_filtered, labels_filtered = filter_correct_imagenet_images(
@@ -149,8 +149,8 @@ print("Original label:", labels_filtered.tolist())
 # ============================================================
 # Initialize attacks
 # ============================================================
-attack_ba = BoundaryAttack(steps=300)  # CIFAR10: steps= 300 Imagenet: steps= 2000
-attack_hsja = HopSkipJumpAttack(steps=300)
+attack_ba = BoundaryAttack(steps=800)  # CIFAR10: steps= 300 Imagenet: steps= 2000
+attack_hsja = HopSkipJumpAttack(steps=800)
 
 # ============================================================
 # Run attacks and get statistics
