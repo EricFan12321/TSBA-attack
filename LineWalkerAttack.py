@@ -38,8 +38,9 @@ class LineWalkerAttack(MinimizationAttack):
         stepsize_search: Literal["geometric_progression"] = "geometric_progression",
         constraint: Literal["l2", "linf"] = "l2",
         tensorboard: Union[Literal[False], None, str] = False,
-        alpha: float = 0.2,    # ← NEW: normal weight
-        beta: float = 1.0,     # ← NEW: tangent weight
+        # alpha: float = 0.2,    # ← NEW: normal weight
+        # beta: float = 1.0,     # ← NEW: tangent weight
+        lambda_tangent: float = 5.0,   # ← NEW (ratio parameter)
     ):
         self.init_attack = init_attack
         self.steps = steps
@@ -48,8 +49,9 @@ class LineWalkerAttack(MinimizationAttack):
         self.stepsize_search = stepsize_search
         self.constraint = constraint
         self.tensorboard = tensorboard
-        self.alpha = alpha
-        self.beta = beta
+        self.lambda_tangent = lambda_tangent
+        # self.alpha = alpha
+        # self.beta = beta
 
         assert constraint in ("l2", "linf")
         self.distance = l2 if constraint == "l2" else linf
@@ -117,7 +119,10 @@ class LineWalkerAttack(MinimizationAttack):
             )
 
             # ---- LineWalker update: normal + tangent ----
-            update = self.alpha * normal_unit + self.beta * tangent_unit 
+            # update = self.alpha*normal_unit + self.beta * tangent_unit 
+
+            update = normal_unit + self.lambda_tangent * tangent_unit 
+            update /= ep.norms.l2(atleast_kd(flatten(update), update.ndim)) + 1e-12
             if self.constraint == "linf":
                 update = ep.sign(update)
                 
