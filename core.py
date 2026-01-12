@@ -73,7 +73,7 @@ class QueryRMSELimitedModel(torch.nn.Module):
         self.model = model
         self.max_queries = max_queries
         self.original = original.detach()
-        self.true_label = true_label.detach()
+        self.true_label = true_label.detach().item()
         self.rmse_threshold = rmse_threshold
 
         self.queries = 0
@@ -82,6 +82,7 @@ class QueryRMSELimitedModel(torch.nn.Module):
         self.best_rmse = float("inf")
 
     def forward(self, x):
+        assert x.shape[0] == 1, "QueryRMSELimitedModel assumes batch_size = 1"
         self.queries += 1
 
         if self.queries > self.max_queries:
@@ -90,12 +91,10 @@ class QueryRMSELimitedModel(torch.nn.Module):
             )
 
         logits = self.model(x)
-        preds = logits.argmax(dim=1)
-        
-        # 检查 adversarial
-        is_adv = preds.ne(self.true_label)
+        pred = logits.argmax(dim=1).item()
+        is_adv = (pred != self.true_label)
 
-        if is_adv.any():
+        if is_adv:
             diff = x - self.original
             rmse = torch.sqrt(
                 torch.mean(diff.view(diff.shape[0], -1) ** 2, dim=1)
