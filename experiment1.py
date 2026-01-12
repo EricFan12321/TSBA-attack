@@ -150,38 +150,67 @@ images_filtered, labels_filtered = filter_correct_cifar10_images(
 # ============================================================
 # Initialize attacks
 # ============================================================
-attack_ba = BoundaryAttack(steps=800)  # CIFAR10: steps= 300 Imagenet: steps= 2000
-attack_hsja = HopSkipJumpAttack(steps=800)
-attack_lw = LineWalkerAttack(steps=800) 
+# attack_ba = BoundaryAttack(steps=800)  # CIFAR10: steps= 300 Imagenet: steps= 2000
+# attack_hsja = HopSkipJumpAttack(steps=800)
+# attack_lw = LineWalkerAttack(steps=800) 
 
 # ============================================================
 # Run attacks and get statistics
 # ============================================================
-ba_stats = run_attack_and_collect_stats(
-    attack=attack_ba,
-    attack_name="Boundary Attack",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=wrapped_model,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-    # save_adv_dir="outputs/adversarial/BoundaryAttack",
-)
+# ba_stats = run_attack_and_collect_stats(
+#     attack=attack_ba,
+#     attack_name="Boundary Attack",
+#     images=images_filtered,
+#     labels=labels_filtered,
+#     wrapped_model=wrapped_model,
+#     max_queries=max_queries,
+#     rmse_threshold=rmse_threshold,
+#     device=device,
+#     # save_adv_dir="outputs/adversarial/BoundaryAttack",
+# )
 
-hsja_stats = run_attack_and_collect_stats(
-    attack=attack_hsja,
-    attack_name="HSJA",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=wrapped_model,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-    # save_adv_dir="outputs/adversarial/HSJA",
-)
+# hsja_stats = run_attack_and_collect_stats(
+#     attack=attack_hsja,
+#     attack_name="HSJA",
+#     images=images_filtered,
+#     labels=labels_filtered,
+#     wrapped_model=wrapped_model,
+#     max_queries=max_queries,
+#     rmse_threshold=rmse_threshold,
+#     device=device,
+#     # save_adv_dir="outputs/adversarial/HSJA",
+# )
 
-lw_stats = run_attack_and_collect_stats(
+# lw_stats = run_attack_and_collect_stats(
+#     attack=attack_lw,
+#     attack_name="LineWalker",
+#     images=images_filtered,
+#     labels=labels_filtered,
+#     wrapped_model=wrapped_model,
+#     max_queries=max_queries,
+#     rmse_threshold=rmse_threshold,
+#     device=device,
+#     # save_adv_dir="outputs/adversarial/LineWalker",
+# )
+
+# # ============================================================
+# # Final summary (dataset-level)
+# # ============================================================
+# print("\n=========== FINAL SUMMARY ===========")
+# for stats in [ba_stats, hsja_stats, lw_stats]:
+#     print(f"{stats['attack']}:")
+#     print(f"  Success rate: {stats['success_rate'] * 100:.2f}%")
+#     print(f"  Mean L2 (successful): {stats['mean_l2']:.4f}")
+#     print(f"  Mean queries: {stats['mean_queries']:.1f}")
+#     print("-----------------------------------")
+# print("====================================")
+
+
+lambdas = [i * 0.1 for i in range(0, 11)]
+
+for lambda_ in lambdas: 
+    attack_lw = LineWalkerAttack(steps=800, lambda_tangent=lambda_)
+    lw_stats = run_attack_and_collect_stats(
     attack=attack_lw,
     attack_name="LineWalker",
     images=images_filtered,
@@ -190,20 +219,17 @@ lw_stats = run_attack_and_collect_stats(
     max_queries=max_queries,
     rmse_threshold=rmse_threshold,
     device=device,
-    # save_adv_dir="outputs/adversarial/LineWalker",
-)
+)    
+    print("lambda value: ", lambda_)
+    print("\n=========== FINAL SUMMARY ===========")
+    print(f"{lw_stats['attack']}:")
+    print(f"  Success rate: {lw_stats['success_rate'] * 100:.2f}%")
+    print(f"  Mean L2 (successful): {lw_stats['mean_l2']:.4f}")
+    print(f"  Mean queries: {lw_stats['mean_queries']:.1f}")
+    print("====================================")
 
-# ============================================================
-# Final summary (dataset-level)
-# ============================================================
-print("\n=========== FINAL SUMMARY ===========")
-for stats in [ba_stats, hsja_stats, lw_stats]:
-    print(f"{stats['attack']}:")
-    print(f"  Success rate: {stats['success_rate'] * 100:.2f}%")
-    print(f"  Mean L2 (successful): {stats['mean_l2']:.4f}")
-    print(f"  Mean queries: {stats['mean_queries']:.1f}")
-    print("-----------------------------------")
-print("====================================")
+
+
 
 
 
