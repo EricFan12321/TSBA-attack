@@ -17,6 +17,7 @@ import torchvision.transforms as transforms
 
 from foolbox.models import PyTorchModel
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
+from robustbench.utils import load_model
 from torchvision.datasets import ImageFolder
 from core import NormalizedModel, run_attack_and_collect_stats, select_k_shared_correct_images
 
@@ -27,6 +28,7 @@ from core import NormalizedModel, run_attack_and_collect_stats, select_k_shared_
 # ============================================================
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print("=" * 60)
+use_cuda = device.type == "cuda"
 print(f"Running on device: {device}")
 if use_cuda:
     print(f"GPU: {torch.cuda.get_device_name(0)}")
@@ -113,7 +115,7 @@ models = [
 ]
 
 images_filtered, labels_filtered = select_k_shared_correct_images(
-    loader=loader,
+    loader=testloader,
     models=models,
     k=100,
     device=device,
@@ -136,7 +138,7 @@ attack_hsja = HopSkipJumpAttack(steps=2000)
 # ============================================================
 ba_stats_std = run_attack_and_collect_stats(
     attack=attack_ba,
-    attack_name="Boundary Attack",
+    attack_name="BoundaryAttack_std",
     images=images_filtered,
     labels=labels_filtered,
     wrapped_model=wrapped_model_std,
@@ -146,7 +148,7 @@ ba_stats_std = run_attack_and_collect_stats(
 )
 ba_stats_pgd = run_attack_and_collect_stats(
     attack=attack_ba,
-    attack_name="Boundary Attack",
+    attack_name="BoundaryAttack_pgd",
     images=images_filtered,
     labels=labels_filtered,
     wrapped_model=wrapped_model_pgd,
@@ -157,7 +159,7 @@ ba_stats_pgd = run_attack_and_collect_stats(
 
 ba_stats_rs = run_attack_and_collect_stats(
     attack=attack_ba,
-    attack_name="Boundary Attack",
+    attack_name="BoundaryAttack_rs",
     images=images_filtered,
     labels=labels_filtered,
     wrapped_model=wrapped_model_rs,
@@ -166,11 +168,9 @@ ba_stats_rs = run_attack_and_collect_stats(
     device=device,
 )
 
-
-
 hsja_stats_std = run_attack_and_collect_stats(
     attack=attack_hsja,
-    attack_name="HSJA",
+    attack_name="HSJA_std",
     images=images_filtered,
     labels=labels_filtered,
     wrapped_model=wrapped_model_std,
@@ -181,7 +181,7 @@ hsja_stats_std = run_attack_and_collect_stats(
 
 hsja_stats_pgd = run_attack_and_collect_stats(
     attack=attack_hsja,
-    attack_name="HSJA",
+    attack_name="HSJA_pgd",
     images=images_filtered,
     labels=labels_filtered,
     wrapped_model=wrapped_model_pgd,
@@ -192,7 +192,7 @@ hsja_stats_pgd = run_attack_and_collect_stats(
 
 hsja_stats_rs = run_attack_and_collect_stats(
     attack=attack_hsja,
-    attack_name="HSJA",
+    attack_name="HSJA_rs",
     images=images_filtered,
     labels=labels_filtered,
     wrapped_model=wrapped_model_rs,
@@ -206,7 +206,9 @@ hsja_stats_rs = run_attack_and_collect_stats(
 # Final summary (dataset-level)
 # ============================================================
 print("\n=========== FINAL SUMMARY ===========")
-for stats in [ba_stats, hsja_stats]:
+for stats in [ba_stats_std, ba_stats_pgd, ba_stats_rs
+hsja_stats_std, hsja_stats_pgd, hsja_stats_rs
+]:
     print(f"{stats['attack']}:")
     print(f"  Success rate: {stats['success_rate'] * 100:.2f}%")
     print(f"  Mean L2 (successful): {stats['mean_l2']:.4f}")
