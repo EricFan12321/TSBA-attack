@@ -149,8 +149,8 @@ print("Original label:", labels_filtered.tolist())
 # ============================================================
 # Initialize attacks
 # ============================================================
-attack_ba = BoundaryAttack(steps=2000)
-attack_hsja = HopSkipJumpAttack(steps=2000)
+attack_ba = BoundaryAttack(steps=300)  # CIFAR10: steps= 300 Imagenet: steps= 2000
+attack_hsja = HopSkipJumpAttack(steps=300)
 
 # ============================================================
 # Run attacks and get statistics
