@@ -11,6 +11,7 @@ from core import (
     NormalizedModel,
     run_attack_and_collect_stats,
     filter_correct_imagenet_images,
+    filter_correct_cifar10_images，
 )
 
 
@@ -44,59 +45,59 @@ max_queries = 1000
 rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 
 #----------------------------------------Dataset------------------------------------------------------------------
-# # CIFAR10-------------------------------------------------------------------
-# batch_size = 256
-# transform = transforms.ToTensor() # <-- Only unnormalized
-# testset = torchvision.datasets.CIFAR10(root='./data', train=False, download=True, transform=transform)
-# testloader = torch.utils.data.DataLoader(
-#     testset,
-#     batch_size=batch_size,
-#     shuffle=False,
-#     num_workers=0
-# )
-
-# # Normalization parameters for CIFAR-10-----------------------------------------
-# mean = torch.tensor([0.4914, 0.4822, 0.4465]).reshape(1, 3, 1, 1)
-# std = torch.tensor([0.2023, 0.1994, 0.2010]).reshape(1, 3, 1, 1)
-
-
-# ImageNet-------------------------------------------------------------------
-transform = transforms.Compose([
-    transforms.Resize(256),        # Resize shorter side to 256
-    transforms.CenterCrop(224),    # Crop to 224x224
-    transforms.ToTensor(),
-])
-imagenet_val_path = "./data/ILSVRC2012_img_val"
-testset = ImageFolder(
-    root=imagenet_val_path,
-    transform=transform,
-)
+# CIFAR10-------------------------------------------------------------------
+batch_size = 256
+transform = transforms.ToTensor() # <-- Only unnormalized
+testset = torchvision.datasets.CIFAR10(root='./data', train=False, download=True, transform=transform)
 testloader = torch.utils.data.DataLoader(
     testset,
-    batch_size=1,
-    shuffle=True,
-    num_workers=0,
+    batch_size=batch_size,
+    shuffle=False,
+    num_workers=0
 )
 
-# Normalization parameters for ImageNet-----------------------------------------
-mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
-std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
+# Normalization parameters for CIFAR-10-----------------------------------------
+mean = torch.tensor([0.4914, 0.4822, 0.4465]).reshape(1, 3, 1, 1)
+std = torch.tensor([0.2023, 0.1994, 0.2010]).reshape(1, 3, 1, 1)
+
+
+# # ImageNet-------------------------------------------------------------------
+# transform = transforms.Compose([
+#     transforms.Resize(256),        # Resize shorter side to 256
+#     transforms.CenterCrop(224),    # Crop to 224x224
+#     transforms.ToTensor(),
+# ])
+# imagenet_val_path = "./data/ILSVRC2012_img_val"
+# testset = ImageFolder(
+#     root=imagenet_val_path,
+#     transform=transform,
+# )
+# testloader = torch.utils.data.DataLoader(
+#     testset,
+#     batch_size=1,
+#     shuffle=True,
+#     num_workers=0,
+# )
+
+# # Normalization parameters for ImageNet-----------------------------------------
+# mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
+# std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
 
 
 
 
 #----------------------------------------Model---------------------------------------------------------------------
-# # Resnet20 for CIFAR-10----------------------------------------------------
-# model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pretrained=True) # Load the public available pretrained resnet20 on cifar10
+# Resnet20 for CIFAR-10----------------------------------------------------
+model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pretrained=True) # Load the public available pretrained resnet20 on cifar10
 
 
 # # Evaluate accuracy of model ( Resnet20 for CIFAR-10: 92.59%; )------------------------------------
 # accuracy = evaluate_model_accuracy(dataloader=testloader, wrapped_model=wrapped_model, device=device)
 # print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 
-# ResNet18 for ImageNet ----------------------------------------------------
-from torchvision.models import resnet18, ResNet18_Weights
-model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
+# # ResNet18 for ImageNet ----------------------------------------------------
+# from torchvision.models import resnet18, ResNet18_Weights
+# model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
 
 model = model.to(device)  
 model.eval()
@@ -110,34 +111,34 @@ wrapped_model.eval()
 # Q2: How many images in CIFAR-10 and ImageNet should be used for generating adversarial examples?
 # A2: 10 images per class for CIFAR10 and Imagenet
 
-# # ------------------------------Filter Images(CIFAR10)---------------------------
-# images_filtered, labels_filtered = filter_correct_cifar10_images(
-#     testloader=testloader,
-#     wrapped_model=wrapped_model,
-#     k=1,
-#     device=device,
-# )
-
-# # Test: select 1 correctly classified image -------------------------------------------------
-# print("\n=== Selecting one images from the filtered images ===") 
-# N = images_filtered.shape[0]
-# idx = torch.randint(0, N, (1,)) # Random integer in [0, N-1]
-# images_filtered = images_filtered[idx]  # This will have shape [1, 3, H, W]
-# labels_filtered = labels_filtered[idx]
-# print("imag_single shape:", images_filtered.shape)
-# print("label_single shape:", labels_filtered.shape)                                                       
-# print("Original label:", labels_filtered.tolist())
-
-#------------------------------Filter Images(Imagenet)---------------------------
-images_filtered, labels_filtered = filter_correct_imagenet_images(
+# ------------------------------Filter Images(CIFAR10)---------------------------
+images_filtered, labels_filtered = filter_correct_cifar10_images(
     testloader=testloader,
     wrapped_model=wrapped_model,
-    k=100,          # e.g. 5–10 for ImageNet
+    k=1,
     device=device,
 )
 
-print("The shape of filtered images:", images_filtered.shape)
-print("The shape of filtered labels:", labels_filtered.shape)
+# Test: select 1 correctly classified image -------------------------------------------------
+print("\n=== Selecting one images from the filtered images ===") 
+N = images_filtered.shape[0]
+idx = torch.randint(0, N, (1,)) # Random integer in [0, N-1]
+images_filtered = images_filtered[idx]  # This will have shape [1, 3, H, W]
+labels_filtered = labels_filtered[idx]
+print("imag_single shape:", images_filtered.shape)
+print("label_single shape:", labels_filtered.shape)                                                       
+print("Original label:", labels_filtered.tolist())
+
+# #------------------------------Filter Images(Imagenet)---------------------------
+# images_filtered, labels_filtered = filter_correct_imagenet_images(
+#     testloader=testloader,
+#     wrapped_model=wrapped_model,
+#     k=100,          # e.g. 5–10 for ImageNet
+#     device=device,
+# )
+
+# print("The shape of filtered images:", images_filtered.shape)
+# print("The shape of filtered labels:", labels_filtered.shape)
 #----------------------------------------Run Attacks------------------------------------------------------------
 
 # ============================================================
