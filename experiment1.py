@@ -121,7 +121,7 @@ wrapped_model.eval()
 images_filtered, labels_filtered = filter_correct_cifar10_images(
     testloader=testloader,
     wrapped_model=wrapped_model,
-    k=1,
+    k=10,
     device=device,
 )
 
