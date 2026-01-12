@@ -94,7 +94,7 @@ class QueryRMSELimitedModel(torch.nn.Module):
         self.model = model
         self.max_queries = max_queries
         self.original = original.detach()
-        self.true_label = true_label.detach().item()
+        self.true_label = true_label.detach()
         self.rmse_threshold = rmse_threshold
 
         self.queries = 0
@@ -104,9 +104,9 @@ class QueryRMSELimitedModel(torch.nn.Module):
 
     def forward(self, x):
         # assert x.shape[0] == 1, "QueryRMSELimitedModel assumes batch_size = 1"
-        # self.queries += 1
-        batch_size = x.shape[0]
-        self.queries += batch_size
+        self.queries += 1
+        # batch_size = x.shape[0]
+        # self.queries += batch_size
 
         if self.queries > self.max_queries:
             raise StopIteration(
