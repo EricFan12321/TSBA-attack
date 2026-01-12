@@ -174,18 +174,24 @@ class LineWalkerAttack(MinimizationAttack):
         steps: int,
     ) -> ep.Tensor:
 
-        noise_shape = (steps,) + x.shape
+        x0 = x.squeeze(0)   
+        noise_shape = (steps,) + x0.shape
         if self.constraint == "l2":
-            noise = ep.normal(x, noise_shape)
+            noise = ep.normal(x0, noise_shape)
         else:
-            noise = ep.uniform(x, -1, 1, noise_shape)
+            noise = ep.uniform(x0, -1, 1, noise_shape)
 
         noise /= atleast_kd(
             ep.norms.l2(flatten(noise), axis=-1) + 1e-12, noise.ndim
         )
 
-        perturbed = ep.expand_dims(x, 0) + atleast_kd(delta, noise.ndim) * noise
+        # perturbed = ep.expand_dims(x, 0) + atleast_kd(delta, noise.ndim) * noise       
+        perturbed = x0 + atleast_kd(delta, noise.ndim) * noise
         perturbed = ep.clip(perturbed, 0, 1)
+        
+        # Safety: remove accidental singleton batch dim
+        if perturbed.ndim == 5 and perturbed.shape[1] == 1:
+            perturbed = perturbed.squeeze(1)
 
         decisions = is_adversarial(perturbed)
 
