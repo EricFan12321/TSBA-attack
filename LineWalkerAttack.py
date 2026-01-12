@@ -33,11 +33,13 @@ class LineWalkerAttack(MinimizationAttack):
         self,
         init_attack: Optional[MinimizationAttack] = None,
         steps: int = 64,
-        boundary_estimation_steps: int = 100,
+        boundary_estimation_steps: int = 20, # ↓ IMPORTANT: reduce from 100
         gamma: float = 1.0,
         stepsize_search: Literal["geometric_progression"] = "geometric_progression",
         constraint: Literal["l2", "linf"] = "l2",
         tensorboard: Union[Literal[False], None, str] = False,
+        alpha: float = 0.2,    # ← NEW: normal weight
+        beta: float = 1.0,     # ← NEW: tangent weight
     ):
         self.init_attack = init_attack
         self.steps = steps
@@ -46,6 +48,8 @@ class LineWalkerAttack(MinimizationAttack):
         self.stepsize_search = stepsize_search
         self.constraint = constraint
         self.tensorboard = tensorboard
+        self.alpha = alpha
+        self.beta = beta
 
         assert constraint in ("l2", "linf")
         self.distance = l2 if constraint == "l2" else linf
@@ -103,10 +107,24 @@ class LineWalkerAttack(MinimizationAttack):
             d = x_advs - originals
             d_parallel = self._project_to_tangent(d, normal)
 
+            # normalize components
+            normal_unit = normal / (
+                ep.norms.l2(atleast_kd(flatten(normal), normal.ndim)) + 1e-12
+            )
+            
+            tangent_unit = d_parallel / (
+                ep.norms.l2(atleast_kd(flatten(d_parallel), d_parallel.ndim)) + 1e-12
+            )
+
+            # ---- LineWalker update: normal + tangent ----
+            update = self.alpha * normal_unit + self.beta * tangent_unit 
             if self.constraint == "linf":
-                update = ep.sign(d_parallel)
-            else:
-                update = d_parallel
+                update = ep.sign(update)
+                
+            # if self.constraint == "linf":
+            #     update = ep.sign(d_parallel)
+            # else:
+            #     update = d_parallel
 
             # ---- step size search ----
             if self.stepsize_search == "geometric_progression":
