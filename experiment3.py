@@ -1,29 +1,77 @@
+# ====================== imports ======================
+from pathlib import Path
 import numpy as np
+from PIL import Image
+import csv
+import time
 
+# -------------------- ONLINE APIs --------------------
+from apis.facepp_api import facepp_verify
+from apis.azure_api import azure_verify
+
+# ====================== CONFIG ======================
+DATA_DIR = Path("./experiment3_data")
+OUT_DIR = Path("./experiment3_out")
+OUT_DIR.mkdir(exist_ok=True)
+
+REF_IMG_PATH = DATA_DIR / "ref.jpg"
+PROBE_IMG_PATH = DATA_DIR / "probe.jpg"
+
+QUERY_BUDGET = 1500
+AZURE_THRESHOLD = 0.5
+SAVE_IMAGES = True
+API_SLEEP = 0.5   # seconds between API calls
+
+# ====================== UTILS ======================
+def load_image(path: Path) -> np.ndarray:
+    img = Image.open(path).convert("RGB")
+    return np.asarray(img).astype(np.float32) / 255.0
+
+def save_image(x: np.ndarray, path: Path):
+    img = Image.fromarray(np.clip(x * 255, 0, 255).astype(np.uint8))
+    img.save(path)
+
+def l2_norm(x, y):
+    return np.linalg.norm(x - y)
+
+# ====================== ORACLES ======================
+def make_facepp_oracle(x_ref):
+    def oracle(x_adv):
+        time.sleep(API_SLEEP)
+        is_same = facepp_verify(x_ref, x_adv)
+        return not is_same   # True = attack success
+    return oracle
+
+def make_azure_oracle(x_ref):
+    def oracle(x_adv):
+        time.sleep(API_SLEEP)
+        confidence = azure_verify(x_ref, x_adv)
+        return confidence < AZURE_THRESHOLD
+    return oracle
+
+# ====================== ATTACKS ======================
 class BoundaryAttackOracle:
     def __init__(self, step_size=0.02):
         self.step_size = step_size
 
     def run(self, x_orig, oracle, query_budget):
-        """
-        Oracle-based Boundary Attack (untargeted)
-        """
         queries = 0
 
-        # Step 1: find an initial adversarial point
-        x_adv = np.random.rand(*x_orig.shape).astype(np.float32)
+        # ---- Step 1: find initial adversarial (robust init) ----
+        x_adv = x_orig + 0.5 * np.random.randn(*x_orig.shape)
         x_adv = np.clip(x_adv, 0, 1)
 
         while queries < query_budget:
             queries += 1
             if oracle(x_adv):
                 break
-            x_adv = np.random.rand(*x_orig.shape)
+            x_adv = x_orig + 0.5 * np.random.randn(*x_orig.shape)
+            x_adv = np.clip(x_adv, 0, 1)
 
         if queries >= query_budget:
             return x_orig, queries
 
-        # Step 2: walk along the boundary
+        # ---- Step 2: boundary refinement ----
         while queries < query_budget:
             direction = x_orig - x_adv
             direction /= (np.linalg.norm(direction) + 1e-8)
@@ -38,7 +86,6 @@ class BoundaryAttackOracle:
         return x_adv, queries
 
 
-
 class HSJAOracle:
     def __init__(self, sigma=0.01, step_size=0.02):
         self.sigma = sigma
@@ -47,21 +94,23 @@ class HSJAOracle:
     def run(self, x_orig, oracle, query_budget):
         queries = 0
 
-        # Step 1: find initial adversarial
-        x_adv = np.random.rand(*x_orig.shape).astype(np.float32)
+        # ---- Step 1: find initial adversarial ----
+        x_adv = x_orig + 0.5 * np.random.randn(*x_orig.shape)
+        x_adv = np.clip(x_adv, 0, 1)
 
         while queries < query_budget:
             queries += 1
             if oracle(x_adv):
                 break
-            x_adv = np.random.rand(*x_orig.shape)
+            x_adv = x_orig + 0.5 * np.random.randn(*x_orig.shape)
+            x_adv = np.clip(x_adv, 0, 1)
 
         if queries >= query_budget:
             return x_orig, queries
 
-        # Step 2: iterative refinement
+        # ---- Step 2: HSJA-style refinement ----
         while queries < query_budget:
-            # Gradient estimation via random directions
+            # random direction (gradient-free estimation)
             u = np.random.randn(*x_orig.shape)
             u /= (np.linalg.norm(u) + 1e-8)
 
@@ -69,10 +118,8 @@ class HSJAOracle:
             candidate = np.clip(candidate, 0, 1)
 
             queries += 1
-            success = oracle(candidate)
-
-            # Move towards original if still adversarial
-            if success:
+            if oracle(candidate):
+                # move toward original while staying adversarial
                 direction = x_orig - x_adv
                 direction /= (np.linalg.norm(direction) + 1e-8)
                 x_adv = x_adv + self.step_size * direction
@@ -80,75 +127,17 @@ class HSJAOracle:
 
         return x_adv, queries
 
-
-
-
-
-
-
-# experiment3.py
-from pathlib import Path
-import numpy as np
-from PIL import Image
-import csv
-
-# -------------------- IMPORT ONLINE APIs --------------------
-from apis.facepp_api import facepp_verify
-from apis.azure_api import azure_verify
-
-
-# -------------------- CONFIG --------------------------------
-DATA_DIR = Path("./experiment3_data")
-OUT_DIR = Path("./experiment3_out")
-OUT_DIR.mkdir(exist_ok=True)
-
-REF_IMG_PATH = DATA_DIR / "ref.jpg"
-PROBE_IMG_PATH = DATA_DIR / "probe.jpg"
-
-QUERY_BUDGET = 1500
-AZURE_THRESHOLD = 0.5   # example
-SAVE_IMAGES = True
-
-# -------------------- UTILS ---------------------------------
-def load_image(path: Path) -> np.ndarray:
-    img = Image.open(path).convert("RGB")
-    return np.asarray(img).astype(np.float32) / 255.0
-
-def save_image(x: np.ndarray, path: Path):
-    img = Image.fromarray(np.clip(x * 255, 0, 255).astype(np.uint8))
-    img.save(path)
-
-def l2_norm(x, y):
-    return np.linalg.norm(x - y)
-
-# -------------------- ORACLES -------------------------------
-def make_facepp_oracle(x_ref):
-    def oracle(x_adv):
-        """
-        Return True if attack succeeds:
-        i.e., Face++ says NOT same person
-        """
-        is_same = facepp_verify(x_ref, x_adv)
-        return not is_same
-    return oracle
-
-def make_azure_oracle(x_ref):
-    def oracle(x_adv):
-        confidence = azure_verify(x_ref, x_adv)
-        return confidence < AZURE_THRESHOLD
-    return oracle
-
-# -------------------- MAIN EXPERIMENT ------------------------
+# ====================== MAIN EXPERIMENT ======================
 def run_single_model(model_name, oracle_fn, x_orig):
     results = []
+
     attacks = {
         "Boundary": BoundaryAttackOracle(),
         "HSJA": HSJAOracle(),
     }
 
-
     for attack_name, attack in attacks.items():
-        print(f"\n▶ {model_name} | {attack_name} attack started")
+        print(f"\n▶ {model_name} | {attack_name} started")
 
         x_adv, queries = attack.run(
             x_orig=x_orig,
@@ -177,7 +166,7 @@ def run_single_model(model_name, oracle_fn, x_orig):
 
     return results
 
-# -------------------- ENTRY POINT ----------------------------
+# ====================== ENTRY POINT ======================
 if __name__ == "__main__":
     print("Starting Experiment 3")
 
@@ -186,7 +175,7 @@ if __name__ == "__main__":
 
     all_results = []
 
-    # -------- Face++ --------
+    # ---- Face++ ----
     facepp_oracle = make_facepp_oracle(x_ref)
     all_results += run_single_model(
         model_name="Face++",
@@ -194,7 +183,7 @@ if __name__ == "__main__":
         x_orig=x_probe
     )
 
-    # -------- Azure --------
+    # ---- Azure ----
     azure_oracle = make_azure_oracle(x_ref)
     all_results += run_single_model(
         model_name="Azure",
@@ -202,7 +191,7 @@ if __name__ == "__main__":
         x_orig=x_probe
     )
 
-    # -------- Save CSV --------
+    # ---- Save results ----
     with open(OUT_DIR / "experiment3_results.csv", "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow([
@@ -215,4 +204,3 @@ if __name__ == "__main__":
         writer.writerows(all_results)
 
     print("\nExperiment 3 finished. Results saved.")
-
