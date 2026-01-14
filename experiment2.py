@@ -19,7 +19,7 @@ from foolbox.models import PyTorchModel
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from robustbench.utils import load_model
 from torchvision.datasets import ImageFolder
-from core import NormalizedModel, run_attack_and_collect_stats, select_k_shared_correct_images
+from core import NormalizedModel, evaluate_accuracy, run_attack_and_collect_stats, select_k_shared_correct_images
 
 # ============================================================
 # Device: GPU 
