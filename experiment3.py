@@ -96,9 +96,6 @@ import csv
 from apis.facepp_api import facepp_verify
 from apis.azure_api import azure_verify
 
-# -------------------- IMPORT ATTACKS ------------------------
-from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
-
 
 # -------------------- CONFIG --------------------------------
 DATA_DIR = Path("./experiment3_data")
@@ -155,7 +152,7 @@ def run_single_model(model_name, oracle_fn, x_orig):
 
         x_adv, queries = attack.run(
             x_orig=x_orig,
-            decision_oracle=oracle_fn,
+            oracle=oracle_fn,
             query_budget=QUERY_BUDGET
         )
 
