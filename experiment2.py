@@ -206,7 +206,7 @@ hsja_stats_rs = run_attack_and_collect_stats(
 # Final summary (dataset-level)
 # ============================================================
 print("\n=========== FINAL SUMMARY ===========")
-for stats in [ba_stats_std, ba_stats_pgd, ba_stats_rs
+for stats in [ba_stats_std, ba_stats_pgd, ba_stats_rs,
 hsja_stats_std, hsja_stats_pgd, hsja_stats_rs
 ]:
     print(f"{stats['attack']}:")
