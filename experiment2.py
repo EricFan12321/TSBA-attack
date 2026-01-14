@@ -21,8 +21,6 @@ from robustbench.utils import load_model
 from torchvision.datasets import ImageFolder
 from core import NormalizedModel, run_attack_and_collect_stats, select_k_shared_correct_images
 
-
-
 # ============================================================
 # Device: GPU 
 # ============================================================
@@ -104,6 +102,31 @@ wrapped_model_pgd.eval()
 wrapped_model_rs = NormalizedModel(model_rs, mean, std)
 wrapped_model_rs.eval()
 
+
+# ============================================================
+# Verify Model Accuracy on ImageNet (Sanity Check)
+# ============================================================
+print("\n=========== VERIFYING MODEL ACCURACY ===========")
+max_eval_samples = 1000   # sanity check only
+
+acc_std = evaluate_accuracy(
+    wrapped_model_std, testloader, device, max_eval_samples
+)
+acc_pgd = evaluate_accuracy(
+    wrapped_model_pgd, testloader, device, max_eval_samples
+)
+acc_rs = evaluate_accuracy(
+    wrapped_model_rs, testloader, device, max_eval_samples
+)
+
+print(f"Standard Model Accuracy (Top-1): {acc_std * 100:.2f}%")
+print(f"PGD Robust Model Accuracy (Top-1): {acc_pgd * 100:.2f}%")
+print(f"RS Robust Model Accuracy (Top-1): {acc_rs * 100:.2f}%")
+print("===============================================\n")
+
+
+
+
 # ============================================================
 # Filter Images
 # ============================================================
@@ -124,8 +147,6 @@ images_filtered, labels_filtered = select_k_shared_correct_images(
 
 print("The shape of filtered images:", images_filtered.shape)
 print("The shape of filtered labels:", labels_filtered.shape)
-
-
 
 # ============================================================
 # Initialize attacks
