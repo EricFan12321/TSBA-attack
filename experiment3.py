@@ -1,3 +1,91 @@
+import numpy as np
+
+class BoundaryAttackOracle:
+    def __init__(self, step_size=0.02):
+        self.step_size = step_size
+
+    def run(self, x_orig, oracle, query_budget):
+        """
+        Oracle-based Boundary Attack (untargeted)
+        """
+        queries = 0
+
+        # Step 1: find an initial adversarial point
+        x_adv = np.random.rand(*x_orig.shape).astype(np.float32)
+        x_adv = np.clip(x_adv, 0, 1)
+
+        while queries < query_budget:
+            queries += 1
+            if oracle(x_adv):
+                break
+            x_adv = np.random.rand(*x_orig.shape)
+
+        if queries >= query_budget:
+            return x_orig, queries
+
+        # Step 2: walk along the boundary
+        while queries < query_budget:
+            direction = x_orig - x_adv
+            direction /= (np.linalg.norm(direction) + 1e-8)
+
+            candidate = x_adv + self.step_size * direction
+            candidate = np.clip(candidate, 0, 1)
+
+            queries += 1
+            if oracle(candidate):
+                x_adv = candidate
+
+        return x_adv, queries
+
+
+
+class HSJAOracle:
+    def __init__(self, sigma=0.01, step_size=0.02):
+        self.sigma = sigma
+        self.step_size = step_size
+
+    def run(self, x_orig, oracle, query_budget):
+        queries = 0
+
+        # Step 1: find initial adversarial
+        x_adv = np.random.rand(*x_orig.shape).astype(np.float32)
+
+        while queries < query_budget:
+            queries += 1
+            if oracle(x_adv):
+                break
+            x_adv = np.random.rand(*x_orig.shape)
+
+        if queries >= query_budget:
+            return x_orig, queries
+
+        # Step 2: iterative refinement
+        while queries < query_budget:
+            # Gradient estimation via random directions
+            u = np.random.randn(*x_orig.shape)
+            u /= (np.linalg.norm(u) + 1e-8)
+
+            candidate = x_adv + self.sigma * u
+            candidate = np.clip(candidate, 0, 1)
+
+            queries += 1
+            success = oracle(candidate)
+
+            # Move towards original if still adversarial
+            if success:
+                direction = x_orig - x_adv
+                direction /= (np.linalg.norm(direction) + 1e-8)
+                x_adv = x_adv + self.step_size * direction
+                x_adv = np.clip(x_adv, 0, 1)
+
+        return x_adv, queries
+
+
+
+
+
+
+
 # experiment3.py
 from pathlib import Path
 import numpy as np
@@ -9,13 +97,12 @@ from apis.facepp_api import facepp_verify
 from apis.azure_api import azure_verify
 
 # -------------------- IMPORT ATTACKS ------------------------
-from attacks.boundary_attack import BoundaryAttack
-from attacks.hsja import HSJA
-from attacks.linewalker import LineWalkerAttack
+from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
+
 
 # -------------------- CONFIG --------------------------------
-DATA_DIR = Path("./data/experiment3_data")
-OUT_DIR = Path("./data/experiment3_out")
+DATA_DIR = Path("./experiment3_data")
+OUT_DIR = Path("./experiment3_out")
 OUT_DIR.mkdir(exist_ok=True)
 
 REF_IMG_PATH = DATA_DIR / "ref.jpg"
@@ -57,12 +144,11 @@ def make_azure_oracle(x_ref):
 # -------------------- MAIN EXPERIMENT ------------------------
 def run_single_model(model_name, oracle_fn, x_orig):
     results = []
-
     attacks = {
-        "Boundary": BoundaryAttack(),
-        "HSJA": HSJA(),
-        "LineWalker": LineWalkerAttack(),
+        "Boundary": BoundaryAttackOracle(),
+        "HSJA": HSJAOracle(),
     }
+
 
     for attack_name, attack in attacks.items():
         print(f"\n▶ {model_name} | {attack_name} attack started")
