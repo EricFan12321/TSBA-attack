@@ -33,26 +33,24 @@ class LineWalkerAttack(MinimizationAttack):
         self,
         init_attack: Optional[MinimizationAttack] = None,
         steps: int = 64,
-        boundary_estimation_steps: int = 20, # ↓ IMPORTANT: reduce from 100
-        gamma: float = 1.0,
+        initial_normal_eval_steps: int = 100,
+        max_normal_eval_steps: int = 10000,
         stepsize_search: Literal["geometric_progression"] = "geometric_progression",
-        constraint: Literal["l2", "linf"] = "l2",
+        gamma: float = 1.0,
         tensorboard: Union[Literal[False], None, str] = False,
-        # alpha: float = 0.2,    # ← NEW: normal weight
-        # beta: float = 1.0,     # ← NEW: tangent weight
+        constraint: Literal["l2", "linf"] = "l2",
         lambda_tangent: float = 5.0,   # ← NEW (ratio parameter)
     ):
         self.init_attack = init_attack
         self.steps = steps
-        self.boundary_estimation_steps = boundary_estimation_steps
-        self.gamma = gamma
+        self.initial_num_evals = initial_normal_eval_steps
+        self.max_num_evals = max_normal_eval_steps
         self.stepsize_search = stepsize_search
-        self.constraint = constraint
+        self.gamma = gamma
         self.tensorboard = tensorboard
+        self.constraint = constraint
         self.lambda_tangent = lambda_tangent
-        # self.alpha = alpha
-        # self.beta = beta
-
+        
         assert constraint in ("l2", "linf")
         self.distance = l2 if constraint == "l2" else linf
 
@@ -97,39 +95,31 @@ class LineWalkerAttack(MinimizationAttack):
         for step in range(self.steps):
             delta = self.select_delta(originals, distances, step)
 
+            # Choose number of normal estimation steps
+            boundary_estimation_steps = int(
+                min([self.initial_num_evals * math.sqrt(step + 1), self.max_num_evals])
+            )
+
             # ---- estimate boundary normal ----
             normal = self._estimate_boundary_normal(
                 is_adversarial,
                 x_advs,
                 delta,
-                self.boundary_estimation_steps,
+                boundary_estimation_steps,
             )
             
-            # ---- tangent projection ----
-            d = x_advs - originals
-            d_parallel = self._project_to_tangent(d, normal)
-
-            # normalize components
+            # Getting the update-----------------------------
+            d_parallel = self._project_to_tangent(distances, normal)
             normal_unit = normal / (
                 ep.norms.l2(atleast_kd(flatten(normal), normal.ndim)) + 1e-12
             )
-            
             tangent_unit = d_parallel / (
                 ep.norms.l2(atleast_kd(flatten(d_parallel), d_parallel.ndim)) + 1e-12
             )
-
-            # ---- LineWalker update: normal + tangent ----
-            # update = self.alpha*normal_unit + self.beta * tangent_unit 
-
             update = normal_unit + self.lambda_tangent * tangent_unit 
             update /= ep.norms.l2(atleast_kd(flatten(update), update.ndim)) + 1e-12
             if self.constraint == "linf":
                 update = ep.sign(update)
-                
-            # if self.constraint == "linf":
-            #     update = ep.sign(d_parallel)
-            # else:
-            #     update = d_parallel
 
             # ---- step size search ----
             if self.stepsize_search == "geometric_progression":
@@ -187,38 +177,6 @@ class LineWalkerAttack(MinimizationAttack):
 
         return restore_type(x_advs)
 
-    # def _estimate_boundary_normal(
-    #     self,
-    #     is_adversarial,
-    #     x_advs: ep.Tensor,
-    #     delta: ep.Tensor,
-    #     steps: int,
-    # ) -> ep.Tensor:
-
-    #     noise_shape = tuple([steps] + list(x_advs.shape))
-    #     if self.constraint == "l2":
-    #         noise = ep.normal(x_advs, noise_shape)
-    #     else:
-    #         noise = ep.uniform(x_advs, -1, 1, noise_shape)
-
-    #     noise /= atleast_kd(
-    #         ep.norms.l2(flatten(noise), axis=-1) + 1e-12, noise.ndim
-    #     )
-
-    #     # perturbed = ep.expand_dims(x, 0) + atleast_kd(delta, noise.ndim) * noise       
-    #     perturbed = x_advs + atleast_kd(delta, noise.ndim) * noise
-    #     perturbed = ep.clip(perturbed, 0, 1)
-    #     decisions = is_adversarial(perturbed)
-
-    #     labels = ep.where(
-    #         atleast_kd(decisions, noise.ndim),
-    #         ep.ones_like(noise),
-    #         -ep.ones_like(noise),
-    #     )
-
-    #     normal = ep.mean(labels * noise, axis=0)
-    #     normal /= ep.norms.l2(flatten(normal), axis=-1) + 1e-12
-    #     return normal
     def _estimate_boundary_normal(
         self,
         is_adversarial,
