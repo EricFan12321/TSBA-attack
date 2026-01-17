@@ -7,8 +7,8 @@ import torchvision.transforms as transforms
 from foolbox.models import PyTorchModel
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from torchvision.datasets import ImageFolder
-from LineWalkerAttack import LineWalkerAttack
-from core import (
+from attacks.LineWalkerAttack import LineWalkerAttack
+from utilities.utilities import (
     NormalizedModel,
     run_attack_and_collect_stats,
     filter_correct_imagenet_images,
