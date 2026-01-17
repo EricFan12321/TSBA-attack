@@ -5,8 +5,8 @@ from PIL import Image
 import numpy as np
 
 # 🔐 你需要自己填
-FACEPP_API_KEY = "YOUR_FACEPP_KEY"
-FACEPP_API_SECRET = "YOUR_FACEPP_SECRET"
+FACEPP_API_KEY = "2LJwayEp852N9ZoORWHMYm_Fk1dvKXzm"
+FACEPP_API_SECRET = "t6yqN4X6e8WMIheOqVOY7YTBbsMH4Fzg"
 
 FACEPP_URL = "https://api-us.faceplusplus.com/facepp/v3/compare"
 
