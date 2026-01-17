@@ -29,8 +29,7 @@ def _detect_face(img: np.ndarray):
         "Content-Type": "application/octet-stream",
     }
     params = {
-        "returnFaceId": "true",
-        "detectionModel": "detection_01",
+        "returnFaceId": "true"
     }
 
     r = requests.post(
