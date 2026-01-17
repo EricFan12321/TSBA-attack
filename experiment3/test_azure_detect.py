@@ -58,5 +58,5 @@ AZURE_KEY = "GE6eRQkFs9Ued4EeWkbnRcXbeuTujsGt52npnwNbThHCKuXVfRdFJQQJ99CAACi0881
 
 img = load("data/probe.jpg")
 
-face_id = _detect_face(img)
+face_id = _detect_face(img, AZURE_ENDPOINT, AZURE_KEY)
 print("Face detected, face_id =", face_id)
