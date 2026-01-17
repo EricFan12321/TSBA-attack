@@ -13,6 +13,7 @@ from core import (
     run_attack_and_collect_stats,
     filter_correct_imagenet_images,
     filter_correct_cifar10_images,
+    evaluate_accuracy,
 )
 
 
@@ -110,6 +111,9 @@ model.eval()
 wrapped_model = NormalizedModel(model, mean, std)
 wrapped_model.eval()
 
+# Evaluate the accuracy of model
+accuracy = evaluate_accuracy(wrapped_model, testloader, device)
+print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 
 #--------------------------------------------Filter Images-------------------------------------------------------------
 # Q1: What images should be used for generating adversarial examples?
