@@ -1,0 +1,51 @@
+# apis/azure_api.py
+import requests
+import io
+from PIL import Image
+import numpy as np
+
+AZURE_ENDPOINT = "YOUR_ENDPOINT"
+AZURE_KEY = "YOUR_AZURE_KEY"
+
+VERIFY_URL = AZURE_ENDPOINT + "/face/v1.0/verify"
+DETECT_URL = AZURE_ENDPOINT + "/face/v1.0/detect"
+
+headers = {
+    "Ocp-Apim-Subscription-Key": AZURE_KEY,
+}
+
+def _img_to_bytes(x: np.ndarray):
+    img = Image.fromarray((x * 255).astype("uint8"))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG")
+    return buf.getvalue()
+
+def _detect_face(image_bytes):
+    r = requests.post(
+        DETECT_URL,
+        headers={**headers, "Content-Type": "application/octet-stream"},
+        data=image_bytes,
+    )
+    r.raise_for_status()
+    faces = r.json()
+    if len(faces) == 0:
+        raise RuntimeError("No face detected")
+    return faces[0]["faceId"]
+
+def azure_verify(x_ref: np.ndarray, x_probe: np.ndarray) -> float:
+    """
+    Returns confidence score (higher = more similar)
+    """
+    face_id1 = _detect_face(_img_to_bytes(x_ref))
+    face_id2 = _detect_face(_img_to_bytes(x_probe))
+
+    payload = {
+        "faceId1": face_id1,
+        "faceId2": face_id2,
+    }
+
+    r = requests.post(VERIFY_URL, headers=headers, json=payload)
+    r.raise_for_status()
+    result = r.json()
+
+    return result["confidence"]
