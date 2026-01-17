@@ -9,7 +9,7 @@ import cv2
 
 
 
-def _detect_face(img: np.ndarray, AZURE_ENDPOINT, AZURE_KEY):
+def _detect_face(img: np.ndarray):
     """
     img: float32 numpy array in [0,1], shape (H,W,3)
     returns: faceId (str)
@@ -30,7 +30,7 @@ def _detect_face(img: np.ndarray, AZURE_ENDPOINT, AZURE_KEY):
     }
     params = {
         "returnFaceId": "true",
-        "detectionModel": "detection_03",
+        "detectionModel": "detection_01",
     }
 
     r = requests.post(
@@ -58,5 +58,5 @@ AZURE_KEY = "GE6eRQkFs9Ued4EeWkbnRcXbeuTujsGt52npnwNbThHCKuXVfRdFJQQJ99CAACi0881
 
 img = load("data/probe.jpg")
 
-face_id = _detect_face(img, AZURE_ENDPOINT, AZURE_KEY)
+face_id = _detect_face(img)
 print("Face detected, face_id =", face_id)
