@@ -4,8 +4,8 @@ import io
 from PIL import Image
 import numpy as np
 
-AZURE_ENDPOINT = "YOUR_ENDPOINT"
-AZURE_KEY = "YOUR_AZURE_KEY"
+AZURE_ENDPOINT = "https://azure-face-attack.cognitiveservices.azure.com/"
+AZURE_KEY = "GE6eRQkFs9Ued4EeWkbnRcXbeuTujsGt52npnwNbThHCKuXVfRdFJQQJ99CAACi0881XJ3w3AAAKACOG9LKp"
 
 VERIFY_URL = AZURE_ENDPOINT + "/face/v1.0/verify"
 DETECT_URL = AZURE_ENDPOINT + "/face/v1.0/detect"
