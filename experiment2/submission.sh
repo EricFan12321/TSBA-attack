@@ -7,8 +7,8 @@
 #SBATCH --gpus=1
 #SBATCH --mem=40G
 #SBATCH --qos=short
-#SBATCH --output="/home/user/eric123/LineWalker-attack/result2.out"
-#SBATCH --error="/home/user/eric123/LineWalker-attack/error2.log"
+#SBATCH --output="/home/user/eric123/LineWalker-attack/experiment2/result.out"
+#SBATCH --error="/home/user/eric123/LineWalker-attack/experiment2/error.log"
 #SBATCH --mail-type=END,FAIL # Send email on job END and FAIL
 #SBATCH --mail-user=liming.fan333@gmail.com
 
