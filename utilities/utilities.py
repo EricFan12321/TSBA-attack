@@ -8,27 +8,27 @@ from foolbox.criteria import Misclassification
 from typing import Tuple
 from torchvision.utils import save_image
 
-def evaluate_accuracy(wrapped_model, dataloader, device, max_samples=10):
-    print("Using model:", wrapped_model.__class__.__name__)
-    wrapped_model.eval()
-    correct = 0
-    total = 0
+# def evaluate_accuracy(wrapped_model, dataloader, device, max_samples=10):
+#     print("Using model:", wrapped_model.__class__.__name__)
+#     wrapped_model.eval()
+#     correct = 0
+#     total = 0
 
-    with torch.no_grad():
-        for images, labels in dataloader:
-            images = images.to(device)
-            labels = labels.to(device)
+#     with torch.no_grad():
+#         for images, labels in dataloader:
+#             images = images.to(device)
+#             labels = labels.to(device)
 
-            outputs = wrapped_model(images)          # wrapped_model includes normalization
-            preds = outputs.argmax(dim=1)
+#             outputs = wrapped_model(images)          # wrapped_model includes normalization
+#             preds = outputs.argmax(dim=1)
 
-            correct += (preds == labels).sum().item()
-            total += labels.size(0)
+#             correct += (preds == labels).sum().item()
+#             total += labels.size(0)
 
-            if total >= max_samples:
-                break
+#             if total >= max_samples:
+#                 break
 
-    return correct / total
+#     return correct / total
 
 def save_tensor_image(
     img: torch.Tensor,
