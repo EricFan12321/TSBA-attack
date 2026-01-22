@@ -78,25 +78,17 @@ rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 
 
 # ImageNet-------------------------------------------------------------------
+from torchvision.datasets import ImageNet
+imagenet_root = "./data"   # 指向包含 devkit 和 img_val 的目录
 transform = transforms.Compose([
     transforms.Resize(256),        # Resize shorter side to 256
     transforms.CenterCrop(224),    # Crop to 224x224
     transforms.ToTensor(),
-    # transforms.Normalize(
-    # mean=[0.485, 0.456, 0.406],
-    # std=[0.229, 0.224, 0.225],
-    # ),
+    transforms.Normalize(
+    mean=[0.485, 0.456, 0.406],
+    std=[0.229, 0.224, 0.225],
+    ),
 ])
-# imagenet_val_path = "./data/ILSVRC2012_img_val"
-# testset = ImageFolder(
-#     root=imagenet_val_path,
-#     transform=transform,
-# )
-
-
-from torchvision.datasets import ImageNet
-imagenet_root = "./data"   # 指向包含 devkit 和 img_val 的目录
-
 testset = ImageNet(
     root=imagenet_root,
     split="val",
@@ -132,15 +124,18 @@ model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
 
 model = model.to(device)  
 model.eval()
-wrapped_model = NormalizedModel(model, mean, std)
-wrapped_model.eval()
+# wrapped_model = NormalizedModel(model, mean, std)
+# wrapped_model.eval()
+
 
 # Evaluate the accuracy of model
-
-print("wrapped_model is:", wrapped_model)
-
-accuracy = evaluate_accuracy(wrapped_model, testloader, device)
+accuracy = evaluate_accuracy(model, testloader, device)
 print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
+
+
+
+# fmodel = PyTorchModel(model, bounds=(0, 1), device=device)
+# fmodel.eval()
 
 
 # correct = 0
