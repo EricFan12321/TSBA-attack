@@ -19,6 +19,13 @@ from foolbox.models import PyTorchModel
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from robustbench.utils import load_model
 from torchvision.datasets import ImageFolder
+
+import os
+import sys
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 from utilities.utilities import NormalizedModel, evaluate_accuracy, run_attack_and_collect_stats, select_k_shared_correct_images
 
 # ============================================================
