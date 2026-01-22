@@ -83,11 +83,22 @@ transform = transforms.Compose([
     transforms.CenterCrop(224),    # Crop to 224x224
     transforms.ToTensor(),
 ])
-imagenet_val_path = "./data/ILSVRC2012_img_val"
-testset = ImageFolder(
-    root=imagenet_val_path,
+# imagenet_val_path = "./data/ILSVRC2012_img_val"
+# testset = ImageFolder(
+#     root=imagenet_val_path,
+#     transform=transform,
+# )
+
+
+from torchvision.datasets import ImageNet
+imagenet_root = "./data"   # 指向包含 devkit 和 img_val 的目录
+
+testset = ImageNet(
+    root=imagenet_root,
+    split="val",
     transform=transform,
 )
+
 testloader = torch.utils.data.DataLoader(
     testset,
     batch_size=16,
