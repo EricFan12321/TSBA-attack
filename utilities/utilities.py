@@ -8,7 +8,7 @@ from foolbox.criteria import Misclassification
 from typing import Tuple
 from torchvision.utils import save_image
 
-def evaluate_accuracy(wrapped_model, dataloader, device, max_samples=1000):
+def evaluate_accuracy(wrapped_model, dataloader, device, max_samples=10):
     print("Using model:", wrapped_model.__class__.__name__)
     wrapped_model.eval()
     correct = 0
