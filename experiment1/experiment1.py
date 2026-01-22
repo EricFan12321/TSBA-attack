@@ -82,6 +82,10 @@ transform = transforms.Compose([
     transforms.Resize(256),        # Resize shorter side to 256
     transforms.CenterCrop(224),    # Crop to 224x224
     transforms.ToTensor(),
+    transforms.Normalize(
+    mean=[0.485, 0.456, 0.406],
+    std=[0.229, 0.224, 0.225],
+    ),
 ])
 # imagenet_val_path = "./data/ILSVRC2012_img_val"
 # testset = ImageFolder(
@@ -131,9 +135,27 @@ model.eval()
 wrapped_model = NormalizedModel(model, mean, std)
 wrapped_model.eval()
 
-# Evaluate the accuracy of model
-accuracy = evaluate_accuracy(wrapped_model, testloader, device)
-print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
+# # Evaluate the accuracy of model
+# accuracy = evaluate_accuracy(wrapped_model, testloader, device)
+# print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
+
+
+correct = 0
+total = 0
+
+with torch.no_grad():
+    for images, labels in testloader:
+        images = images.to(device)
+        labels = labels.to(device)
+        preds = model(images).argmax(1)
+        correct += (preds == labels).sum().item()
+        total += labels.size(0)
+
+acc = 100.0 * correct / total
+print(f"ImageNet Top-1 Accuracy: {acc:.2f}%")
+
+
+
 
 #--------------------------------------------Filter Images-------------------------------------------------------------
 # Q1: What images should be used for generating adversarial examples?
