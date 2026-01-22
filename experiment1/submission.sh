@@ -26,7 +26,7 @@ nvidia-smi
 
 
 # Run your Python script
-python -m experiment1/experiment1.py 
+python experiment1/experiment1.py 
 
 conda deactivate
 
