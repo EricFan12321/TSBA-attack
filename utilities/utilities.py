@@ -168,10 +168,10 @@ class NormalizedModel(nn.Module):
         self.register_buffer("std", std.view(1,3,1,1))
 
     def forward(self, x):
-        # mean = self.mean.to(x.device)
-        # std = self.std.to(x.device)
-        # x = (x - mean) / std
-        x = (x - self.mean) / self.std
+        mean = self.mean.to(x.device)
+        std = self.std.to(x.device)
+        x = (x - mean) / std
+        # x = (x - self.mean) / self.std
         return self.model(x)
 
 
