@@ -130,7 +130,7 @@ model.eval()
 
 
 # Evaluate the accuracy of model
-accuracy = evaluate_model_accuracy(testloader, model, device)
+accuracy = evaluate_model_accuracy(testloader, model, device, 100)
 print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 
 
