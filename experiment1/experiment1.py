@@ -90,9 +90,9 @@ testset = ImageFolder(
 )
 testloader = torch.utils.data.DataLoader(
     testset,
-    batch_size=1,
-    shuffle=True,
-    num_workers=0,
+    batch_size=16,
+    shuffle=False,
+    num_workers=4,
 )
 
 # Normalization parameters for ImageNet-----------------------------------------
