@@ -23,6 +23,7 @@ from utilities.utilities import (
     filter_correct_imagenet_images,
     filter_correct_cifar10_images,
     evaluate_accuracy,
+    evaluate_model_accuracy,
 )
 
 
@@ -129,8 +130,9 @@ model.eval()
 
 
 # Evaluate the accuracy of model
-accuracy = evaluate_accuracy(model, testloader, device)
+accuracy = evaluate_model_accuracy(testloader, model, device)
 print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
+
 
 
 
