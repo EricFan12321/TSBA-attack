@@ -1,12 +1,4 @@
 # Purpose of this experiment: to prove our attack(LineWalker) is better(more queries-efficient) than other attacks(boundary attack, HSJA)
-import torch
-import torchvision
-import torchvision.transforms as transforms
-
-from foolbox.models import PyTorchModel
-from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
-from torchvision.datasets import ImageFolder
-
 import os
 import sys
 
@@ -14,16 +6,21 @@ PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
+import torch
+import torchvision
+import torchvision.transforms as transforms
 
-
+from torchvision.datasets import ImageNet
+from torch.utils.data import DataLoader, Subset
+from foolbox.models import PyTorchModel
+from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from attacks.LineWalkerAttack import LineWalkerAttack
 from utilities.utilities import (
     NormalizedModel,
-    run_attack_and_collect_stats,
-    filter_correct_imagenet_images,
     filter_correct_cifar10_images,
-    # evaluate_accuracy,
+    filter_correct_imagenet_images,
     evaluate_model_accuracy,
+    run_attack_and_collect_stats,
 )
 
 
@@ -79,16 +76,11 @@ rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 
 
 # ImageNet-------------------------------------------------------------------
-from torchvision.datasets import ImageNet
 imagenet_root = "./data"   # 指向包含 devkit 和 img_val 的目录
 transform = transforms.Compose([
     transforms.Resize(256),        # Resize shorter side to 256
     transforms.CenterCrop(224),    # Crop to 224x224
     transforms.ToTensor(),
-    # transforms.Normalize(
-    # mean=[0.485, 0.456, 0.406],
-    # std=[0.229, 0.224, 0.225],
-    # ),
 ])
 testset = ImageNet(
     root=imagenet_root,
@@ -96,20 +88,12 @@ testset = ImageNet(
     transform=transform,
 )
 
-# testloader = torch.utils.data.DataLoader(
-#     testset,
-#     batch_size=16,
-#     shuffle=False,
-#     num_workers=4,
-# )
-
-from torch.utils.data import DataLoader, Subset
-
-num_images = 100
-subset = Subset(testset, list(range(num_images)))
+# Choose only 100 images---------------------
+# num_images = 100
+# subset = Subset(testset, list(range(num_images)))
 
 testloader = DataLoader(
-    subset,
+    testset,                   # subset,
     batch_size=16,
     shuffle=False,
     num_workers=4,
@@ -136,27 +120,19 @@ std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
 # ResNet18 for ImageNet ----------------------------------------------------
 from torchvision.models import resnet18, ResNet18_Weights
 model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
-
 model = model.to(device)  
 model.eval()
 wrapped_model = NormalizedModel(model, mean, std)
 wrapped_model.eval()
 
 
-# Evaluate the accuracy of model
+# Evaluate the accuracy of model --------Option 1
 accuracy = evaluate_model_accuracy(testloader, wrapped_model, device)
 print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 
-
-
-
-# fmodel = PyTorchModel(model, bounds=(0, 1), device=device)
-# fmodel.eval()
-
-
+# Evaluate the accuracy of model --------Option 2
 # correct = 0
 # total = 0
-
 # with torch.no_grad():
 #     for images, labels in testloader:
 #         images = images.to(device)
@@ -164,12 +140,8 @@ print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 #         preds = model(images).argmax(1)
 #         correct += (preds == labels).sum().item()
 #         total += labels.size(0)
-
 # acc = 100.0 * correct / total
 # print(f"ImageNet Top-1 Accuracy: {acc:.2f}%")
-
-
-
 
 #--------------------------------------------Filter Images-------------------------------------------------------------
 # Q1: What images should be used for generating adversarial examples?
@@ -319,12 +291,6 @@ print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 
 #     save_path = f"{clean_dir}/img_{i:03d}_label_{label}.png"
 #     save_tensor_image(img, save_path)
-
-
-
-
-
-
 
 
 
