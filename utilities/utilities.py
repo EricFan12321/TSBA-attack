@@ -408,48 +408,10 @@ def filter_correct_imagenet_images(
     return images_filtered, labels_filtered
 
 
-# def evaluate_model_accuracy(
-#     dataloader,
-#     wrapped_model: torch.nn.Module,
-#     device: torch.device,
-# ) -> float:
-#     """
-#     Evaluate top-1 accuracy of a classification model.
-
-#     Args:
-#         dataloader: DataLoader for evaluation dataset.
-#         wrapped_model: Normalized classification model.
-#         device: torch.device.
-
-#     Returns:
-#         accuracy: float, accuracy in percentage.
-#     """
-
-#     wrapped_model.eval()
-
-#     correct = 0
-#     total = 0
-
-#     with torch.no_grad():
-#         for images, labels in dataloader:
-#             images = images.to(device)
-#             labels = labels.to(device)
-
-#             preds = wrapped_model(images).argmax(dim=1)
-
-#             total += labels.size(0)
-#             correct += (preds == labels).sum().item()
-
-#     accuracy = 100.0 * correct / total
-#     return accuracy
-
-
-
 def evaluate_model_accuracy(
     dataloader,
     wrapped_model: torch.nn.Module,
     device: torch.device,
-    max_images: int | None = None,
 ) -> float:
     """
     Evaluate top-1 accuracy of a classification model.
@@ -458,8 +420,6 @@ def evaluate_model_accuracy(
         dataloader: DataLoader for evaluation dataset.
         wrapped_model: Normalized classification model.
         device: torch.device.
-        max_images: Optional[int], maximum number of images to evaluate.
-                    If None, evaluate on the full dataloader.
 
     Returns:
         accuracy: float, accuracy in percentage.
@@ -477,26 +437,68 @@ def evaluate_model_accuracy(
 
             preds = wrapped_model(images).argmax(dim=1)
 
-            batch_size = labels.size(0)
-
-            # If max_images is set, cap the batch
-            if max_images is not None and total + batch_size > max_images:
-                valid = max_images - total
-                if valid <= 0:
-                    break
-
-                preds = preds[:valid]
-                labels = labels[:valid]
-                batch_size = valid
-
-            total += batch_size
+            total += labels.size(0)
             correct += (preds == labels).sum().item()
 
-            if max_images is not None and total >= max_images:
-                break
-
+    print('correct images: ', correct)
+    print('total images: ', total)
     accuracy = 100.0 * correct / total
     return accuracy
+
+
+
+# def evaluate_model_accuracy(
+#     dataloader,
+#     wrapped_model: torch.nn.Module,
+#     device: torch.device,
+#     max_images: int | None = None,
+# ) -> float:
+#     """
+#     Evaluate top-1 accuracy of a classification model.
+
+#     Args:
+#         dataloader: DataLoader for evaluation dataset.
+#         wrapped_model: Normalized classification model.
+#         device: torch.device.
+#         max_images: Optional[int], maximum number of images to evaluate.
+#                     If None, evaluate on the full dataloader.
+
+#     Returns:
+#         accuracy: float, accuracy in percentage.
+#     """
+
+#     wrapped_model.eval()
+
+#     correct = 0
+#     total = 0
+
+#     with torch.no_grad():
+#         for images, labels in dataloader:
+#             images = images.to(device)
+#             labels = labels.to(device)
+
+#             preds = wrapped_model(images).argmax(dim=1)
+
+#             batch_size = labels.size(0)
+
+#             # If max_images is set, cap the batch
+#             if max_images is not None and total + batch_size > max_images:
+#                 valid = max_images - total
+#                 if valid <= 0:
+#                     break
+
+#                 preds = preds[:valid]
+#                 labels = labels[:valid]
+#                 batch_size = valid
+
+#             total += batch_size
+#             correct += (preds == labels).sum().item()
+
+#             if max_images is not None and total >= max_images:
+#                 break
+
+#     accuracy = 100.0 * correct / total
+#     return accuracy
 
 
 
