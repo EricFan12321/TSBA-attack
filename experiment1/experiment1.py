@@ -85,7 +85,7 @@ transform = transforms.Compose([
     transforms.Resize(256),        # Resize shorter side to 256
     transforms.CenterCrop(224),    # Crop to 224x224
     transforms.ToTensor(),
-    transforms.Normalize(
+    # transforms.Normalize(
     # mean=[0.485, 0.456, 0.406],
     # std=[0.229, 0.224, 0.225],
     # ),
