@@ -10,6 +10,13 @@
 
 #Q4: what would the result look like?
 
+import os
+import sys
+
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 import torch
 import torchvision
 import torchvision.transforms as transforms
@@ -18,14 +25,8 @@ import torchvision.transforms as transforms
 from foolbox.models import PyTorchModel
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from robustbench.utils import load_model
-from torchvision.datasets import ImageFolder
-
-import os
-import sys
-PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-if PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, PROJECT_ROOT)
-
+from torchvision.datasets import ImageNet
+from torch.utils.data import DataLoader, Subset
 from utilities.utilities import NormalizedModel, evaluate_accuracy, run_attack_and_collect_stats, select_k_shared_correct_images
 
 # ============================================================
@@ -59,21 +60,27 @@ rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 # ============================================================
 # Dataset(Imagenet)
 # ============================================================
+imagenet_root = "./data"   # 指向包含 devkit 和 img_val 的目录
 transform = transforms.Compose([
     transforms.Resize(256),        # Resize shorter side to 256
     transforms.CenterCrop(224),    # Crop to 224x224
     transforms.ToTensor(),
 ])
-imagenet_val_path = "./data/ILSVRC2012_img_val"
-testset = ImageFolder(
-    root=imagenet_val_path,
+testset = ImageNet(
+    root=imagenet_root,
+    split="val",
     transform=transform,
 )
-testloader = torch.utils.data.DataLoader(
-    testset,
-    batch_size=1,
-    shuffle=True,
-    num_workers=0,
+
+# Choose only 100 images---------------------
+num_images = 100
+subset = Subset(testset, list(range(num_images)))
+
+testloader = DataLoader(
+    subset,             #testset,                  
+    batch_size=16,
+    shuffle=False,
+    num_workers=4,
 )
 
 
@@ -115,17 +122,9 @@ wrapped_model_rs.eval()
 # Verify Model Accuracy on ImageNet (Sanity Check)
 # ============================================================
 print("\n=========== VERIFYING MODEL ACCURACY ===========")
-max_eval_samples = 1000   # sanity check only
-
-acc_std = evaluate_accuracy(
-    wrapped_model_std, testloader, device, max_eval_samples
-)
-acc_pgd = evaluate_accuracy(
-    wrapped_model_pgd, testloader, device, max_eval_samples
-)
-acc_rs = evaluate_accuracy(
-    wrapped_model_rs, testloader, device, max_eval_samples
-)
+acc_std = evaluate_model_accuracy(testloader, wrapped_model_std, device)
+acc_pgd = evaluate_model_accuracy(testloader, wrapped_model_pgd, device)
+acc_rs = evaluate_model_accuracy(testloader, wrapped_model_rs, device)
 
 print(f"Standard Model Accuracy (Top-1): {acc_std * 100:.2f}%")
 print(f"PGD Robust Model Accuracy (Top-1): {acc_pgd * 100:.2f}%")
@@ -135,115 +134,115 @@ print("===============================================\n")
 
 
 
-# ============================================================
-# Filter Images
-# ============================================================
+# # ============================================================
+# # Filter Images
+# # ============================================================
 
-models = [
-    wrapped_model_std,
-    wrapped_model_pgd,
-    wrapped_model_rs,
-]
+# models = [
+#     wrapped_model_std,
+#     wrapped_model_pgd,
+#     wrapped_model_rs,
+# ]
 
-images_filtered, labels_filtered = select_k_shared_correct_images(
-    loader=testloader,
-    models=models,
-    k=100,
-    device=device,
-    max_trials=5000
-)
+# images_filtered, labels_filtered = select_k_shared_correct_images(
+#     loader=testloader,
+#     models=models,
+#     k=100,
+#     device=device,
+#     max_trials=5000
+# )
 
-print("The shape of filtered images:", images_filtered.shape)
-print("The shape of filtered labels:", labels_filtered.shape)
+# print("The shape of filtered images:", images_filtered.shape)
+# print("The shape of filtered labels:", labels_filtered.shape)
 
-# ============================================================
-# Initialize attacks
-# ============================================================
-attack_ba = BoundaryAttack(steps=2000)
-attack_hsja = HopSkipJumpAttack(steps=2000)
+# # ============================================================
+# # Initialize attacks
+# # ============================================================
+# attack_ba = BoundaryAttack(steps=2000)
+# attack_hsja = HopSkipJumpAttack(steps=2000)
 
-# ============================================================
-# Run attacks and get statistics
-# ============================================================
-ba_stats_std = run_attack_and_collect_stats(
-    attack=attack_ba,
-    attack_name="BoundaryAttack_std",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=wrapped_model_std,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-)
-ba_stats_pgd = run_attack_and_collect_stats(
-    attack=attack_ba,
-    attack_name="BoundaryAttack_pgd",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=wrapped_model_pgd,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-)
+# # ============================================================
+# # Run attacks and get statistics
+# # ============================================================
+# ba_stats_std = run_attack_and_collect_stats(
+#     attack=attack_ba,
+#     attack_name="BoundaryAttack_std",
+#     images=images_filtered,
+#     labels=labels_filtered,
+#     wrapped_model=wrapped_model_std,
+#     max_queries=max_queries,
+#     rmse_threshold=rmse_threshold,
+#     device=device,
+# )
+# ba_stats_pgd = run_attack_and_collect_stats(
+#     attack=attack_ba,
+#     attack_name="BoundaryAttack_pgd",
+#     images=images_filtered,
+#     labels=labels_filtered,
+#     wrapped_model=wrapped_model_pgd,
+#     max_queries=max_queries,
+#     rmse_threshold=rmse_threshold,
+#     device=device,
+# )
 
-ba_stats_rs = run_attack_and_collect_stats(
-    attack=attack_ba,
-    attack_name="BoundaryAttack_rs",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=wrapped_model_rs,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-)
+# ba_stats_rs = run_attack_and_collect_stats(
+#     attack=attack_ba,
+#     attack_name="BoundaryAttack_rs",
+#     images=images_filtered,
+#     labels=labels_filtered,
+#     wrapped_model=wrapped_model_rs,
+#     max_queries=max_queries,
+#     rmse_threshold=rmse_threshold,
+#     device=device,
+# )
 
-hsja_stats_std = run_attack_and_collect_stats(
-    attack=attack_hsja,
-    attack_name="HSJA_std",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=wrapped_model_std,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-)
+# hsja_stats_std = run_attack_and_collect_stats(
+#     attack=attack_hsja,
+#     attack_name="HSJA_std",
+#     images=images_filtered,
+#     labels=labels_filtered,
+#     wrapped_model=wrapped_model_std,
+#     max_queries=max_queries,
+#     rmse_threshold=rmse_threshold,
+#     device=device,
+# )
 
-hsja_stats_pgd = run_attack_and_collect_stats(
-    attack=attack_hsja,
-    attack_name="HSJA_pgd",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=wrapped_model_pgd,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-)
+# hsja_stats_pgd = run_attack_and_collect_stats(
+#     attack=attack_hsja,
+#     attack_name="HSJA_pgd",
+#     images=images_filtered,
+#     labels=labels_filtered,
+#     wrapped_model=wrapped_model_pgd,
+#     max_queries=max_queries,
+#     rmse_threshold=rmse_threshold,
+#     device=device,
+# )
 
-hsja_stats_rs = run_attack_and_collect_stats(
-    attack=attack_hsja,
-    attack_name="HSJA_rs",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=wrapped_model_rs,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-)
+# hsja_stats_rs = run_attack_and_collect_stats(
+#     attack=attack_hsja,
+#     attack_name="HSJA_rs",
+#     images=images_filtered,
+#     labels=labels_filtered,
+#     wrapped_model=wrapped_model_rs,
+#     max_queries=max_queries,
+#     rmse_threshold=rmse_threshold,
+#     device=device,
+# )
 
 
-# ============================================================
-# Final summary (dataset-level)
-# ============================================================
-print("\n=========== FINAL SUMMARY ===========")
-for stats in [ba_stats_std, ba_stats_pgd, ba_stats_rs,
-hsja_stats_std, hsja_stats_pgd, hsja_stats_rs
-]:
-    print(f"{stats['attack']}:")
-    print(f"  Success rate: {stats['success_rate'] * 100:.2f}%")
-    print(f"  Mean L2 (successful): {stats['mean_l2']:.4f}")
-    print(f"  Mean queries: {stats['mean_queries']:.1f}")
-    print("-----------------------------------")
-print("====================================")
+# # ============================================================
+# # Final summary (dataset-level)
+# # ============================================================
+# print("\n=========== FINAL SUMMARY ===========")
+# for stats in [ba_stats_std, ba_stats_pgd, ba_stats_rs,
+# hsja_stats_std, hsja_stats_pgd, hsja_stats_rs
+# ]:
+#     print(f"{stats['attack']}:")
+#     print(f"  Success rate: {stats['success_rate'] * 100:.2f}%")
+#     print(f"  Mean L2 (successful): {stats['mean_l2']:.4f}")
+#     print(f"  Mean queries: {stats['mean_queries']:.1f}")
+#     print("-----------------------------------")
+# print("====================================")
 
 
 
