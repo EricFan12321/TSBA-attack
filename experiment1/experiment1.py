@@ -86,9 +86,9 @@ transform = transforms.Compose([
     transforms.CenterCrop(224),    # Crop to 224x224
     transforms.ToTensor(),
     transforms.Normalize(
-    mean=[0.485, 0.456, 0.406],
-    std=[0.229, 0.224, 0.225],
-    ),
+    # mean=[0.485, 0.456, 0.406],
+    # std=[0.229, 0.224, 0.225],
+    # ),
 ])
 testset = ImageNet(
     root=imagenet_root,
@@ -125,12 +125,12 @@ model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
 
 model = model.to(device)  
 model.eval()
-# wrapped_model = NormalizedModel(model, mean, std)
-# wrapped_model.eval()
+wrapped_model = NormalizedModel(model, mean, std)
+wrapped_model.eval()
 
 
 # Evaluate the accuracy of model
-accuracy = evaluate_model_accuracy(testloader, model, device, 100)
+accuracy = evaluate_model_accuracy(testloader, wrapped_model, device, 100)
 print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 
 
