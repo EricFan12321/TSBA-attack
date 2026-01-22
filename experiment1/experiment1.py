@@ -96,12 +96,26 @@ testset = ImageNet(
     transform=transform,
 )
 
-testloader = torch.utils.data.DataLoader(
-    testset,
+# testloader = torch.utils.data.DataLoader(
+#     testset,
+#     batch_size=16,
+#     shuffle=False,
+#     num_workers=4,
+# )
+
+from torch.utils.data import DataLoader, Subset
+
+num_images = 100
+subset = Subset(testset, list(range(num_images)))
+
+testloader = DataLoader(
+    subset,
     batch_size=16,
     shuffle=False,
     num_workers=4,
 )
+
+
 
 # Normalization parameters for ImageNet-----------------------------------------
 mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
@@ -130,7 +144,7 @@ wrapped_model.eval()
 
 
 # Evaluate the accuracy of model
-accuracy = evaluate_model_accuracy(testloader, wrapped_model, device, 100)
+accuracy = evaluate_model_accuracy(testloader, wrapped_model, device)
 print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 
 
