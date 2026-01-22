@@ -148,50 +148,50 @@ print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 # print("label_single shape:", labels_filtered.shape)                                                       
 # print("Original label:", labels_filtered.tolist())
 
-#------------------------------Filter Images(Imagenet)---------------------------
-images_filtered, labels_filtered = filter_correct_imagenet_images(
-    testloader=testloader,
-    wrapped_model=wrapped_model,
-    k=100,          # e.g. 5–10 for ImageNet
-    device=device,
-)
-print("The shape of filtered images:", images_filtered.shape)
-print("The shape of filtered labels:", labels_filtered.shape)
+# #------------------------------Filter Images(Imagenet)---------------------------
+# images_filtered, labels_filtered = filter_correct_imagenet_images(
+#     testloader=testloader,
+#     wrapped_model=wrapped_model,
+#     k=100,          # e.g. 5–10 for ImageNet
+#     device=device,
+# )
+# print("The shape of filtered images:", images_filtered.shape)
+# print("The shape of filtered labels:", labels_filtered.shape)
 #----------------------------------------Run Attacks------------------------------------------------------------
 
-# ============================================================
-# Initialize attacks
-# ============================================================
-attack_ba = BoundaryAttack(steps=2000)  # CIFAR10: steps= 300 Imagenet: steps= 2000
-attack_hsja = HopSkipJumpAttack(steps=2000)
-# attack_lw = LineWalkerAttack(steps=2000, lambda_tangent=4) 
+# # ============================================================
+# # Initialize attacks
+# # ============================================================
+# attack_ba = BoundaryAttack(steps=2000)  # CIFAR10: steps= 300 Imagenet: steps= 2000
+# attack_hsja = HopSkipJumpAttack(steps=2000)
+# # attack_lw = LineWalkerAttack(steps=2000, lambda_tangent=4) 
 
 # ============================================================
 # Run attacks and get statistics
 # ============================================================
-ba_stats = run_attack_and_collect_stats(
-    attack=attack_ba,
-    attack_name="Boundary Attack",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=wrapped_model,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-    # save_adv_dir="outputs/adversarial/BoundaryAttack",
-)
+# ba_stats = run_attack_and_collect_stats(
+#     attack=attack_ba,
+#     attack_name="Boundary Attack",
+#     images=images_filtered,
+#     labels=labels_filtered,
+#     wrapped_model=wrapped_model,
+#     max_queries=max_queries,
+#     rmse_threshold=rmse_threshold,
+#     device=device,
+#     # save_adv_dir="outputs/adversarial/BoundaryAttack",
+# )
 
-hsja_stats = run_attack_and_collect_stats(
-    attack=attack_hsja,
-    attack_name="HSJA",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=wrapped_model,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-    # save_adv_dir="outputs/adversarial/HSJA",
-)
+# hsja_stats = run_attack_and_collect_stats(
+#     attack=attack_hsja,
+#     attack_name="HSJA",
+#     images=images_filtered,
+#     labels=labels_filtered,
+#     wrapped_model=wrapped_model,
+#     max_queries=max_queries,
+#     rmse_threshold=rmse_threshold,
+#     device=device,
+#     # save_adv_dir="outputs/adversarial/HSJA",
+# )
 
 # lw_stats = run_attack_and_collect_stats(
 #     attack=attack_lw,
@@ -218,27 +218,27 @@ hsja_stats = run_attack_and_collect_stats(
 # print("====================================")
 
 
-lambdas = [i * 0.5 for i in range(0, 11)]
+# lambdas = [i * 0.5 for i in range(0, 11)]
 
-for lambda_ in lambdas: 
-    attack_lw = LineWalkerAttack(steps=2000, lambda_tangent=lambda_)
-    lw_stats = run_attack_and_collect_stats(
-    attack=attack_lw,
-    attack_name="LineWalker",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=wrapped_model,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-)    
-    print("lambda value: ", lambda_)
-    print("\n=========== FINAL SUMMARY ===========")
-    print(f"{lw_stats['attack']}:")
-    print(f"  Success rate: {lw_stats['success_rate'] * 100:.2f}%")
-    print(f"  Mean L2 (successful): {lw_stats['mean_l2']:.4f}")
-    print(f"  Mean queries: {lw_stats['mean_queries']:.1f}")
-    print("====================================")
+# for lambda_ in lambdas: 
+#     attack_lw = LineWalkerAttack(steps=2000, lambda_tangent=lambda_)
+#     lw_stats = run_attack_and_collect_stats(
+#     attack=attack_lw,
+#     attack_name="LineWalker",
+#     images=images_filtered,
+#     labels=labels_filtered,
+#     wrapped_model=wrapped_model,
+#     max_queries=max_queries,
+#     rmse_threshold=rmse_threshold,
+#     device=device,
+# )    
+#     print("lambda value: ", lambda_)
+#     print("\n=========== FINAL SUMMARY ===========")
+#     print(f"{lw_stats['attack']}:")
+#     print(f"  Success rate: {lw_stats['success_rate'] * 100:.2f}%")
+#     print(f"  Mean L2 (successful): {lw_stats['mean_l2']:.4f}")
+#     print(f"  Mean queries: {lw_stats['mean_queries']:.1f}")
+#     print("====================================")
 
 
 
