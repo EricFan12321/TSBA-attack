@@ -27,7 +27,7 @@ from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from robustbench.utils import load_model
 from torchvision.datasets import ImageNet
 from torch.utils.data import DataLoader, Subset
-from utilities.utilities import NormalizedModel, evaluate_accuracy, run_attack_and_collect_stats, select_k_shared_correct_images
+from utilities.utilities import NormalizedModel, evaluate_model_accuracy, run_attack_and_collect_stats, select_k_shared_correct_images
 
 # ============================================================
 # Device: GPU 
