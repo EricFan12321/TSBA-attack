@@ -22,7 +22,7 @@ from utilities.utilities import (
     run_attack_and_collect_stats,
     filter_correct_imagenet_images,
     filter_correct_cifar10_images,
-    evaluate_accuracy,
+    # evaluate_accuracy,
     evaluate_model_accuracy,
 )
 
