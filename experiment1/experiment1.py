@@ -3,10 +3,19 @@ import torch
 import torchvision
 import torchvision.transforms as transforms
 
-
 from foolbox.models import PyTorchModel
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
 from torchvision.datasets import ImageFolder
+
+import os
+import sys
+
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
+
+
 from attacks.LineWalkerAttack import LineWalkerAttack
 from utilities.utilities import (
     NormalizedModel,
