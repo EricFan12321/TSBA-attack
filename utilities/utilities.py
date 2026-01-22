@@ -8,8 +8,9 @@ from foolbox.criteria import Misclassification
 from typing import Tuple
 from torchvision.utils import save_image
 
-def evaluate_accuracy(model, dataloader, device, max_samples=1000):
-    model.eval()
+def evaluate_accuracy(wrapped_model, dataloader, device, max_samples=1000):
+    print("Using model:", wrapped_model.__class__.__name__)
+    wrapped_model.eval()
     correct = 0
     total = 0
 
@@ -18,7 +19,7 @@ def evaluate_accuracy(model, dataloader, device, max_samples=1000):
             images = images.to(device)
             labels = labels.to(device)
 
-            outputs = model(images)          # wrapped_model includes normalization
+            outputs = wrapped_model(images)          # wrapped_model includes normalization
             preds = outputs.argmax(dim=1)
 
             correct += (preds == labels).sum().item()
@@ -171,6 +172,8 @@ class NormalizedModel(nn.Module):
         mean = self.mean.to(x.device)
         std = self.std.to(x.device)
         x = (x - mean) / std
+        print("mean =", mean)
+        print("std  =", std)
         # x = (x - self.mean) / self.std
         return self.model(x)
 
