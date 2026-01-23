@@ -111,9 +111,9 @@ model_std.eval()
 # model_rs = model_rs.to(device)  
 # model_rs.eval()
 
-# Wrap models 
-wrapped_model_std = NormalizedModel(model_std, mean, std)
-wrapped_model_std.eval()
+# # Wrap models 
+# wrapped_model_std = NormalizedModel(model_std, mean, std)
+# wrapped_model_std.eval()
 
 # wrapped_model_pgd = NormalizedModel(model_pgd, mean, std)
 # wrapped_model_pgd.eval()
@@ -140,8 +140,8 @@ with torch.no_grad():
     for images, labels in testloader:
         images = images.to(device)
         labels = labels.to(device)
-        # preds = model_std(images).argmax(1)
-        preds = wrapped_model_std(images).argmax(1)
+        preds = model_std(images).argmax(1)
+        # preds = wrapped_model_std(images).argmax(1)
         correct += (preds == labels).sum().item()
         total += labels.size(0)
 acc_std = 100.0 * correct / total
