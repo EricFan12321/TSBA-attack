@@ -71,7 +71,7 @@ subset = Subset(testset, list(range(num_images)))
 
 testloader = DataLoader(
     subset,             #testset,                  
-    batch_size=16,
+    batch_size=1,
     shuffle=False,
     num_workers=4,
 )
@@ -152,8 +152,7 @@ images_filtered, labels_filtered = select_k_shared_correct_images(
     loader=testloader,
     models=models,
     k=10,
-    device=device,
-    max_trials=5000
+    device=device
 )
 print("The shape of filtered images:", images_filtered.shape)
 print("The shape of filtered labels:", labels_filtered.shape)
