@@ -65,11 +65,15 @@ transform = transforms.Compose([
     transforms.Resize(256),        # Resize shorter side to 256
     transforms.CenterCrop(224),    # Crop to 224x224
     transforms.ToTensor(),
+    transforms.Normalize(
+        mean=[0.485, 0.456, 0.406],
+        std=[0.229, 0.224, 0.225],
+    ), 
 ])
 testset = ImageNet(
     root=imagenet_root,
     split="val",
-    transform=transform,
+    transform=transform,   
 )
 
 # Choose only 100 images---------------------
@@ -84,9 +88,9 @@ testloader = DataLoader(
 )
 
 
-# Normalization parameters for ImageNet-----------------------------------------
-mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
-std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
+# # Normalization parameters for ImageNet-----------------------------------------
+# mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
+# std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
 
 
 # ============================================================
@@ -107,28 +111,46 @@ model_rs = load_model('Salman2020Do_R50', dataset='imagenet', threat_model='Linf
 model_rs = model_rs.to(device)  
 model_rs.eval()
 
-# Wrap models 
-wrapped_model_std = NormalizedModel(model_std, mean, std)
-wrapped_model_std.eval()
+# # Wrap models 
+# wrapped_model_std = NormalizedModel(model_std, mean, std)
+# wrapped_model_std.eval()
 
-wrapped_model_pgd = NormalizedModel(model_pgd, mean, std)
-wrapped_model_pgd.eval()
+# wrapped_model_pgd = NormalizedModel(model_pgd, mean, std)
+# wrapped_model_pgd.eval()
 
-wrapped_model_rs = NormalizedModel(model_rs, mean, std)
-wrapped_model_rs.eval()
+# wrapped_model_rs = NormalizedModel(model_rs, mean, std)
+# wrapped_model_rs.eval()
 
 
 # ============================================================
 # Verify Model Accuracy on ImageNet (Sanity Check)
 # ============================================================
 print("\n=========== VERIFYING MODEL ACCURACY ===========")
-acc_std = evaluate_model_accuracy(testloader, wrapped_model_std, device)
-acc_pgd = evaluate_model_accuracy(testloader, wrapped_model_pgd, device)
-acc_rs = evaluate_model_accuracy(testloader, wrapped_model_rs, device)
+# acc_std = evaluate_model_accuracy(testloader, wrapped_model_std, device)
+# acc_pgd = evaluate_model_accuracy(testloader, wrapped_model_pgd, device)
+# acc_rs = evaluate_model_accuracy(testloader, wrapped_model_rs, device)
 
+# print(f"Standard Model Accuracy (Top-1): {acc_std * 100:.2f}%")
+# print(f"PGD Robust Model Accuracy (Top-1): {acc_pgd * 100:.2f}%")
+# print(f"RS Robust Model Accuracy (Top-1): {acc_rs * 100:.2f}%")
+
+correct = 0
+total = 0
+with torch.no_grad():
+    for images, labels in testloader:
+        images = images.to(device)
+        labels = labels.to(device)
+        preds = model_std(images).argmax(1)
+        correct += (preds == labels).sum().item()
+        total += labels.size(0)
+acc_std = 100.0 * correct / total
 print(f"Standard Model Accuracy (Top-1): {acc_std * 100:.2f}%")
-print(f"PGD Robust Model Accuracy (Top-1): {acc_pgd * 100:.2f}%")
-print(f"RS Robust Model Accuracy (Top-1): {acc_rs * 100:.2f}%")
+
+
+
+
+
+
 print("===============================================\n")
 
 
