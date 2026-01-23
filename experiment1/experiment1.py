@@ -87,9 +87,7 @@ testloader = DataLoader(
     shuffle=False,
     num_workers=4,
 )
-# Normalization parameters for ImageNet-------------------
-mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
-std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
+
 
 
 #----------------------------------------Model---------------------------------------------------------------------
@@ -108,12 +106,17 @@ model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
 model = model.to(device)  
 model.eval()
 
+
+# Normalization parameters for ImageNet-------------------
+mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
+std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
+
 # Including the normalization in the wrapping model
 wrapped_model = NormalizedModel(model, mean, std)
 wrapped_model.eval()
 
 
-# Evaluate the accuracy of model --------Option 1
+# Evaluate the accuracy of model --------Option 1(√)
 accuracy = evaluate_model_accuracy(testloader, wrapped_model, device)
 print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 
@@ -155,14 +158,14 @@ print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 # print("Original label:", labels_filtered.tolist())
 
 # #------------------------------Filter Images(Imagenet)---------------------------
-# images_filtered, labels_filtered = filter_correct_imagenet_images(
-#     testloader=testloader,
-#     wrapped_model=wrapped_model,
-#     k=100,          # e.g. 5–10 for ImageNet
-#     device=device,
-# )
-# print("The shape of filtered images:", images_filtered.shape)
-# print("The shape of filtered labels:", labels_filtered.shape)
+images_filtered, labels_filtered = filter_correct_imagenet_images(
+    testloader=testloader,
+    wrapped_model=wrapped_model,
+    k=50,          # e.g. 5–10 for ImageNet
+    device=device,
+)
+print("The shape of filtered images:", images_filtered.shape)
+print("The shape of filtered labels:", labels_filtered.shape)
 #----------------------------------------Run Attacks------------------------------------------------------------
 
 # ============================================================
