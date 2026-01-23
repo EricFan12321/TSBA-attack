@@ -29,7 +29,7 @@ def save_tensor_image(
     save_image(img.clamp(0, 1), save_path)
 
 
-
+## works only when batchsize =1
 # @torch.no_grad()
 # def select_k_shared_correct_images(
 #     loader,
@@ -81,6 +81,8 @@ def save_tensor_image(
 
 #     return images, labels
 
+
+# (batch-safe：batchsize>1)
 @torch.no_grad()
 def select_k_shared_correct_images(loader, models, k, device):
     selected_images = []
@@ -351,7 +353,7 @@ from collections import defaultdict
 from typing import Tuple
 import torch
 
-
+# (1)collect k images/class (2) works when batchsize=1 and >1
 def filter_correct_imagenet_images(
     testloader,
     wrapped_model: torch.nn.Module,
