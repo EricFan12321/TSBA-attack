@@ -121,7 +121,7 @@ models = [model_std, model_pgd, model_rs]
 images_filtered, labels_filtered = select_k_shared_correct_images(
     loader=testloader,
     models=models,
-    k=10,
+    k=2,
     device=device
 )
 print("The shape of filtered images:", images_filtered.shape)
@@ -129,51 +129,11 @@ print("The shape of filtered labels:", labels_filtered.shape)
 
 
 
-# ============================================================
-# Initialize attacks
-# ============================================================
-attack_ba = BoundaryAttack(steps=2000)
-attack_hsja = HopSkipJumpAttack(steps=2000)
-
-# ============================================================
-# Sanity check: verify attacks work with RobustBench models
-# ============================================================
-print("\n=========== VERIFYING ATTACK INITIALIZATION ===========")
-
-# Foolbox wrapper (NO normalization here)
-fmodel_std = PyTorchModel(
-    model_std,
-    bounds=(0, 1),
-    device=device,
-)
-
-# Take a single clean image
-x0 = images_filtered[0:1].to(device)   # shape [1, 3, 224, 224]
-y0 = labels_filtered[0:1].to(device)
-
-# ---- Boundary Attack ----
-try:
-    adv_ba = attack_ba(fmodel_std, x0, y0, epsilons=[None])
-    print("[OK] BoundaryAttack successfully initialized and callable.")
-except Exception as e:
-    print("[FAIL] BoundaryAttack error:")
-    print(e)
-
-# ---- HSJA ----
-try:
-    adv_hsja = attack_hsja(fmodel_std, x0, y0, epsilons=[None])
-    print("[OK] HopSkipJumpAttack successfully initialized and callable.")
-except Exception as e:
-    print("[FAIL] HopSkipJumpAttack error:")
-    print(e)
-
-print("===============================================\n")
-
-
-
-
-
-
+# # ============================================================
+# # Initialize attacks
+# # ============================================================
+# attack_ba = BoundaryAttack(steps=2000)
+# attack_hsja = HopSkipJumpAttack(steps=2000)
 
 
 
