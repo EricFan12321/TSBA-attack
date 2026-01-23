@@ -65,10 +65,10 @@ transform = transforms.Compose([
     transforms.Resize(256),        # Resize shorter side to 256
     transforms.CenterCrop(224),    # Crop to 224x224
     transforms.ToTensor(),
-    transforms.Normalize(
-        mean=[0.485, 0.456, 0.406],
-        std=[0.229, 0.224, 0.225],
-    ), 
+    # transforms.Normalize(
+    #     mean=[0.485, 0.456, 0.406],
+    #     std=[0.229, 0.224, 0.225],
+    # ), 
 ])
 testset = ImageNet(
     root=imagenet_root,
@@ -88,9 +88,9 @@ testloader = DataLoader(
 )
 
 
-# # Normalization parameters for ImageNet-----------------------------------------
-# mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
-# std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
+# Normalization parameters for ImageNet-----------------------------------------
+mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
+std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
 
 
 # ============================================================
@@ -101,19 +101,19 @@ model_std    = load_model('Standard_R50', dataset='imagenet', threat_model='Linf
 model_std = model_std.to(device)  
 model_std.eval()
 
-# Defense1:  (PGD / TRADES robust)
-model_pgd    = load_model('Engstrom2019Robustness', dataset='imagenet', threat_model='Linf') 
-model_pgd = model_pgd.to(device)  
-model_pgd.eval()
+# # Defense1:  (PGD / TRADES robust)
+# model_pgd    = load_model('Engstrom2019Robustness', dataset='imagenet', threat_model='Linf') 
+# model_pgd = model_pgd.to(device)  
+# model_pgd.eval()
 
-# Defense2: (Randomized Smoothing robust)
-model_rs = load_model('Salman2020Do_R50', dataset='imagenet', threat_model='Linf') 
-model_rs = model_rs.to(device)  
-model_rs.eval()
+# # Defense2: (Randomized Smoothing robust)
+# model_rs = load_model('Salman2020Do_R50', dataset='imagenet', threat_model='Linf') 
+# model_rs = model_rs.to(device)  
+# model_rs.eval()
 
-# # Wrap models 
-# wrapped_model_std = NormalizedModel(model_std, mean, std)
-# wrapped_model_std.eval()
+# Wrap models 
+wrapped_model_std = NormalizedModel(model_std, mean, std)
+wrapped_model_std.eval()
 
 # wrapped_model_pgd = NormalizedModel(model_pgd, mean, std)
 # wrapped_model_pgd.eval()
@@ -140,7 +140,8 @@ with torch.no_grad():
     for images, labels in testloader:
         images = images.to(device)
         labels = labels.to(device)
-        preds = model_std(images).argmax(1)
+        # preds = model_std(images).argmax(1)
+        preds = wrapped_model_std(images).argmax(1)
         correct += (preds == labels).sum().item()
         total += labels.size(0)
 acc_std = 100.0 * correct / total
