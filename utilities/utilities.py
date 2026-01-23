@@ -55,8 +55,7 @@ def select_k_shared_correct_images(
     loader,
     models,     # list of wrapped models (NormalizedModel)
     k,
-    device,
-    max_trials=None
+    device
 ):
     """
     Select k images that are correctly classified by ALL models.
@@ -75,14 +74,9 @@ def select_k_shared_correct_images(
     selected_images = []
     selected_labels = []
 
-    trials = 0
-    max_trials = max_trials or float("inf")
-
     for images, labels in loader:
-        if len(selected_images) >= k or trials >= max_trials:
+        if len(selected_images) >= k:
             break
-
-        trials += 1
         images = images.to(device)
         labels = labels.to(device)
 
@@ -100,7 +94,6 @@ def select_k_shared_correct_images(
     if len(selected_images) < k:
         raise RuntimeError(
             f"Only found {len(selected_images)} shared-correct images, "
-            f"but k={k}. Increase max_trials or reduce k."
         )
 
     images = torch.cat(selected_images, dim=0)
