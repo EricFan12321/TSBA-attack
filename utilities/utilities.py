@@ -8,27 +8,7 @@ from foolbox.criteria import Misclassification
 from typing import Tuple
 from torchvision.utils import save_image
 
-# def evaluate_accuracy(wrapped_model, dataloader, device, max_samples=10):
-#     print("Using model:", wrapped_model.__class__.__name__)
-#     wrapped_model.eval()
-#     correct = 0
-#     total = 0
 
-#     with torch.no_grad():
-#         for images, labels in dataloader:
-#             images = images.to(device)
-#             labels = labels.to(device)
-
-#             outputs = wrapped_model(images)          # wrapped_model includes normalization
-#             preds = outputs.argmax(dim=1)
-
-#             correct += (preds == labels).sum().item()
-#             total += labels.size(0)
-
-#             if total >= max_samples:
-#                 break
-
-#     return correct / total
 
 def save_tensor_image(
     img: torch.Tensor,
@@ -363,8 +343,8 @@ def filter_correct_cifar10_images(
     return images_filtered, labels_filtered
 
 
-
-def filter_correct_imagenet_images(
+# only works with batchsize=1
+def filter_correct_imagenet_images(              
     testloader,
     wrapped_model: torch.nn.Module,
     k: int,
@@ -519,6 +499,30 @@ def evaluate_model_accuracy(
 
 #     accuracy = 100.0 * correct / total
 #     return accuracy
+
+
+
+# def evaluate_accuracy(wrapped_model, dataloader, device, max_samples=10):
+#     print("Using model:", wrapped_model.__class__.__name__)
+#     wrapped_model.eval()
+#     correct = 0
+#     total = 0
+
+#     with torch.no_grad():
+#         for images, labels in dataloader:
+#             images = images.to(device)
+#             labels = labels.to(device)
+
+#             outputs = wrapped_model(images)          # wrapped_model includes normalization
+#             preds = outputs.argmax(dim=1)
+
+#             correct += (preds == labels).sum().item()
+#             total += labels.size(0)
+
+#             if total >= max_samples:
+#                 break
+
+#     return correct / total
 
 
 
