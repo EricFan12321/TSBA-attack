@@ -195,9 +195,6 @@ class NormalizedModel(nn.Module):
         mean = self.mean.to(x.device)
         std = self.std.to(x.device)
         x = (x - mean) / std
-        print("mean =", mean)
-        print("std  =", std)
-        # x = (x - self.mean) / self.std
         return self.model(x)
 
 
