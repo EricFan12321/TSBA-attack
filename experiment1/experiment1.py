@@ -79,7 +79,7 @@ testset = ImageNet(
 )
 
 # Choose only 100 images---------------------
-num_images = 200
+num_images = 500
 subset = Subset(testset, list(range(num_images)))
 testloader = DataLoader(
     subset,              #testset,                   
@@ -161,7 +161,7 @@ print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 images_filtered, labels_filtered = filter_correct_imagenet_images(
     testloader=testloader,
     wrapped_model=wrapped_model,
-    k=50,          # 每个类别最多取 1 张，直到收集到 k 个不同类别的正确样本为止。
+    k=10,          # 每个类别最多取 1 张，直到收集到 k 个不同类别的正确样本为止。
     device=device,
 )
 print("The shape of filtered images:", images_filtered.shape)
