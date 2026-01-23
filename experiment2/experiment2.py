@@ -144,9 +144,8 @@ print("===============================================\n")
 
 
 # # ============================================================
-# # Filter Images
+# # Filter Images(√)
 # # ============================================================
-
 models = [model_std, model_pgd, model_rs]
 images_filtered, labels_filtered = select_k_shared_correct_images(
     loader=testloader,
@@ -159,6 +158,45 @@ print("The shape of filtered labels:", labels_filtered.shape)
 
 
 
+# ============================================================
+# Initialize attacks
+# ============================================================
+attack_ba = BoundaryAttack(steps=2000)
+attack_hsja = HopSkipJumpAttack(steps=2000)
+
+# ============================================================
+# Sanity check: verify attacks work with RobustBench models
+# ============================================================
+print("\n=========== VERIFYING ATTACK INITIALIZATION ===========")
+
+# Foolbox wrapper (NO normalization here)
+fmodel_std = PyTorchModel(
+    model_std,
+    bounds=(0, 1),
+    device=device,
+)
+
+# Take a single clean image
+x0 = images_filtered[0:1].to(device)   # shape [1, 3, 224, 224]
+y0 = labels_filtered[0:1].to(device)
+
+# ---- Boundary Attack ----
+try:
+    adv_ba = attack_ba(fmodel_std, x0, y0)
+    print("[OK] BoundaryAttack successfully initialized and callable.")
+except Exception as e:
+    print("[FAIL] BoundaryAttack error:")
+    print(e)
+
+# ---- HSJA ----
+try:
+    adv_hsja = attack_hsja(fmodel_std, x0, y0)
+    print("[OK] HopSkipJumpAttack successfully initialized and callable.")
+except Exception as e:
+    print("[FAIL] HopSkipJumpAttack error:")
+    print(e)
+
+print("===============================================\n")
 
 
 
@@ -178,13 +216,13 @@ print("The shape of filtered labels:", labels_filtered.shape)
 # std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
 
 
+# # ============================================================
+# # Experiment config
+# # ============================================================
+# max_queries = 1000
+# rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 
 
-# ============================================================
-# Experiment config
-# ============================================================
-max_queries = 1000
-rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 
 
 # # Wrap models 
@@ -200,11 +238,7 @@ rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 
 
 
-# # ============================================================
-# # Initialize attacks
-# # ============================================================
-# attack_ba = BoundaryAttack(steps=2000)
-# attack_hsja = HopSkipJumpAttack(steps=2000)
+
 
 # # ============================================================
 # # Run attacks and get statistics
