@@ -125,7 +125,10 @@ print("\n=========== VERIFYING MODEL ACCURACY ===========")
 
 
 correct_std = 0
-total_std = 0
+correct_pgd = 0
+correct_rs = 0
+total = 0
+
 with torch.no_grad():
     for images, labels in testloader:
         images = images.to(device)
