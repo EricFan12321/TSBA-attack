@@ -343,61 +343,71 @@ def filter_correct_cifar10_images(
     return images_filtered, labels_filtered
 
 
-# only works with batchsize=1
-def filter_correct_imagenet_images(              
+
+
+
+
+from collections import defaultdict
+from typing import Tuple
+import torch
+
+
+def filter_correct_imagenet_images(
     testloader,
     wrapped_model: torch.nn.Module,
     k: int,
     device: torch.device,
 ) -> Tuple[torch.Tensor, torch.Tensor]:
     """
-    Filter k correctly classified ImageNet images,
-    one image per class.
+    Filter correctly classified ImageNet images.
+    Collect up to k images per class.
 
     Args:
-        testloader: DataLoader over ImageNet validation set (batch_size=1).
+        testloader: DataLoader over ImageNet validation set.
+                    batch_size can be >= 1.
         wrapped_model: Normalized classification model.
-        k: Number of distinct classes/images to collect.
+        k: Number of correctly classified images to collect per class.
         device: torch.device.
 
     Returns:
-        images_filtered: Tensor of shape [k, 3, H, W]
-        labels_filtered: Tensor of shape [k]
+        images_filtered: Tensor of shape [N, 3, H, W]
+        labels_filtered: Tensor of shape [N]
+                         where N <= k * num_classes_scanned
     """
 
     wrapped_model.eval()
 
     images_filtered = []
     labels_filtered = []
-    selected_classes = set()
+
+    # track how many images collected per class
+    class_counts = defaultdict(int)
 
     with torch.no_grad():
-        for img, label in testloader:
-            img = img.to(device)
-            label = label.to(device)
+        for imgs, labels in testloader:
+            imgs = imgs.to(device)
+            labels = labels.to(device)
 
-            class_id = label.item()
+            preds = wrapped_model(imgs).argmax(dim=1)
 
-            # skip if this class already selected
-            if class_id in selected_classes:
-                continue
+            for img, label, pred in zip(imgs, labels, preds):
+                class_id = label.item()
 
-            pred = wrapped_model(img).argmax(dim=1).item()
+                # skip if we already have k images for this class
+                if class_counts[class_id] >= k:
+                    continue
 
-            if pred == class_id:
-                images_filtered.append(img.cpu())
-                labels_filtered.append(label.cpu())
-                selected_classes.add(class_id)
+                # keep only correctly classified samples
+                if pred.item() == class_id:
+                    images_filtered.append(img.unsqueeze(0).cpu())
+                    labels_filtered.append(label.unsqueeze(0).cpu())
+                    class_counts[class_id] += 1
 
-            # stop once k distinct classes are collected
-            if len(selected_classes) >= k:
-                break
-
-    if len(images_filtered) < k:
-        print(
-            f"Warning: only collected {len(images_filtered)} "
-            f"correctly classified images from distinct classes."
-        )
+            # optional early stop:
+            # if all seen classes already have k images, you may stop
+            # (commented out because ImageNet has 1000 classes)
+            # if all(count >= k for count in class_counts.values()):
+            #     break
 
     if len(images_filtered) == 0:
         raise RuntimeError("No correctly classified ImageNet images found.")
@@ -406,6 +416,71 @@ def filter_correct_imagenet_images(
     labels_filtered = torch.cat(labels_filtered, dim=0)
 
     return images_filtered, labels_filtered
+
+
+# # only works with batchsize=1
+# def filter_correct_imagenet_images(              
+#     testloader,
+#     wrapped_model: torch.nn.Module,
+#     k: int,
+#     device: torch.device,
+# ) -> Tuple[torch.Tensor, torch.Tensor]:
+#     """
+#     Filter k correctly classified ImageNet images,
+#     one image per class.
+
+#     Args:
+#         testloader: DataLoader over ImageNet validation set (batch_size=1).
+#         wrapped_model: Normalized classification model.
+#         k: Number of distinct classes/images to collect.
+#         device: torch.device.
+
+#     Returns:
+#         images_filtered: Tensor of shape [k, 3, H, W]
+#         labels_filtered: Tensor of shape [k]
+#     """
+
+#     wrapped_model.eval()
+
+#     images_filtered = []
+#     labels_filtered = []
+#     selected_classes = set()
+
+#     with torch.no_grad():
+#         for img, label in testloader:
+#             img = img.to(device)
+#             label = label.to(device)
+
+#             class_id = label.item()
+
+#             # skip if this class already selected
+#             if class_id in selected_classes:
+#                 continue
+
+#             pred = wrapped_model(img).argmax(dim=1).item()
+
+#             if pred == class_id:
+#                 images_filtered.append(img.cpu())
+#                 labels_filtered.append(label.cpu())
+#                 selected_classes.add(class_id)
+
+#             # stop once k distinct classes are collected
+#             if len(selected_classes) >= k:
+#                 break
+
+#     if len(images_filtered) < k:
+#         print(
+#             f"Warning: only collected {len(images_filtered)} "
+#             f"correctly classified images from distinct classes."
+#         )
+
+#     if len(images_filtered) == 0:
+#         raise RuntimeError("No correctly classified ImageNet images found.")
+
+#     images_filtered = torch.cat(images_filtered, dim=0)
+#     labels_filtered = torch.cat(labels_filtered, dim=0)
+
+#     return images_filtered, labels_filtered
 
 
 def evaluate_model_accuracy(
