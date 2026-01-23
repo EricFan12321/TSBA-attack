@@ -50,9 +50,6 @@ if use_cuda:
 if use_cuda:
     torch.backends.cudnn.benchmark = True
 
-
-
-
 # ============================================================
 # Dataset(Imagenet)
 # ============================================================
@@ -102,7 +99,17 @@ model_rs.eval()
 # Verify Model Accuracy on ImageNet (Sanity Check)
 # ============================================================
 print("\n=========== VERIFYING MODEL ACCURACY ===========")
-# # Option 1(√)----------------------------------
+# Option 1(√)----------------------------------
+acc_std = evaluate_model_accuracy(testloader, model_std, device)
+acc_pgd = evaluate_model_accuracy(testloader, model_pgd, device)
+acc_rs = evaluate_model_accuracy(testloader, model_rs, device)
+
+print(f"Standard Model Accuracy (Top-1): {acc_std :.2f}%")
+print(f"PGD Robust Model Accuracy (Top-1): {acc_pgd:.2f}%")
+print(f"RS Robust Model Accuracy (Top-1): {acc_rs:.2f}%")
+
+
+# # Option 2(√)----------------------------------
 # correct_std = 0
 # correct_pgd = 0
 # correct_rs = 0
@@ -133,19 +140,38 @@ print("\n=========== VERIFYING MODEL ACCURACY ===========")
 # print(f"PGD Robust Model Accuracy (Top-1): {acc_pgd:.2f}%")
 # print(f"RS Robust Model Accuracy (Top-1): {acc_rs:.2f}%")
 
-
-# Option 2(?)----------------------------------
-acc_std = evaluate_model_accuracy(testloader, model_std, device)
-acc_pgd = evaluate_model_accuracy(testloader, model_pgd, device)
-acc_rs = evaluate_model_accuracy(testloader, model_rs, device)
-
-print(f"Standard Model Accuracy (Top-1): {acc_std :.2f}%")
-print(f"PGD Robust Model Accuracy (Top-1): {acc_pgd:.2f}%")
-print(f"RS Robust Model Accuracy (Top-1): {acc_rs:.2f}%")
-
-
-
 print("===============================================\n")
+
+
+# # ============================================================
+# # Filter Images
+# # ============================================================
+
+models = [model_std, model_pgd, model_rs]
+images_filtered, labels_filtered = select_k_shared_correct_images(
+    loader=testloader,
+    models=models,
+    k=10,
+    device=device,
+    max_trials=5000
+)
+print("The shape of filtered images:", images_filtered.shape)
+print("The shape of filtered labels:", labels_filtered.shape)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 # # Normalization parameters for ImageNet-----------------------------------------
@@ -173,26 +199,7 @@ rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 # wrapped_model_rs.eval()
 
 
-# # ============================================================
-# # Filter Images
-# # ============================================================
 
-# models = [
-#     wrapped_model_std,
-#     wrapped_model_pgd,
-#     wrapped_model_rs,
-# ]
-
-# images_filtered, labels_filtered = select_k_shared_correct_images(
-#     loader=testloader,
-#     models=models,
-#     k=100,
-#     device=device,
-#     max_trials=5000
-# )
-
-# print("The shape of filtered images:", images_filtered.shape)
-# print("The shape of filtered labels:", labels_filtered.shape)
 
 # # ============================================================
 # # Initialize attacks
