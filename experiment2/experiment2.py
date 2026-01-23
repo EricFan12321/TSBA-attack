@@ -71,7 +71,7 @@ subset = Subset(testset, list(range(num_images)))
 
 testloader = DataLoader(
     subset,             #testset,                  
-    batch_size=1,
+    batch_size=16,
     shuffle=False,
     num_workers=4,
 )
