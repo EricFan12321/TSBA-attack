@@ -47,16 +47,6 @@ if use_cuda:
     torch.backends.cudnn.benchmark = True
 
 
-# ============================================================
-# Experiment config
-# ============================================================
-# # CIFAR10 
-# max_queries = 500
-# rmse_threshold = 0.1     
-
-# Imagenet
-max_queries = 1000
-rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 
 #----------------------------------------Dataset------------------------------------------------------------------
 # # CIFAR10-------------------------------------------------------------------
@@ -89,39 +79,36 @@ testset = ImageNet(
 )
 
 # Choose only 100 images---------------------
-# num_images = 100
-# subset = Subset(testset, list(range(num_images)))
-
+num_images = 100
+subset = Subset(testset, list(range(num_images)))
 testloader = DataLoader(
-    testset,                   # subset,
+    subset,              #testset,                   
     batch_size=16,
     shuffle=False,
     num_workers=4,
 )
-
-
-
-# Normalization parameters for ImageNet-----------------------------------------
+# Normalization parameters for ImageNet-------------------
 mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
 std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
-
-
 
 
 #----------------------------------------Model---------------------------------------------------------------------
 # # Resnet20 for CIFAR-10----------------------------------------------------
 # model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pretrained=True) # Load the public available pretrained resnet20 on cifar10
 
-
 # # Evaluate accuracy of model ( Resnet20 for CIFAR-10: 92.59%; )------------------------------------
 # accuracy = evaluate_model_accuracy(dataloader=testloader, wrapped_model=wrapped_model, device=device)
 # print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
+
+
 
 # ResNet18 for ImageNet ----------------------------------------------------
 from torchvision.models import resnet18, ResNet18_Weights
 model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
 model = model.to(device)  
 model.eval()
+
+# Including the normalization in the wrapping model
 wrapped_model = NormalizedModel(model, mean, std)
 wrapped_model.eval()
 
@@ -177,6 +164,19 @@ print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 # print("The shape of filtered images:", images_filtered.shape)
 # print("The shape of filtered labels:", labels_filtered.shape)
 #----------------------------------------Run Attacks------------------------------------------------------------
+
+# ============================================================
+# Experiment config
+# ============================================================
+# # CIFAR10 
+# max_queries = 500
+# rmse_threshold = 0.1     
+
+# # Imagenet
+# max_queries = 1000
+# rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
+
+
 
 # # ============================================================
 # # Initialize attacks
