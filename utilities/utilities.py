@@ -50,56 +50,86 @@ def save_tensor_image(
 
 
 
+# @torch.no_grad()
+# def select_k_shared_correct_images(
+#     loader,
+#     models,     # list of wrapped models (NormalizedModel)
+#     k,
+#     device
+# ):
+#     """
+#     Select k images that are correctly classified by ALL models.
+
+#     Args:
+#         loader: PyTorch DataLoader (batch_size=1 recommended)
+#         models: list of wrapped models (already include normalization)
+#         k: number of images to select
+#         device: torch.device
+#         max_trials: optional safety cap
+
+#     Returns:
+#         images: Tensor [k, 3, H, W]  (on CPU, unnormalized, in [0,1])
+#         labels: Tensor [k]
+#     """
+#     selected_images = []
+#     selected_labels = []
+
+#     for images, labels in loader:
+#         if len(selected_images) >= k:
+#             break
+#         images = images.to(device)
+#         labels = labels.to(device)
+
+#         all_correct = True
+#         for model in models:
+#             preds = model(images).argmax(dim=1)
+#             if not torch.equal(preds, labels):
+#                 all_correct = False
+#                 break
+
+#         if all_correct:
+#             selected_images.append(images.cpu())
+#             selected_labels.append(labels.cpu())
+
+#     if len(selected_images) < k:
+#         raise RuntimeError(
+#             f"Only found {len(selected_images)} shared-correct images, "
+#         )
+
+#     images = torch.cat(selected_images, dim=0)
+#     labels = torch.cat(selected_labels, dim=0)
+
+#     return images, labels
+
 @torch.no_grad()
-def select_k_shared_correct_images(
-    loader,
-    models,     # list of wrapped models (NormalizedModel)
-    k,
-    device
-):
-    """
-    Select k images that are correctly classified by ALL models.
-
-    Args:
-        loader: PyTorch DataLoader (batch_size=1 recommended)
-        models: list of wrapped models (already include normalization)
-        k: number of images to select
-        device: torch.device
-        max_trials: optional safety cap
-
-    Returns:
-        images: Tensor [k, 3, H, W]  (on CPU, unnormalized, in [0,1])
-        labels: Tensor [k]
-    """
+def select_k_shared_correct_images(loader, models, k, device):
     selected_images = []
     selected_labels = []
 
     for images, labels in loader:
-        if len(selected_images) >= k:
-            break
         images = images.to(device)
         labels = labels.to(device)
 
-        all_correct = True
+        # mask of samples that are correct for all models
+        correct_mask = torch.ones(labels.size(0), dtype=torch.bool, device=device)
+
         for model in models:
             preds = model(images).argmax(dim=1)
-            if not torch.equal(preds, labels):
-                all_correct = False
-                break
+            correct_mask &= (preds == labels)
 
-        if all_correct:
-            selected_images.append(images.cpu())
-            selected_labels.append(labels.cpu())
+        # collect individual samples
+        for i in range(labels.size(0)):
+            if correct_mask[i]:
+                selected_images.append(images[i:i+1].cpu())
+                selected_labels.append(labels[i:i+1].cpu())
 
-    if len(selected_images) < k:
-        raise RuntimeError(
-            f"Only found {len(selected_images)} shared-correct images, "
-        )
+                if len(selected_images) >= k:
+                    images_out = torch.cat(selected_images, dim=0)
+                    labels_out = torch.cat(selected_labels, dim=0)
+                    return images_out, labels_out
 
-    images = torch.cat(selected_images, dim=0)
-    labels = torch.cat(selected_labels, dim=0)
+    raise RuntimeError(f"Only found {len(selected_images)} shared-correct images, but k={k}.")
 
-    return images, labels
 
 
 class QueryRMSELimitedModel(torch.nn.Module):
