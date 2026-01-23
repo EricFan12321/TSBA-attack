@@ -109,36 +109,7 @@ print(f"PGD Robust Model Accuracy (Top-1): {acc_pgd:.2f}%")
 print(f"RS Robust Model Accuracy (Top-1): {acc_rs:.2f}%")
 
 
-# # Option 2(√)----------------------------------
-# correct_std = 0
-# correct_pgd = 0
-# correct_rs = 0
-# total = 0
 
-# with torch.no_grad():
-#     for images, labels in testloader:
-#         images = images.to(device)
-#         labels = labels.to(device)
-
-#         # Standard model
-#         preds_std = model_std(images).argmax(1)
-#         correct_std += (preds_std == labels).sum().item()
-#         total += labels.size(0)
-        
-#         # Defense1:  (PGD / TRADES robust)
-#         preds_pgd = model_pgd(images).argmax(1)
-#         correct_pgd  += (preds_pgd == labels).sum().item()
-
-#         # Defense2: (Randomized Smoothing robust)
-#         preds_rs = model_rs(images).argmax(1)
-#         correct_rs  += (preds_rs == labels).sum().item()
-        
-# acc_std = 100.0 * correct_std  / total
-# acc_pgd = 100.0 * correct_pgd / total
-# acc_rs = 100.0 * correct_rs / total
-# print(f"Standard Model Accuracy (Top-1): {acc_std :.2f}%")
-# print(f"PGD Robust Model Accuracy (Top-1): {acc_pgd:.2f}%")
-# print(f"RS Robust Model Accuracy (Top-1): {acc_rs:.2f}%")
 
 print("===============================================\n")
 
@@ -182,7 +153,7 @@ y0 = labels_filtered[0:1].to(device)
 
 # ---- Boundary Attack ----
 try:
-    adv_ba = attack_ba(fmodel_std, x0, y0)
+    adv_ba = attack_ba(fmodel_std, x0, y0, epsilons=[None])
     print("[OK] BoundaryAttack successfully initialized and callable.")
 except Exception as e:
     print("[FAIL] BoundaryAttack error:")
@@ -190,7 +161,7 @@ except Exception as e:
 
 # ---- HSJA ----
 try:
-    adv_hsja = attack_hsja(fmodel_std, x0, y0)
+    adv_hsja = attack_hsja(fmodel_std, x0, y0, epsilons=[None])
     print("[OK] HopSkipJumpAttack successfully initialized and callable.")
 except Exception as e:
     print("[FAIL] HopSkipJumpAttack error:")
@@ -324,5 +295,34 @@ print("===============================================\n")
 # print("====================================")
 
 
+# # =========== VERIFYING MODEL ACCURACY ===========Option 2(√)
+# correct_std = 0
+# correct_pgd = 0
+# correct_rs = 0
+# total = 0
 
+# with torch.no_grad():
+#     for images, labels in testloader:
+#         images = images.to(device)
+#         labels = labels.to(device)
+
+#         # Standard model
+#         preds_std = model_std(images).argmax(1)
+#         correct_std += (preds_std == labels).sum().item()
+#         total += labels.size(0)
+        
+#         # Defense1:  (PGD / TRADES robust)
+#         preds_pgd = model_pgd(images).argmax(1)
+#         correct_pgd  += (preds_pgd == labels).sum().item()
+
+#         # Defense2: (Randomized Smoothing robust)
+#         preds_rs = model_rs(images).argmax(1)
+#         correct_rs  += (preds_rs == labels).sum().item()
+        
+# acc_std = 100.0 * correct_std  / total
+# acc_pgd = 100.0 * correct_pgd / total
+# acc_rs = 100.0 * correct_rs / total
+# print(f"Standard Model Accuracy (Top-1): {acc_std :.2f}%")
+# print(f"PGD Robust Model Accuracy (Top-1): {acc_pgd:.2f}%")
+# print(f"RS Robust Model Accuracy (Top-1): {acc_rs:.2f}%")
 
