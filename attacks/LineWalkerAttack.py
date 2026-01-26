@@ -32,7 +32,7 @@ class LineWalkerAttack(MinimizationAttack):
     def __init__(
         self,
         init_attack: Optional[MinimizationAttack] = None,
-        steps: int = 64,
+        steps: int = 120,
         initial_normal_eval_steps: int = 20,   #100,
         max_normal_eval_steps: int = 200,   #10000,
         stepsize_search: Literal["geometric_progression"] = "geometric_progression",
@@ -76,7 +76,7 @@ class LineWalkerAttack(MinimizationAttack):
             init_attack = (
                 self.init_attack
                 if self.init_attack is not None
-                else LinearSearchBlendedUniformNoiseAttack(steps=300)  #steps=50
+                else LinearSearchBlendedUniformNoiseAttack(steps=50)  #
             )
             x_advs = init_attack.run(
                 model, originals, criterion, early_stop=early_stop
