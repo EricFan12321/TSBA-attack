@@ -171,61 +171,61 @@ print("The shape of filtered labels:", labels_filtered.shape)
 # ============================================================
 # Experiment config
 # ============================================================
-# # CIFAR10 
+# # CIFAR10 ---------
 # max_queries = 500
 # rmse_threshold = 0.1     
 
-# # Imagenet
-# max_queries = 1000
-# rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
+# Imagenet---------
+max_queries = 1000
+rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 
 
 
-# # ============================================================
-# # Initialize attacks
-# # ============================================================
-# attack_ba = BoundaryAttack(steps=2000)  # CIFAR10: steps= 300 Imagenet: steps= 2000
-# attack_hsja = HopSkipJumpAttack(steps=2000)
-# # attack_lw = LineWalkerAttack(steps=2000, lambda_tangent=4) 
+# ============================================================
+# Initialize attacks
+# ============================================================
+attack_ba = BoundaryAttack(steps=2000)  # CIFAR10: steps= 300 Imagenet: steps= 2000
+attack_hsja = HopSkipJumpAttack(steps=2000)
+# attack_lw = LineWalkerAttack(steps=2000, lambda_tangent=4) 
 
 # ============================================================
 # Run attacks and get statistics
 # ============================================================
-# ba_stats = run_attack_and_collect_stats(
-#     attack=attack_ba,
-#     attack_name="Boundary Attack",
-#     images=images_filtered,
-#     labels=labels_filtered,
-#     wrapped_model=wrapped_model,
-#     max_queries=max_queries,
-#     rmse_threshold=rmse_threshold,
-#     device=device,
-#     # save_adv_dir="outputs/adversarial/BoundaryAttack",
-# )
+ba_stats = run_attack_and_collect_stats(
+    attack=attack_ba,
+    attack_name="Boundary Attack",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+    # save_adv_dir="outputs/adversarial/BoundaryAttack",
+)
 
-# hsja_stats = run_attack_and_collect_stats(
-#     attack=attack_hsja,
-#     attack_name="HSJA",
-#     images=images_filtered,
-#     labels=labels_filtered,
-#     wrapped_model=wrapped_model,
-#     max_queries=max_queries,
-#     rmse_threshold=rmse_threshold,
-#     device=device,
-#     # save_adv_dir="outputs/adversarial/HSJA",
-# )
+hsja_stats = run_attack_and_collect_stats(
+    attack=attack_hsja,
+    attack_name="HSJA",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+    # save_adv_dir="outputs/adversarial/HSJA",
+)
 
-# lw_stats = run_attack_and_collect_stats(
-#     attack=attack_lw,
-#     attack_name="LineWalker",
-#     images=images_filtered,
-#     labels=labels_filtered,
-#     wrapped_model=wrapped_model,
-#     max_queries=max_queries,
-#     rmse_threshold=rmse_threshold,
-#     device=device,
-#     # save_adv_dir="outputs/adversarial/LineWalker",
-# )
+lw_stats = run_attack_and_collect_stats(
+    attack=attack_lw,
+    attack_name="LineWalker",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+    # save_adv_dir="outputs/adversarial/LineWalker",
+)
 
 # # ============================================================
 # # Final summary (dataset-level)
