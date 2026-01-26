@@ -187,7 +187,7 @@ rmse_threshold = 0.1     # 你之后可以 sweep：0.01 / 0.05 / 0.1
 # ============================================================
 attack_ba = BoundaryAttack(steps=2000)  # CIFAR10: steps= 300 Imagenet: steps= 2000
 attack_hsja = HopSkipJumpAttack(steps=2000)
-attack_lw = LineWalkerAttack(steps=2000, lambda_tangent=0.2) 
+attack_lw = LineWalkerAttack(steps=2000, lambda_tangent=0.2, init_attack=LinearSearchBlendedUniformNoiseAttack(steps=300)) 
 
 # ============================================================
 # Run attacks and get statistics
