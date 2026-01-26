@@ -124,13 +124,13 @@ class LineWalkerAttack(MinimizationAttack):
             if step < explore_steps:
                 lambda_t = 0.0   # HSJA phase
             else:
-                # # ---- Strategy: fixed lambda ----
-                #  lambda_t = self.lambda_tangent
-                # ---- Strategy: distance-aware dynamic lambda ----
-                lambda_t = self.lambda_tangent * (1.0 - distances / (initial_distances + 1e-12))
-                lambda_t = ep.clip(lambda_t, 0.0, self.lambda_tangent)
+                # ---- Strategy: fixed lambda ----
+                lambda_t = self.lambda_tangent
+                # # ---- Strategy: distance-aware dynamic lambda ----
+                # lambda_t = self.lambda_tangent * (1.0 - distances / (initial_distances + 1e-12))
+                # lambda_t = ep.clip(lambda_t, 0.0, self.lambda_tangent)
             
-            update = normal_unit + atleast_kd(lambda_t, update.ndim) * tangent_unit
+            update = normal_unit + atleast_kd(lambda_t, normal_unit.ndim) * tangent_unit
             # update = normal_unit + self.lambda_t * tangent_unit 
             update /= ep.norms.l2(atleast_kd(flatten(update), update.ndim)) + 1e-12
             if self.constraint == "linf":
