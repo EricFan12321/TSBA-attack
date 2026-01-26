@@ -66,11 +66,11 @@ testset = ImageNet(
 )
 
 # # Choose only 100 images---------------------
-# num_images = 100
-# subset = Subset(testset, list(range(num_images)))
+num_images = 1000
+subset = Subset(testset, list(range(num_images)))
 
 testloader = DataLoader(
-    testset,            #subset,                             
+    subset,  #testset,                                         
     batch_size=1,
     shuffle=True,
     num_workers=4,
