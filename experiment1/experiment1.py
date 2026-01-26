@@ -162,7 +162,7 @@ print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 images_filtered, labels_filtered = filter_correct_imagenet_images(
     testloader=testloader,
     wrapped_model=wrapped_model,
-    k=1,          # 每个类别最多取 1 张，直到收集到 k 个不同类别的正确样本为止。
+    k=2,          # 每个类别最多取 1 张，直到收集到 k 个不同类别的正确样本为止。
     device=device,
 )
 print("The shape of filtered images:", images_filtered.shape)
@@ -178,7 +178,7 @@ print("The shape of filtered labels:", labels_filtered.shape)
 
 # Imagenet---------
 max_queries = 1000
-rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
+rmse_threshold = 0.1     # 你之后可以 sweep：0.01 / 0.05 / 0.1
 
 
 
