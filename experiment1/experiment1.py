@@ -86,7 +86,7 @@ testloader = DataLoader(
     subset,               #testset,                                       
     batch_size=1,
     shuffle=True,
-    num_workers=4,
+    num_workers=2,
 )
 
 
