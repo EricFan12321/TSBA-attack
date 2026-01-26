@@ -121,7 +121,7 @@ models = [model_std, model_pgd, model_rs]
 images_filtered, labels_filtered = select_k_shared_correct_images(
     loader=testloader,
     models=models,
-    k=1000,                    # choose k images
+    k=200,                    # choose k images
     device=device
 )
 print("The shape of filtered images:", images_filtered.shape)
