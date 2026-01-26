@@ -109,7 +109,8 @@ class LineWalkerAttack(MinimizationAttack):
             )
             
             # Getting the update-----------------------------
-            d_parallel = self._project_to_tangent(distances, normal)
+            d = x_advs - originals
+            d_parallel = self._project_to_tangent(d, normal)
             normal_unit = normal / (
                 ep.norms.l2(atleast_kd(flatten(normal), normal.ndim)) + 1e-12
             )
