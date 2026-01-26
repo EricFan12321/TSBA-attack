@@ -65,6 +65,14 @@ def select_k_shared_correct_images(loader, models, k, device):
 
 
 class QueryRMSELimitedModel(torch.nn.Module):
+    """
+    A query-limited wrapper that:
+    - counts model queries
+    - tracks best adversarial example by RMSE
+    - tracks RMSE-based success (QEBA-style)
+    - does NOT redefine hard-label success
+    """
+
     def __init__(self, model, max_queries, original, true_label, rmse_threshold):
         super().__init__()
         self.model = model
@@ -73,48 +81,117 @@ class QueryRMSELimitedModel(torch.nn.Module):
         self.true_label = true_label.detach()
         self.rmse_threshold = rmse_threshold
 
+        # bookkeeping
         self.queries = 0
         self.best_adv = None
-        self.success = False
         self.best_rmse = float("inf")
 
+        # evaluation flags (DO NOT mix them)
+        self.rmse_success = False
+        self.query_exhausted = False
+
     def forward(self, x):
-        # assert x.shape[0] == 1, "QueryRMSELimitedModel assumes batch_size = 1"
-        self.queries += 1
-        # batch_size = x.shape[0]
-        # self.queries += batch_size
+        """
+        Forward pass with query counting.
+        This function NEVER decides hard-label success.
+        """
+
+        # ---- query counting ----
+        batch_size = x.shape[0]
+        self.queries += batch_size
 
         if self.queries > self.max_queries:
+            self.query_exhausted = True
             raise StopIteration(
                 f"Query budget exceeded: {self.queries} > {self.max_queries}"
             )
 
+        # ---- model inference ----
         logits = self.model(x)
         preds = logits.argmax(dim=1)
+
+        # ---- check adversarial samples ----
         is_adv = preds.ne(self.true_label)
 
         if is_adv.any():
+            # compute RMSE per sample
             diff = x - self.original
             rmse = torch.sqrt(
                 torch.mean(diff.view(diff.shape[0], -1) ** 2, dim=1)
             )
 
-            # Take the best (minimum RMSE) in the batch
-            rmse_val, idx = rmse.min(dim=0)
+            # take best RMSE adversarial in batch
+            rmse_adv = rmse[is_adv]
+            rmse_val, idx_local = rmse_adv.min(dim=0)
             rmse_val = rmse_val.item()
 
-            # ---- 4. Update best-so-far strictly by RMSE ----
+            idx_global = torch.where(is_adv)[0][idx_local]
+
+            # update best adversarial example
             if rmse_val < self.best_rmse:
                 self.best_rmse = rmse_val
-                self.best_adv = x[idx : idx + 1].detach().clone()
+                self.best_adv = x[idx_global : idx_global + 1].detach().clone()
 
-            # ---- 5. Triangle-Attack-style early stop ----
+            # mark RMSE success (QEBA-style)
             if rmse_val <= self.rmse_threshold:
-                self.success = True
-                raise StopIteration(
-                    f"RMSE threshold reached: {rmse_val:.6f} <= {self.rmse_threshold}"
-                )
+                self.rmse_success = True
+                # IMPORTANT: do NOT stop the attack here
+
         return logits
+
+
+
+# class QueryRMSELimitedModel(torch.nn.Module):
+#     def __init__(self, model, max_queries, original, true_label, rmse_threshold):
+#         super().__init__()
+#         self.model = model
+#         self.max_queries = max_queries
+#         self.original = original.detach()
+#         self.true_label = true_label.detach()
+#         self.rmse_threshold = rmse_threshold
+
+#         self.queries = 0
+#         self.best_adv = None
+#         self.success = False
+#         self.best_rmse = float("inf")
+
+#     def forward(self, x):
+#         # assert x.shape[0] == 1, "QueryRMSELimitedModel assumes batch_size = 1"
+#         self.queries += 1
+#         # batch_size = x.shape[0]
+#         # self.queries += batch_size
+
+#         if self.queries > self.max_queries:
+#             raise StopIteration(
+#                 f"Query budget exceeded: {self.queries} > {self.max_queries}"
+#             )
+
+#         logits = self.model(x)
+#         preds = logits.argmax(dim=1)
+#         is_adv = preds.ne(self.true_label)
+
+#         if is_adv.any():
+#             diff = x - self.original
+#             rmse = torch.sqrt(
+#                 torch.mean(diff.view(diff.shape[0], -1) ** 2, dim=1)
+#             )
+
+#             # Take the best (minimum RMSE) in the batch
+#             rmse_val, idx = rmse.min(dim=0)
+#             rmse_val = rmse_val.item()
+
+#             # ---- 4. Update best-so-far strictly by RMSE ----
+#             if rmse_val < self.best_rmse:
+#                 self.best_rmse = rmse_val
+#                 self.best_adv = x[idx : idx + 1].detach().clone()
+
+#             # ---- 5. Triangle-Attack-style early stop ----
+#             if rmse_val <= self.rmse_threshold:
+#                 self.success = True
+#                 raise StopIteration(
+#                     f"RMSE threshold reached: {rmse_val:.6f} <= {self.rmse_threshold}"
+#                 )
+#         return logits
 
 class NormalizedModel(nn.Module):
     def __init__(self, model, mean, std):
@@ -129,8 +206,6 @@ class NormalizedModel(nn.Module):
         x = (x - mean) / std
         return self.model(x)
 
-
-
 def run_attack_and_collect_stats(
     attack,
     attack_name: str,
@@ -140,21 +215,26 @@ def run_attack_and_collect_stats(
     max_queries: int,
     rmse_threshold: float,
     device: torch.device,
-    save_adv_dir: str = None,   # ★ 新增
+    save_adv_dir: str = None,
 ):
     """
-    Run a decision-based attack per image and collect dataset-level statistics
-    (Triangle Attack Table 1 style).
+    Run a decision-based attack per image and collect statistics.
+
+    Computes TWO success definitions:
+      (1) hard-label success (standard HSJA / Boundary definition)
+      (2) RMSE-constrained success (QEBA-style)
 
     Returns:
         dict with keys:
-            - success_rate
+            - hard_success_rate
+            - rmse_success_rate
             - mean_l2
             - mean_queries
             - num_images
     """
 
-    success_list = []
+    hard_success_list = []
+    rmse_success_list = []
     l2_list = []
     query_list = []
 
@@ -164,7 +244,7 @@ def run_attack_and_collect_stats(
         img = images[i : i + 1].to(device)
         label = labels[i : i + 1].to(device)
 
-        # ---- Query + RMSE aware wrapper ----
+        # ---- Query + RMSE aware wrapper (MEASUREMENT ONLY) ----
         qlm = QueryRMSELimitedModel(
             model=wrapped_model,
             max_queries=max_queries,
@@ -172,7 +252,8 @@ def run_attack_and_collect_stats(
             true_label=label,
             rmse_threshold=rmse_threshold,
         )
-        qlm.eval() 
+        qlm.eval()
+
         fmodel = PyTorchModel(qlm, bounds=(0, 1), device=device)
 
         adv = None
@@ -183,57 +264,177 @@ def run_attack_and_collect_stats(
                 Misclassification(label),
             )
         except StopIteration:
-            # early stop (success or budget exhausted)
+            # Attack stopped due to query budget or wrapper stop
             adv = qlm.best_adv
-        # =========================================================
-        # <<< INSERT HERE: save best adversarial image >>>
-        # =========================================================
+
+        # ---- Save best adversarial example (optional) ----
         if qlm.best_adv is not None and save_adv_dir is not None:
             save_path = (
                 f"{save_adv_dir}/img_{i:03d}_label_{label.item()}.png"
             )
             save_tensor_image(qlm.best_adv.cpu(), save_path)
 
-        # ---- Record per-image result ----
-        if qlm.success and adv is not None:
+        # =====================================================
+        #              CORRECT SUCCESS DEFINITIONS
+        # =====================================================
+
+        # ---- (1) Standard hard-label success ----
+        hard_success = adv is not None
+        hard_success_list.append(int(hard_success))
+
+        # ---- (2) QEBA-style RMSE success ----
+        rmse_success = hard_success and qlm.rmse_success
+        rmse_success_list.append(int(rmse_success))
+
+        # ---- L2 distortion (ONLY for hard successes) ----
+        if hard_success:
             l2_val = torch.norm(
                 (adv - img).view(1, -1), p=2
             ).item()
-
-            success_list.append(1)
             l2_list.append(l2_val)
-        else:
-            success_list.append(0)
 
+        # ---- Query count (always recorded) ----
         query_list.append(qlm.queries)
 
-    # ---- Dataset-level aggregation ----
-    success_array = np.array(success_list)
+    # =====================================================
+    #               DATASET-LEVEL AGGREGATION
+    # =====================================================
+
+    hard_success_array = np.array(hard_success_list)
+    rmse_success_array = np.array(rmse_success_list)
     query_array = np.array(query_list)
 
-    success_rate = success_array.mean()
+    hard_success_rate = hard_success_array.mean()
+    rmse_success_rate = rmse_success_array.mean()
     mean_queries = query_array.mean()
 
-    if success_array.sum() > 0:
+    if hard_success_array.sum() > 0:
         mean_l2 = float(np.mean(l2_list))
     else:
         mean_l2 = float("nan")
 
-    # ---- Pretty print (optional but useful) ----
+    # ---- Pretty print ----
     print(f"{attack_name} results:")
     print(f"  Number of images: {num_images}")
-    print(f"  Success rate: {success_rate * 100:.2f}%")
-    print(f"  Mean L2 (successful): {mean_l2:.4f}")
+    print(f"  Hard-label success rate: {hard_success_rate * 100:.2f}%")
+    print(f"  RMSE≤{rmse_threshold} success rate: {rmse_success_rate * 100:.2f}%")
+    print(f"  Mean L2 (hard successes): {mean_l2:.4f}")
     print(f"  Mean queries: {mean_queries:.1f}")
     print("--------------------------------------")
 
     return {
         "attack": attack_name,
         "num_images": num_images,
-        "success_rate": success_rate,
+        "hard_success_rate": hard_success_rate,
+        "rmse_success_rate": rmse_success_rate,
         "mean_l2": mean_l2,
         "mean_queries": mean_queries,
     }
+
+
+# def run_attack_and_collect_stats(
+#     attack,
+#     attack_name: str,
+#     images: torch.Tensor,
+#     labels: torch.Tensor,
+#     wrapped_model: torch.nn.Module,
+#     max_queries: int,
+#     rmse_threshold: float,
+#     device: torch.device,
+#     save_adv_dir: str = None,   # ★ 新增
+# ):
+#     """
+#     Run a decision-based attack per image and collect dataset-level statistics
+#     (Triangle Attack Table 1 style).
+
+#     Returns:
+#         dict with keys:
+#             - success_rate
+#             - mean_l2
+#             - mean_queries
+#             - num_images
+#     """
+
+#     success_list = []
+#     l2_list = []
+#     query_list = []
+
+#     num_images = images.shape[0]
+
+#     for i in range(num_images):
+#         img = images[i : i + 1].to(device)
+#         label = labels[i : i + 1].to(device)
+
+#         # ---- Query + RMSE aware wrapper ----
+#         qlm = QueryRMSELimitedModel(
+#             model=wrapped_model,
+#             max_queries=max_queries,
+#             original=img,
+#             true_label=label,
+#             rmse_threshold=rmse_threshold,
+#         )
+#         qlm.eval() 
+#         fmodel = PyTorchModel(qlm, bounds=(0, 1), device=device)
+
+#         adv = None
+#         try:
+#             adv = attack.run(
+#                 fmodel,
+#                 img,
+#                 Misclassification(label),
+#             )
+#         except StopIteration:
+#             # early stop (success or budget exhausted)
+#             adv = qlm.best_adv
+#         # =========================================================
+#         # <<< INSERT HERE: save best adversarial image >>>
+#         # =========================================================
+#         if qlm.best_adv is not None and save_adv_dir is not None:
+#             save_path = (
+#                 f"{save_adv_dir}/img_{i:03d}_label_{label.item()}.png"
+#             )
+#             save_tensor_image(qlm.best_adv.cpu(), save_path)
+
+#         # ---- Record per-image result ----
+#         if qlm.success and adv is not None:
+#             l2_val = torch.norm(
+#                 (adv - img).view(1, -1), p=2
+#             ).item()
+
+#             success_list.append(1)
+#             l2_list.append(l2_val)
+#         else:
+#             success_list.append(0)
+
+#         query_list.append(qlm.queries)
+
+#     # ---- Dataset-level aggregation ----
+#     success_array = np.array(success_list)
+#     query_array = np.array(query_list)
+
+#     success_rate = success_array.mean()
+#     mean_queries = query_array.mean()
+
+#     if success_array.sum() > 0:
+#         mean_l2 = float(np.mean(l2_list))
+#     else:
+#         mean_l2 = float("nan")
+
+#     # ---- Pretty print (optional but useful) ----
+#     print(f"{attack_name} results:")
+#     print(f"  Number of images: {num_images}")
+#     print(f"  Success rate: {success_rate * 100:.2f}%")
+#     print(f"  Mean L2 (successful): {mean_l2:.4f}")
+#     print(f"  Mean queries: {mean_queries:.1f}")
+#     print("--------------------------------------")
+
+#     return {
+#         "attack": attack_name,
+#         "num_images": num_images,
+#         "success_rate": success_rate,
+#         "mean_l2": mean_l2,
+#         "mean_queries": mean_queries,
+#     }
 
 
 
