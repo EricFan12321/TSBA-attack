@@ -93,7 +93,7 @@ class LineWalkerAttack(MinimizationAttack):
         distances = self.distance(originals, x_advs)
 
         initial_distances = distances
-
+        explore_steps = int(0.3 * self.steps)
         for step in range(self.steps):
             delta = self.select_delta(originals, distances, step)
 
@@ -120,11 +120,19 @@ class LineWalkerAttack(MinimizationAttack):
                 ep.norms.l2(atleast_kd(flatten(d_parallel), d_parallel.ndim)) + 1e-12
             )
 
-            # ---- Strategy B: distance-aware dynamic lambda ----
-            lambda_t = self.lambda_tangent * (1.0 - distances / (initial_distances + 1e-12))
-            lambda_t = ep.clip(lambda_t, 0.0, self.lambda_tangent)
-            update = normal_unit + atleast_kd(lambda_t, update.ndim) * tangent_unit
-            # update = normal_unit + self.lambda_tangent * tangent_unit 
+            
+            if step < explore_steps:
+                lambda_t = 0.0   # HSJA phase
+            else:
+                lambda_t = self.lambda_tangent
+
+
+            # # ---- Strategy B: distance-aware dynamic lambda ----
+            # lambda_t = self.lambda_tangent * (1.0 - distances / (initial_distances + 1e-12))
+            # lambda_t = ep.clip(lambda_t, 0.0, self.lambda_tangent)
+            # update = normal_unit + atleast_kd(lambda_t, update.ndim) * tangent_unit
+            
+            update = normal_unit + self.lambda_tangent * tangent_unit 
             update /= ep.norms.l2(atleast_kd(flatten(update), update.ndim)) + 1e-12
             if self.constraint == "linf":
                 update = ep.sign(update)
