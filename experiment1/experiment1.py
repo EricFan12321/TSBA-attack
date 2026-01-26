@@ -13,7 +13,7 @@ import torchvision.transforms as transforms
 from torchvision.datasets import ImageNet
 from torch.utils.data import DataLoader, Subset
 from foolbox.models import PyTorchModel
-from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
+from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack, LinearSearchBlendedUniformNoiseAttack
 from attacks.LineWalkerAttack import LineWalkerAttack
 from utilities.utilities import (
     NormalizedModel,
