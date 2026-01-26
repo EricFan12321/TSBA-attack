@@ -66,7 +66,7 @@ testset = ImageNet(
 )
 
 # # Choose only 100 images---------------------
-num_images = 1000
+num_images = 200
 subset = Subset(testset, list(range(num_images)))
 
 testloader = DataLoader(
@@ -121,7 +121,7 @@ models = [model_std, model_pgd, model_rs]
 images_filtered, labels_filtered = select_k_shared_correct_images(
     loader=testloader,
     models=models,
-    k=200,                    # choose k images
+    k=100,                    # choose k images
     device=device
 )
 print("The shape of filtered images:", images_filtered.shape)
