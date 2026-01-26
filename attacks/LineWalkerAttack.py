@@ -39,7 +39,7 @@ class LineWalkerAttack(MinimizationAttack):
         gamma: float = 1.0,
         tensorboard: Union[Literal[False], None, str] = False,
         constraint: Literal["l2", "linf"] = "l2",
-        lambda_tangent: float = 5.0,   # ← NEW (ratio parameter)
+        lambda_tangent: float = 0.5,   # ← NEW (ratio parameter)
     ):
         self.init_attack = init_attack
         self.steps = steps
