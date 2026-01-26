@@ -129,115 +129,86 @@ print("The shape of filtered labels:", labels_filtered.shape)
 
 
 
-# # ============================================================
-# # Initialize attacks
-# # ============================================================
-# attack_ba = BoundaryAttack(steps=2000)
-# attack_hsja = HopSkipJumpAttack(steps=2000)
+# ============================================================
+# Initialize attacks
+# ============================================================
+attack_ba = BoundaryAttack(steps=2000)
+attack_hsja = HopSkipJumpAttack(steps=2000)
+
+# ============================================================
+# Experiment config
+# ============================================================
+max_queries = 1000
+rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
 
 
+# ============================================================
+# Run attacks and get statistics
+# ============================================================
+ba_stats_std = run_attack_and_collect_stats(
+    attack=attack_ba,
+    attack_name="BoundaryAttack_std",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=model_std,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+)
+ba_stats_pgd = run_attack_and_collect_stats(
+    attack=attack_ba,
+    attack_name="BoundaryAttack_pgd",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model= model_pgd,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+)
 
+ba_stats_rs = run_attack_and_collect_stats(
+    attack=attack_ba,
+    attack_name="BoundaryAttack_rs",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=model_rs,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+)
 
+hsja_stats_std = run_attack_and_collect_stats(
+    attack=attack_hsja,
+    attack_name="HSJA_std",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=model_std,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+)
 
+hsja_stats_pgd = run_attack_and_collect_stats(
+    attack=attack_hsja,
+    attack_name="HSJA_pgd",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=model_pgd,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+)
 
-
-
-# # Normalization parameters for ImageNet-----------------------------------------
-# mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
-# std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
-
-
-# # ============================================================
-# # Experiment config
-# # ============================================================
-# max_queries = 1000
-# rmse_threshold = 0.03     # 你之后可以 sweep：0.03 / 0.05 / 0.1
-
-
-
-
-# # Wrap models 
-# wrapped_model_std = NormalizedModel(model_std, mean, std)
-# wrapped_model_std.eval()
-
-# wrapped_model_pgd = NormalizedModel(model_pgd, mean, std)
-# wrapped_model_pgd.eval()
-
-# wrapped_model_rs = NormalizedModel(model_rs, mean, std)
-# wrapped_model_rs.eval()
-
-
-
-
-
-
-# # ============================================================
-# # Run attacks and get statistics
-# # ============================================================
-# ba_stats_std = run_attack_and_collect_stats(
-#     attack=attack_ba,
-#     attack_name="BoundaryAttack_std",
-#     images=images_filtered,
-#     labels=labels_filtered,
-#     wrapped_model=wrapped_model_std,
-#     max_queries=max_queries,
-#     rmse_threshold=rmse_threshold,
-#     device=device,
-# )
-# ba_stats_pgd = run_attack_and_collect_stats(
-#     attack=attack_ba,
-#     attack_name="BoundaryAttack_pgd",
-#     images=images_filtered,
-#     labels=labels_filtered,
-#     wrapped_model=wrapped_model_pgd,
-#     max_queries=max_queries,
-#     rmse_threshold=rmse_threshold,
-#     device=device,
-# )
-
-# ba_stats_rs = run_attack_and_collect_stats(
-#     attack=attack_ba,
-#     attack_name="BoundaryAttack_rs",
-#     images=images_filtered,
-#     labels=labels_filtered,
-#     wrapped_model=wrapped_model_rs,
-#     max_queries=max_queries,
-#     rmse_threshold=rmse_threshold,
-#     device=device,
-# )
-
-# hsja_stats_std = run_attack_and_collect_stats(
-#     attack=attack_hsja,
-#     attack_name="HSJA_std",
-#     images=images_filtered,
-#     labels=labels_filtered,
-#     wrapped_model=wrapped_model_std,
-#     max_queries=max_queries,
-#     rmse_threshold=rmse_threshold,
-#     device=device,
-# )
-
-# hsja_stats_pgd = run_attack_and_collect_stats(
-#     attack=attack_hsja,
-#     attack_name="HSJA_pgd",
-#     images=images_filtered,
-#     labels=labels_filtered,
-#     wrapped_model=wrapped_model_pgd,
-#     max_queries=max_queries,
-#     rmse_threshold=rmse_threshold,
-#     device=device,
-# )
-
-# hsja_stats_rs = run_attack_and_collect_stats(
-#     attack=attack_hsja,
-#     attack_name="HSJA_rs",
-#     images=images_filtered,
-#     labels=labels_filtered,
-#     wrapped_model=wrapped_model_rs,
-#     max_queries=max_queries,
-#     rmse_threshold=rmse_threshold,
-#     device=device,
-# )
+hsja_stats_rs = run_attack_and_collect_stats(
+    attack=attack_hsja,
+    attack_name="HSJA_rs",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=model_rs,
+    max_queries=max_queries,
+    rmse_threshold=rmse_threshold,
+    device=device,
+)
 
 
 # # ============================================================
@@ -286,3 +257,20 @@ print("The shape of filtered labels:", labels_filtered.shape)
 # print(f"PGD Robust Model Accuracy (Top-1): {acc_pgd:.2f}%")
 # print(f"RS Robust Model Accuracy (Top-1): {acc_rs:.2f}%")
 
+
+
+# # Normalization parameters for ImageNet-----------------------------------------
+# mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
+# std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
+
+
+
+# # Wrap models 
+# wrapped_model_std = NormalizedModel(model_std, mean, std)
+# wrapped_model_std.eval()
+
+# wrapped_model_pgd = NormalizedModel(model_pgd, mean, std)
+# wrapped_model_pgd.eval()
+
+# wrapped_model_rs = NormalizedModel(model_rs, mean, std)
+# wrapped_model_rs.eval()
