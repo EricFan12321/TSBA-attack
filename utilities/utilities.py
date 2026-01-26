@@ -172,7 +172,7 @@ def run_attack_and_collect_stats(
             true_label=label,
             rmse_threshold=rmse_threshold,
         )
-
+        qlm.eval() 
         fmodel = PyTorchModel(qlm, bounds=(0, 1), device=device)
 
         adv = None
