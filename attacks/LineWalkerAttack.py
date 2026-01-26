@@ -76,7 +76,7 @@ class LineWalkerAttack(MinimizationAttack):
             init_attack = (
                 self.init_attack
                 if self.init_attack is not None
-                else LinearSearchBlendedUniformNoiseAttack(steps=50)
+                else LinearSearchBlendedUniformNoiseAttack(steps=300)  #steps=50
             )
             x_advs = init_attack.run(
                 model, originals, criterion, early_stop=early_stop
