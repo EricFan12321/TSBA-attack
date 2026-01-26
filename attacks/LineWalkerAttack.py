@@ -92,6 +92,8 @@ class LineWalkerAttack(MinimizationAttack):
         x_advs = self._binary_search(is_adversarial, originals, x_advs)
         distances = self.distance(originals, x_advs)
 
+        initial_distances = distances
+
         for step in range(self.steps):
             delta = self.select_delta(originals, distances, step)
 
@@ -117,7 +119,12 @@ class LineWalkerAttack(MinimizationAttack):
             tangent_unit = d_parallel / (
                 ep.norms.l2(atleast_kd(flatten(d_parallel), d_parallel.ndim)) + 1e-12
             )
-            update = normal_unit + self.lambda_tangent * tangent_unit 
+
+            # ---- Strategy B: distance-aware dynamic lambda ----
+            lambda_t = self.lambda_tangent * (1.0 - distances / (initial_distances + 1e-12))
+            lambda_t = ep.clip(lambda_t, 0.0, self.lambda_tangent)
+            update = normal_unit + atleast_kd(lambda_t, update.ndim) * tangent_unit
+            # update = normal_unit + self.lambda_tangent * tangent_unit 
             update /= ep.norms.l2(atleast_kd(flatten(update), update.ndim)) + 1e-12
             if self.constraint == "linf":
                 update = ep.sign(update)
@@ -139,7 +146,9 @@ class LineWalkerAttack(MinimizationAttack):
                     x_advs + atleast_kd(epsilons, x_advs.ndim) * update, 0, 1
                 )
                 assert ep.all(is_adversarial(x_advs))
-                x_advs = self._binary_search(is_adversarial, originals, x_advs)  # Binary search to return to the boundary.
+                if step % 3 == 0:
+                    x_advs = self._binary_search(is_adversarial, originals, x_advs)
+                # x_advs = self._binary_search(is_adversarial, originals, x_advs)  # Binary search to return to the boundary.
                 assert ep.all(is_adversarial(x_advs))
 
             elif self.stepsize_search == "grid_search":
