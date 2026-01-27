@@ -6,7 +6,7 @@
 #SBATCH --cpus-per-task=2 # Request 32 CPU cores, adjust as needed
 #SBATCH --gpus=1
 #SBATCH --mem=40G
-#SBATCH --qos=short
+#SBATCH --qos=normal
 #SBATCH --output="/home/user/eric123/LineWalker-attack/experiment2/result.out"
 #SBATCH --error="/home/user/eric123/LineWalker-attack/experiment2/error.log"
 #SBATCH --mail-type=END,FAIL # Send email on job END and FAIL
