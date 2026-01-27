@@ -111,7 +111,8 @@ class IBTA(MinimizationAttack):
             )
 
             # ---- tangent direction ----
-            d = x_adv - originals
+            # d = x_adv - originals
+            d = originals - x_adv 
             d_tangent = self._project_to_tangent(d, normal)
 
             tangent_norm = ep.norms.l2(
