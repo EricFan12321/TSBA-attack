@@ -4,7 +4,6 @@ import numpy as np
 from typing import Union, Any, Optional
 from typing_extensions import Literal
 
-
 from foolbox.attacks import LinearSearchBlendedUniformNoiseAttack
 from foolbox.tensorboard import TensorBoard
 from foolbox.attacks.base import (
@@ -21,25 +20,22 @@ from foolbox.models import Model
 from foolbox.criteria import Criterion
 
 
-
-
 class IBTA(MinimizationAttack):
     """
-    Decision-based adversarial attack that walks along
-    the tangent space of the decision boundary.
+    Interior Boundary Tangent Attack (IBTA)
     """
 
     def __init__(
         self,
         init_attack: Optional[MinimizationAttack] = None,
         steps: int = 120,
-        initial_normal_eval_steps: int = 20,   #100,
-        max_normal_eval_steps: int = 200,   #10000,
+        initial_normal_eval_steps: int = 20,
+        max_normal_eval_steps: int = 200,
         stepsize_search: Literal["geometric_progression"] = "geometric_progression",
         gamma: float = 1.0,
         tensorboard: Union[Literal[False], None, str] = False,
         constraint: Literal["l2", "linf"] = "l2",
-        lambda_tangent: float = 0.5,   # ← NEW (ratio parameter)
+        angle_threshold: float = 1e-3,   # ★ NEW
     ):
         self.init_attack = init_attack
         self.steps = steps
@@ -49,11 +45,14 @@ class IBTA(MinimizationAttack):
         self.gamma = gamma
         self.tensorboard = tensorboard
         self.constraint = constraint
-        self.lambda_tangent = lambda_tangent
-        
+        self.angle_threshold = angle_threshold   # ★ NEW
+
         assert constraint in ("l2", "linf")
         self.distance = l2 if constraint == "l2" else linf
 
+    # ============================================================
+    # Main attack loop
+    # ============================================================
     def run(
         self,
         model: Model,
@@ -76,181 +75,143 @@ class IBTA(MinimizationAttack):
             init_attack = (
                 self.init_attack
                 if self.init_attack is not None
-                else LinearSearchBlendedUniformNoiseAttack(steps=50)  #
+                else LinearSearchBlendedUniformNoiseAttack(steps=50)
             )
-            x_advs = init_attack.run(
+            x_adv = init_attack.run(
                 model, originals, criterion, early_stop=early_stop
             )
         else:
-            x_advs = ep.astensor(starting_points)
+            x_adv = ep.astensor(starting_points)
 
-        if not ep.all(is_adversarial(x_advs)):
-            raise ValueError("Initialization failed: non-adversarial starting point.")
+        if not ep.all(is_adversarial(x_adv)):
+            raise ValueError("Initialization failed.")
+
         tb = TensorBoard(logdir=self.tensorboard)
+        distances = self.distance(originals, x_adv)
 
-        # Project to boundary
-        x_advs = self._binary_search(is_adversarial, originals, x_advs)
-        distances = self.distance(originals, x_advs)
-
-        initial_distances = distances
-        explore_steps = int(0.3 * self.steps)
+        # ============================================================
+        # IBTA iterations
+        # ============================================================
         for step in range(self.steps):
             delta = self.select_delta(originals, distances, step)
 
-            # Choose number of normal estimation steps
             boundary_estimation_steps = int(
-                min([self.initial_num_evals * math.sqrt(step + 1), self.max_num_evals])
+                min(self.initial_num_evals * math.sqrt(step + 1), self.max_num_evals)
             )
 
-            # ---- estimate boundary normal ----
+            # ---- boundary anchor (read-only) ----
+            x_b = self._binary_search(is_adversarial, originals, x_adv)
+
+            # ---- normal estimation at boundary ----
             normal = self._estimate_boundary_normal(
                 is_adversarial,
-                x_advs,
+                x_b,
                 delta,
                 boundary_estimation_steps,
             )
-            
-            # Getting the update-----------------------------
-            d = x_advs - originals
-            d_parallel = self._project_to_tangent(d, normal)
-            normal_unit = normal / (
-                ep.norms.l2(atleast_kd(flatten(normal), normal.ndim)) + 1e-12
-            )
-            tangent_unit = d_parallel / (
-                ep.norms.l2(atleast_kd(flatten(d_parallel), d_parallel.ndim)) + 1e-12
+
+            # ---- tangent direction ----
+            d = x_adv - originals
+            d_tangent = self._project_to_tangent(d, normal)
+
+            tangent_norm = ep.norms.l2(
+                atleast_kd(flatten(d_tangent), d_tangent.ndim)
+            ) + 1e-12
+            tangent_unit = d_tangent / tangent_norm
+
+            # ====================================================
+            # ★ Angle-alignment termination (NEW)
+            # ====================================================
+            d_flat = flatten(d)
+            t_flat = flatten(tangent_unit)
+
+            cos_theta = ep.sum(d_flat * t_flat, axis=-1) / (
+                ep.norms.l2(d_flat, axis=-1) + 1e-12
             )
 
-            
-            if step < explore_steps:
-                lambda_t = 0.0   # HSJA phase
-            else:
-                # ---- Strategy: fixed lambda ----
-                lambda_t = self.lambda_tangent
-                # # ---- Strategy: distance-aware dynamic lambda ----
-                # lambda_t = self.lambda_tangent * (1.0 - distances / (initial_distances + 1e-12))
-                # lambda_t = ep.clip(lambda_t, 0.0, self.lambda_tangent)
-            
-            update = normal_unit + atleast_kd(lambda_t, normal_unit.ndim) * tangent_unit
-            # update = normal_unit + self.lambda_t * tangent_unit 
-            update /= ep.norms.l2(atleast_kd(flatten(update), update.ndim)) + 1e-12
+            if ep.all(ep.abs(cos_theta) < self.angle_threshold):
+                break
+            # ====================================================
+
+            update = tangent_unit
             if self.constraint == "linf":
                 update = ep.sign(update)
 
-            # ---- step size search ----
-            if self.stepsize_search == "geometric_progression":
-                epsilons = distances / math.sqrt(step + 1)
-                while True:
-                    proposals = ep.clip(
-                        x_advs + atleast_kd(epsilons, x_advs.ndim) * update, 0, 1
-                    )
-                    success = is_adversarial(proposals)
-                    epsilons = ep.where(success, epsilons, epsilons / 2.0)
+            # ---- step-size search ----
+            epsilons = distances / math.sqrt(step + 1)
 
-                    if ep.all(success):
-                        break
-                        
-                x_advs = ep.clip(
-                    x_advs + atleast_kd(epsilons, x_advs.ndim) * update, 0, 1
-                )
-                assert ep.all(is_adversarial(x_advs))
-                if step % 3 == 0:
-                    x_advs = self._binary_search(is_adversarial, originals, x_advs)
-                # x_advs = self._binary_search(is_adversarial, originals, x_advs)  # Binary search to return to the boundary.
-                assert ep.all(is_adversarial(x_advs))
-
-            elif self.stepsize_search == "grid_search":
-                eps_grid = ep.expand_dims(
-                    ep.from_numpy(
-                        distances,
-                        np.logspace(-4, 0, num=20, endpoint=True, dtype=np.float32),
-                    ),
+            while True:
+                proposals = ep.clip(
+                    x_adv + atleast_kd(epsilons, x_adv.ndim) * update,
+                    0,
                     1,
-                ) * ep.expand_dims(distances, 0)
-
-                proposals_list = []
-                for eps in eps_grid:
-                    proposals = x_advs + atleast_kd(eps, update.ndim) * update
-                    proposals = ep.clip(proposals, 0, 1)
-                    mask = is_adversarial(proposals)
-                    proposals = self._binary_search(
-                        is_adversarial, originals, proposals
-                    )
-
-                    # only use new values where initial guess was already adversarial
-                    proposals = ep.where(
-                        atleast_kd(mask, x_advs.ndim), proposals, x_advs
-                    )
-
-                    proposals_list.append(proposals)
-                proposals = ep.stack(proposals_list, 0)
-                proposals_distances = self.distance(
-                    ep.expand_dims(originals, 0), proposals
                 )
-                minimal_idx = ep.argmin(proposals_distances, 0)
-                x_advs = proposals[minimal_idx]
+                success = is_adversarial(proposals)
+                epsilons = ep.where(success, epsilons, epsilons / 2.0)
 
-            distances = self.distance(originals, x_advs)
-            tb.histogram("norms", distances, step)  # log distances change along steps
+                if ep.all(success):
+                    break
 
-        return restore_type(x_advs)
+            x_adv = ep.clip(
+                x_adv + atleast_kd(epsilons, x_adv.ndim) * update,
+                0,
+                1,
+            )
+            assert ep.all(is_adversarial(x_adv))
 
+            distances = self.distance(originals, x_adv)
+            tb.histogram("norms", distances, step)
+
+        # ---- final boundary-tight output ----
+        x_final = self._binary_search(is_adversarial, originals, x_adv)
+        return restore_type(x_final)
+
+    # ============================================================
+    # Boundary normal estimation (unchanged)
+    # ============================================================
     def _estimate_boundary_normal(
         self,
         is_adversarial,
-        x_advs: ep.Tensor,
+        x_b: ep.Tensor,
         delta: ep.Tensor,
         steps: int,
     ) -> ep.Tensor:
-        # (steps, bs, ...)
-        noise_shape = tuple([steps] + list(x_advs.shape))
-    
+        noise_shape = tuple([steps] + list(x_b.shape))
+
         if self.constraint == "l2":
-            rv = ep.normal(x_advs, noise_shape)
-        elif self.constraint == "linf":
-            rv = ep.uniform(x_advs, low=-1, high=1, shape=noise_shape)
-    
-        # normalize random directions
+            rv = ep.normal(x_b, noise_shape)
+        else:
+            rv = ep.uniform(x_b, low=-1, high=1, shape=noise_shape)
+
         rv /= atleast_kd(
             ep.norms.l2(flatten(rv, keep=1), -1),
             rv.ndim,
         ) + 1e-12
-    
-        # scale noise
-        scaled_rv = atleast_kd(ep.expand_dims(delta, 0), rv.ndim) * rv
-    
-        # generate neighbors
-        perturbed = ep.expand_dims(x_advs, 0) + scaled_rv
+
+        perturbed = ep.expand_dims(x_b, 0) + atleast_kd(
+            ep.expand_dims(delta, 0), rv.ndim
+        ) * rv
         perturbed = ep.clip(perturbed, 0, 1)
-    
-        # ---- HSJA-style decision loop ----
-        multipliers_list = []
-        for step in range(steps):
-            decision = is_adversarial(perturbed[step])  # (bs,)
-            multipliers_list.append(
+
+        multipliers = []
+        for i in range(steps):
+            decision = is_adversarial(perturbed[i])
+            multipliers.append(
                 ep.where(
                     decision,
-                    ep.ones(x_advs, (len(x_advs),)),
-                    -ep.ones(x_advs, (len(x_advs),)),
+                    ep.ones(x_b, (len(x_b),)),
+                    -ep.ones(x_b, (len(x_b),)),
                 )
             )
-    
-        # (steps, bs)
-        multipliers = ep.stack(multipliers_list, 0)
-    
-        # estimate normal as sign-weighted average
-        normal = ep.mean(
-            atleast_kd(multipliers, rv.ndim) * rv,
-            axis=0,
-        )
-    
-        # normalize
+
+        multipliers = ep.stack(multipliers, 0)
+        normal = ep.mean(atleast_kd(multipliers, rv.ndim) * rv, axis=0)
+
         normal /= ep.norms.l2(
             atleast_kd(flatten(normal), normal.ndim)
         ) + 1e-12
-    
         return normal
 
-        
     def _project_to_tangent(self, d: ep.Tensor, normal: ep.Tensor) -> ep.Tensor:
         d_flat = flatten(d)
         n_flat = flatten(normal)
@@ -258,20 +219,18 @@ class IBTA(MinimizationAttack):
         proj = ep.sum(d_flat * n_flat, axis=-1) / (
             ep.sum(n_flat * n_flat, axis=-1) + 1e-12
         )
-
         return d - atleast_kd(proj, d.ndim) * normal
-
 
     def _binary_search(self, is_adv, originals, perturbed):
         d = int(np.prod(perturbed.shape[1:]))
-        
+
         if self.constraint == "linf":
             highs = linf(originals, perturbed)
             thresholds = highs * self.gamma / (d * d)
         else:
             highs = ep.ones_like(linf(originals, perturbed))
             thresholds = highs * self.gamma / (d * math.sqrt(d))
-            
+
         lows = ep.zeros_like(highs)
 
         while ep.any(highs - lows > thresholds):
@@ -280,31 +239,18 @@ class IBTA(MinimizationAttack):
             mask = is_adv(mids_perturbed)
             highs = ep.where(mask, mids, highs)
             lows = ep.where(mask, lows, mids)
-                
+
         return (1 - highs) * originals + highs * perturbed
 
-
-    # Choose delta (same as HSJA)
     def select_delta(self, originals, distances, step):
         if step == 0:
-            result = 0.1 * ep.ones_like(distances)
+            return 0.1 * ep.ones_like(distances)
+
+        d = int(np.prod(originals.shape[1:]))
+
+        if self.constraint == "linf":
+            theta = self.gamma / (d * d)
+            return d * theta * distances
         else:
-            d = int(np.prod(originals.shape[1:]))
-
-            if self.constraint == "linf":
-                theta = self.gamma / (d * d)
-                result = d * theta * distances
-            else:
-                theta = self.gamma / (d * np.sqrt(d))
-                result = np.sqrt(d) * theta * distances
-        return result
-        
-    def distance(self, x):
-        """
-        Required by Foolbox MinimizationAttack interface.
-        This distance is only used for bookkeeping and does not
-        affect the attack logic.
-        """
-        # x is an EagerPy tensor
-        return ep.norms.l2(x, axis=(1, 2, 3))
-
+            theta = self.gamma / (d * np.sqrt(d))
+            return np.sqrt(d) * theta * distances
