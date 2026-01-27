@@ -15,6 +15,7 @@ from torch.utils.data import DataLoader, Subset
 from foolbox.models import PyTorchModel
 from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack, LinearSearchBlendedUniformNoiseAttack
 from attacks.LineWalkerAttack import LineWalkerAttack
+from attacks.IBTA import IBTA
 from utilities.utilities import (
     NormalizedModel,
     filter_correct_cifar10_images,
@@ -187,7 +188,8 @@ rmse_threshold = 0.1     # 你之后可以 sweep：0.01 / 0.05 / 0.1
 # ============================================================
 attack_ba = BoundaryAttack(steps=2000)  # CIFAR10: steps= 300 Imagenet: steps= 2000
 attack_hsja = HopSkipJumpAttack(steps=2000)
-attack_lw = LineWalkerAttack(steps=2000, lambda_tangent=0.2, init_attack=LinearSearchBlendedUniformNoiseAttack(steps=300)) 
+# attack_lw = LineWalkerAttack(steps=2000, lambda_tangent=0.2, init_attack=LinearSearchBlendedUniformNoiseAttack(steps=300)) 
+attack_ibta = IBTA(steps=2000)
 
 # ============================================================
 # Run attacks and get statistics
@@ -215,18 +217,30 @@ hsja_stats = run_attack_and_collect_stats(
     device=device,
     # save_adv_dir="outputs/adversarial/HSJA",
 )
-
-lw_stats = run_attack_and_collect_stats(
-    attack=attack_lw,
-    attack_name="LineWalker",
+ibta_stats = run_attack_and_collect_stats(
+    attack=attack_ibta,
+    attack_name="IBTA",
     images=images_filtered,
     labels=labels_filtered,
     wrapped_model=wrapped_model,
     max_queries=max_queries,
     rmse_threshold=rmse_threshold,
     device=device,
-    # save_adv_dir="outputs/adversarial/LineWalker",
+    # save_adv_dir="outputs/adversarial/HSJA",
 )
+
+
+# lw_stats = run_attack_and_collect_stats(
+#     attack=attack_lw,
+#     attack_name="LineWalker",
+#     images=images_filtered,
+#     labels=labels_filtered,
+#     wrapped_model=wrapped_model,
+#     max_queries=max_queries,
+#     rmse_threshold=rmse_threshold,
+#     device=device,
+#     # save_adv_dir="outputs/adversarial/LineWalker",
+# )
 
 # # ============================================================
 # # Final summary (dataset-level)
