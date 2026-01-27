@@ -254,3 +254,14 @@ class IBTA(MinimizationAttack):
         else:
             theta = self.gamma / (d * np.sqrt(d))
             return np.sqrt(d) * theta * distances
+    
+    def distance(self, originals: ep.Tensor, perturbed: ep.Tensor) -> ep.Tensor:
+        """
+        Required by Foolbox MinimizationAttack interface.
+        Used only for logging / step-size heuristics.
+        """
+        if self.constraint == "linf":
+            return linf(originals, perturbed)
+        else:
+            return l2(originals, perturbed)
+
