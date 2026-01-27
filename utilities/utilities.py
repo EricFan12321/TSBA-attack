@@ -206,132 +206,6 @@ class NormalizedModel(nn.Module):
         x = (x - mean) / std
         return self.model(x)
 
-# def run_attack_and_collect_stats(
-#     attack,
-#     attack_name: str,
-#     images: torch.Tensor,
-#     labels: torch.Tensor,
-#     wrapped_model: torch.nn.Module,
-#     max_queries: int,
-#     rmse_threshold: float,
-#     device: torch.device,
-#     save_adv_dir: str = None,
-# ):
-#     """
-#     Run a decision-based attack per image and collect statistics.
-
-#     Computes TWO success definitions:
-#       (1) hard-label success (standard HSJA / Boundary definition)
-#       (2) RMSE-constrained success (QEBA-style)
-
-#     Returns:
-#         dict with keys:
-#             - hard_success_rate
-#             - rmse_success_rate
-#             - mean_l2
-#             - mean_queries
-#             - num_images
-#     """
-
-#     hard_success_list = []
-#     rmse_success_list = []
-#     l2_list = []
-#     query_list = []
-
-#     num_images = images.shape[0]
-
-#     for i in range(num_images):
-#         img = images[i : i + 1].to(device)
-#         label = labels[i : i + 1].to(device)
-
-#         # ---- Query + RMSE aware wrapper (MEASUREMENT ONLY) ----
-#         qlm = QueryRMSELimitedModel(
-#             model=wrapped_model,
-#             max_queries=max_queries,
-#             original=img,
-#             true_label=label,
-#             rmse_threshold=rmse_threshold,
-#         )
-#         qlm.eval()
-
-#         fmodel = PyTorchModel(qlm, bounds=(0, 1), device=device)
-
-#         adv = None
-#         try:
-#             adv = attack.run(
-#                 fmodel,
-#                 img,
-#                 Misclassification(label),
-#             )
-#         except StopIteration:
-#             # Attack stopped due to query budget or wrapper stop
-#             adv = qlm.best_adv
-
-#         # ---- Save best adversarial example (optional) ----
-#         if qlm.best_adv is not None and save_adv_dir is not None:
-#             save_path = (
-#                 f"{save_adv_dir}/img_{i:03d}_label_{label.item()}.png"
-#             )
-#             save_tensor_image(qlm.best_adv.cpu(), save_path)
-
-#         # =====================================================
-#         #              CORRECT SUCCESS DEFINITIONS
-#         # =====================================================
-
-#         # ---- (1) Standard hard-label success ----
-#         hard_success = adv is not None
-#         hard_success_list.append(int(hard_success))
-
-#         # ---- (2) QEBA-style RMSE success ----
-#         rmse_success = hard_success and qlm.rmse_success
-#         rmse_success_list.append(int(rmse_success))
-
-#         # ---- L2 distortion (ONLY for hard successes) ----
-#         if hard_success:
-#             l2_val = torch.norm(
-#                 (adv - img).view(1, -1), p=2
-#             ).item()
-#             l2_list.append(l2_val)
-
-#         # ---- Query count (always recorded) ----
-#         query_list.append(qlm.queries)
-
-#     # =====================================================
-#     #               DATASET-LEVEL AGGREGATION
-#     # =====================================================
-
-#     hard_success_array = np.array(hard_success_list)
-#     rmse_success_array = np.array(rmse_success_list)
-#     query_array = np.array(query_list)
-
-#     hard_success_rate = hard_success_array.mean()
-#     rmse_success_rate = rmse_success_array.mean()
-#     mean_queries = query_array.mean()
-
-#     if hard_success_array.sum() > 0:
-#         mean_l2 = float(np.mean(l2_list))
-#     else:
-#         mean_l2 = float("nan")
-
-#     # ---- Pretty print ----
-#     print(f"{attack_name} results:")
-#     print(f"  Number of images: {num_images}")
-#     print(f"  Hard-label success rate: {hard_success_rate * 100:.2f}%")
-#     print(f"  RMSE≤{rmse_threshold} success rate: {rmse_success_rate * 100:.2f}%")
-#     print(f"  Mean L2 (hard successes): {mean_l2:.4f}")
-#     print(f"  Mean queries: {mean_queries:.1f}")
-#     print("--------------------------------------")
-
-#     return {
-#         "attack": attack_name,
-#         "num_images": num_images,
-#         "hard_success_rate": hard_success_rate,
-#         "rmse_success_rate": rmse_success_rate,
-#         "mean_l2": mean_l2,
-#         "mean_queries": mean_queries,
-#     }
-
-
 def run_attack_and_collect_stats(
     attack,
     attack_name: str,
@@ -341,21 +215,26 @@ def run_attack_and_collect_stats(
     max_queries: int,
     rmse_threshold: float,
     device: torch.device,
-    save_adv_dir: str = None,   # ★ 新增
+    save_adv_dir: str = None,
 ):
     """
-    Run a decision-based attack per image and collect dataset-level statistics
-    (Triangle Attack Table 1 style).
+    Run a decision-based attack per image and collect statistics.
+
+    Computes TWO success definitions:
+      (1) hard-label success (standard HSJA / Boundary definition)
+      (2) RMSE-constrained success (QEBA-style)
 
     Returns:
         dict with keys:
-            - success_rate
+            - hard_success_rate
+            - rmse_success_rate
             - mean_l2
             - mean_queries
             - num_images
     """
 
-    success_list = []
+    hard_success_list = []
+    rmse_success_list = []
     l2_list = []
     query_list = []
 
@@ -365,7 +244,7 @@ def run_attack_and_collect_stats(
         img = images[i : i + 1].to(device)
         label = labels[i : i + 1].to(device)
 
-        # ---- Query + RMSE aware wrapper ----
+        # ---- Query + RMSE aware wrapper (MEASUREMENT ONLY) ----
         qlm = QueryRMSELimitedModel(
             model=wrapped_model,
             max_queries=max_queries,
@@ -373,7 +252,8 @@ def run_attack_and_collect_stats(
             true_label=label,
             rmse_threshold=rmse_threshold,
         )
-        qlm.eval() 
+        qlm.eval()
+
         fmodel = PyTorchModel(qlm, bounds=(0, 1), device=device)
 
         adv = None
@@ -384,57 +264,177 @@ def run_attack_and_collect_stats(
                 Misclassification(label),
             )
         except StopIteration:
-            # early stop (success or budget exhausted)
+            # Attack stopped due to query budget or wrapper stop
             adv = qlm.best_adv
-        # =========================================================
-        # <<< INSERT HERE: save best adversarial image >>>
-        # =========================================================
+
+        # ---- Save best adversarial example (optional) ----
         if qlm.best_adv is not None and save_adv_dir is not None:
             save_path = (
                 f"{save_adv_dir}/img_{i:03d}_label_{label.item()}.png"
             )
             save_tensor_image(qlm.best_adv.cpu(), save_path)
 
-        # ---- Record per-image result ----
-        if qlm.success and adv is not None:
+        # =====================================================
+        #              CORRECT SUCCESS DEFINITIONS
+        # =====================================================
+
+        # ---- (1) Standard hard-label success ----
+        hard_success = adv is not None
+        hard_success_list.append(int(hard_success))
+
+        # ---- (2) QEBA-style RMSE success ----
+        rmse_success = hard_success and qlm.rmse_success
+        rmse_success_list.append(int(rmse_success))
+
+        # ---- L2 distortion (ONLY for hard successes) ----
+        if hard_success:
             l2_val = torch.norm(
                 (adv - img).view(1, -1), p=2
             ).item()
-
-            success_list.append(1)
             l2_list.append(l2_val)
-        else:
-            success_list.append(0)
 
+        # ---- Query count (always recorded) ----
         query_list.append(qlm.queries)
 
-    # ---- Dataset-level aggregation ----
-    success_array = np.array(success_list)
+    # =====================================================
+    #               DATASET-LEVEL AGGREGATION
+    # =====================================================
+
+    hard_success_array = np.array(hard_success_list)
+    rmse_success_array = np.array(rmse_success_list)
     query_array = np.array(query_list)
 
-    success_rate = success_array.mean()
+    hard_success_rate = hard_success_array.mean()
+    rmse_success_rate = rmse_success_array.mean()
     mean_queries = query_array.mean()
 
-    if success_array.sum() > 0:
+    if hard_success_array.sum() > 0:
         mean_l2 = float(np.mean(l2_list))
     else:
         mean_l2 = float("nan")
 
-    # ---- Pretty print (optional but useful) ----
+    # ---- Pretty print ----
     print(f"{attack_name} results:")
     print(f"  Number of images: {num_images}")
-    print(f"  Success rate: {success_rate * 100:.2f}%")
-    print(f"  Mean L2 (successful): {mean_l2:.4f}")
+    print(f"  Hard-label success rate: {hard_success_rate * 100:.2f}%")
+    print(f"  RMSE≤{rmse_threshold} success rate: {rmse_success_rate * 100:.2f}%")
+    print(f"  Mean L2 (hard successes): {mean_l2:.4f}")
     print(f"  Mean queries: {mean_queries:.1f}")
     print("--------------------------------------")
 
     return {
         "attack": attack_name,
         "num_images": num_images,
-        "success_rate": success_rate,
+        "hard_success_rate": hard_success_rate,
+        "rmse_success_rate": rmse_success_rate,
         "mean_l2": mean_l2,
         "mean_queries": mean_queries,
     }
+
+
+# def run_attack_and_collect_stats(
+#     attack,
+#     attack_name: str,
+#     images: torch.Tensor,
+#     labels: torch.Tensor,
+#     wrapped_model: torch.nn.Module,
+#     max_queries: int,
+#     rmse_threshold: float,
+#     device: torch.device,
+#     save_adv_dir: str = None,   # ★ 新增
+# ):
+#     """
+#     Run a decision-based attack per image and collect dataset-level statistics
+#     (Triangle Attack Table 1 style).
+
+#     Returns:
+#         dict with keys:
+#             - success_rate
+#             - mean_l2
+#             - mean_queries
+#             - num_images
+#     """
+
+#     success_list = []
+#     l2_list = []
+#     query_list = []
+
+#     num_images = images.shape[0]
+
+#     for i in range(num_images):
+#         img = images[i : i + 1].to(device)
+#         label = labels[i : i + 1].to(device)
+
+#         # ---- Query + RMSE aware wrapper ----
+#         qlm = QueryRMSELimitedModel(
+#             model=wrapped_model,
+#             max_queries=max_queries,
+#             original=img,
+#             true_label=label,
+#             rmse_threshold=rmse_threshold,
+#         )
+#         qlm.eval() 
+#         fmodel = PyTorchModel(qlm, bounds=(0, 1), device=device)
+
+#         adv = None
+#         try:
+#             adv = attack.run(
+#                 fmodel,
+#                 img,
+#                 Misclassification(label),
+#             )
+#         except StopIteration:
+#             # early stop (success or budget exhausted)
+#             adv = qlm.best_adv
+#         # =========================================================
+#         # <<< INSERT HERE: save best adversarial image >>>
+#         # =========================================================
+#         if qlm.best_adv is not None and save_adv_dir is not None:
+#             save_path = (
+#                 f"{save_adv_dir}/img_{i:03d}_label_{label.item()}.png"
+#             )
+#             save_tensor_image(qlm.best_adv.cpu(), save_path)
+
+#         # ---- Record per-image result ----
+#         if qlm.success and adv is not None:
+#             l2_val = torch.norm(
+#                 (adv - img).view(1, -1), p=2
+#             ).item()
+
+#             success_list.append(1)
+#             l2_list.append(l2_val)
+#         else:
+#             success_list.append(0)
+
+#         query_list.append(qlm.queries)
+
+#     # ---- Dataset-level aggregation ----
+#     success_array = np.array(success_list)
+#     query_array = np.array(query_list)
+
+#     success_rate = success_array.mean()
+#     mean_queries = query_array.mean()
+
+#     if success_array.sum() > 0:
+#         mean_l2 = float(np.mean(l2_list))
+#     else:
+#         mean_l2 = float("nan")
+
+#     # ---- Pretty print (optional but useful) ----
+#     print(f"{attack_name} results:")
+#     print(f"  Number of images: {num_images}")
+#     print(f"  Success rate: {success_rate * 100:.2f}%")
+#     print(f"  Mean L2 (successful): {mean_l2:.4f}")
+#     print(f"  Mean queries: {mean_queries:.1f}")
+#     print("--------------------------------------")
+
+#     return {
+#         "attack": attack_name,
+#         "num_images": num_images,
+#         "success_rate": success_rate,
+#         "mean_l2": mean_l2,
+#         "mean_queries": mean_queries,
+#     }
 
 
 
