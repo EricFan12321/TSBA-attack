@@ -178,7 +178,7 @@ print("The shape of filtered labels:", labels_filtered.shape)
 # rmse_threshold = 0.1     
 
 # Imagenet---------
-max_queries = 2000
+max_queries = 100
 rmse_threshold = 0.1     # 你之后可以 sweep：0.01 / 0.05 / 0.1
 
 
@@ -186,10 +186,10 @@ rmse_threshold = 0.1     # 你之后可以 sweep：0.01 / 0.05 / 0.1
 # ============================================================
 # Initialize attacks
 # ============================================================
-attack_ba = BoundaryAttack(steps=4000)  # CIFAR10: steps= 300 Imagenet: steps= 2000
-attack_hsja = HopSkipJumpAttack(steps=4000)
+attack_ba = BoundaryAttack(steps=200)  # CIFAR10: steps= 300 Imagenet: steps= 2000
+attack_hsja = HopSkipJumpAttack(steps=200)
 # attack_lw = LineWalkerAttack(steps=2000, lambda_tangent=0.2, init_attack=LinearSearchBlendedUniformNoiseAttack(steps=300)) 
-attack_ibta = IBTA(steps=4000)
+attack_ibta = IBTA(steps=200)
 
 # ============================================================
 # Run attacks and get statistics
