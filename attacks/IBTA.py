@@ -47,7 +47,7 @@ class IBTA(MinimizationAttack):
         self.tensorboard = tensorboard
         self.constraint = constraint
         # self.angle_threshold = angle_threshold   # ★ NEW
-        self.tangent_threshold = threshold 
+        self.tangent_threshold = tangent_threshold
         assert constraint in ("l2", "linf")
         self.distance = l2 if constraint == "l2" else linf
 
@@ -137,7 +137,7 @@ class IBTA(MinimizationAttack):
             # ★ Tangent norm termination (NEW)
             # ====================================================
             # ====================================================
-            if tangent_norm < tangent_threshold:
+            if tangent_norm < self.tangent_threshold:
                 break
 
             update = tangent_unit
