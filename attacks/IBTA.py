@@ -35,7 +35,8 @@ class IBTA(MinimizationAttack):
         gamma: float = 1.0,
         tensorboard: Union[Literal[False], None, str] = False,
         constraint: Literal["l2", "linf"] = "l2",
-        angle_threshold: float = 1e-3,   # ★ NEW
+        # angle_threshold: float = 1e-3, 
+        tangent_threshold: float = 1e-2,        
     ):
         self.init_attack = init_attack
         self.steps = steps
@@ -45,8 +46,8 @@ class IBTA(MinimizationAttack):
         self.gamma = gamma
         self.tensorboard = tensorboard
         self.constraint = constraint
-        self.angle_threshold = angle_threshold   # ★ NEW
-
+        # self.angle_threshold = angle_threshold   # ★ NEW
+        self.tangent_threshold = threshold 
         assert constraint in ("l2", "linf")
         self.distance = l2 if constraint == "l2" else linf
 
@@ -120,19 +121,24 @@ class IBTA(MinimizationAttack):
             ) + 1e-12
             tangent_unit = d_tangent / tangent_norm
 
-            # ====================================================
-            # ★ Angle-alignment termination (NEW)
-            # ====================================================
-            d_flat = flatten(d)
-            t_flat = flatten(tangent_unit)
+            # # ====================================================
+            # # ★ Angle-alignment termination
+            # # ====================================================
+            # d_flat = flatten(d)
+            # t_flat = flatten(tangent_unit)
 
-            cos_theta = ep.sum(d_flat * t_flat, axis=-1) / (
-                ep.norms.l2(d_flat, axis=-1) + 1e-12
-            )
+            # cos_theta = ep.sum(d_flat * t_flat, axis=-1) / (
+            #     ep.norms.l2(d_flat, axis=-1) + 1e-12
+            # )
 
-            if ep.all(ep.abs(cos_theta) < self.angle_threshold):
+            # if ep.all(ep.abs(cos_theta) < self.angle_threshold):
+            #     break
+            # ====================================================
+            # ★ Tangent norm termination (NEW)
+            # ====================================================
+            # ====================================================
+            if tangent_norm < tangent_threshold:
                 break
-            # ====================================================
 
             update = tangent_unit
             if self.constraint == "linf":
@@ -215,11 +221,13 @@ class IBTA(MinimizationAttack):
 
     def _project_to_tangent(self, d: ep.Tensor, normal: ep.Tensor) -> ep.Tensor:
         d_flat = flatten(d)
+        normal = -normal
         n_flat = flatten(normal)
 
-        proj = ep.sum(d_flat * n_flat, axis=-1) / (
-            ep.sum(n_flat * n_flat, axis=-1) + 1e-12
-        )
+        proj = ep.sum(d_flat * n_flat, axis=-1)       
+        # / (
+        #     ep.sum(n_flat * n_flat, axis=-1) + 1e-12
+        # )
         return d - atleast_kd(proj, d.ndim) * normal
 
     def _binary_search(self, is_adv, originals, perturbed):
