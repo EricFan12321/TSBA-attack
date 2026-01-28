@@ -179,7 +179,7 @@ print("The shape of filtered labels:", labels_filtered.shape)
 
 # Imagenet---------
 max_queries = 100
-rmse_threshold = 0.1     # 你之后可以 sweep：0.01 / 0.05 / 0.1
+rmse_threshold = 0.03     # 你之后可以 sweep：0.01 / 0.05 / 0.1
 
 
 
