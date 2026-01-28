@@ -29,8 +29,8 @@ class IBTA(MinimizationAttack):
         self,
         init_attack: Optional[MinimizationAttack] = None,
         steps: int = 120,
-        initial_normal_eval_steps: int = 20,
-        max_normal_eval_steps: int = 200,
+        initial_normal_eval_steps: int = 100,
+        max_normal_eval_steps: int = 10000,
         stepsize_search: Literal["geometric_progression"] = "geometric_progression",
         gamma: float = 1.0,
         tensorboard: Union[Literal[False], None, str] = False,
@@ -66,6 +66,8 @@ class IBTA(MinimizationAttack):
     ) -> T:
         raise_if_kwargs(kwargs)
         originals, restore_type = ep.astensor_(inputs)
+        del inputs, kwargs
+
         verify_input_bounds(originals, model)
 
         criterion = get_criterion(criterion)
