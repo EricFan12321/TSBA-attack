@@ -90,6 +90,9 @@ class QueryRMSELimitedModel(torch.nn.Module):
         self.rmse_success = False
         self.query_exhausted = False
 
+        # ⭐ NEW: record first success query
+        self.first_success_query = None
+
     def forward(self, x):
         """
         Forward pass with query counting.
@@ -136,6 +139,9 @@ class QueryRMSELimitedModel(torch.nn.Module):
             if rmse_val <= self.rmse_threshold:
                 self.rmse_success = True
                 # IMPORTANT: do NOT stop the attack here
+                # ⭐ record first success query (ONLY ONCE)
+                if self.first_success_query is None:
+                    self.first_success_query = self.queries
 
         return logits
 
@@ -237,6 +243,8 @@ def run_attack_and_collect_stats(
     rmse_success_list = []
     l2_list = []
     query_list = []
+    queries_to_success = []
+
 
     num_images = images.shape[0]
 
@@ -295,6 +303,13 @@ def run_attack_and_collect_stats(
 
         # ---- Query count (always recorded) ----
         query_list.append(qlm.queries)
+        
+        # ---- Queries to RMSE success (or INF if never reached) ----
+        if qlm.rmse_success:
+            queries_to_success.append(qlm.first_success_query)
+        else:
+            queries_to_success.append(max_queries + 1)
+
 
     # =====================================================
     #               DATASET-LEVEL AGGREGATION
@@ -303,6 +318,16 @@ def run_attack_and_collect_stats(
     hard_success_array = np.array(hard_success_list)
     rmse_success_array = np.array(rmse_success_list)
     query_array = np.array(query_list)
+    queries_to_success = np.array(queries_to_success)
+    successful_qts = queries_to_success[queries_to_success <= max_queries]
+    
+    if len(successful_qts) > 0:
+        mean_qts = float(successful_qts.mean())
+        median_qts = float(np.median(successful_qts))
+    else:
+        mean_qts = float("nan")
+        median_qts = float("nan")
+
 
     hard_success_rate = hard_success_array.mean()
     rmse_success_rate = rmse_success_array.mean()
@@ -320,6 +345,8 @@ def run_attack_and_collect_stats(
     print(f"  RMSE≤{rmse_threshold} success rate: {rmse_success_rate * 100:.2f}%")
     print(f"  Mean L2 (hard successes): {mean_l2:.4f}")
     print(f"  Mean queries: {mean_queries:.1f}")
+    print(f"  Mean queries to RMSE≤τ: {mean_qts:.1f}")
+    print(f"  Median queries to RMSE≤τ: {median_qts:.1f}")
     print("--------------------------------------")
 
     return {
@@ -329,6 +356,8 @@ def run_attack_and_collect_stats(
         "rmse_success_rate": rmse_success_rate,
         "mean_l2": mean_l2,
         "mean_queries": mean_queries,
+        "mean_queries_to_success": mean_qts,
+        "median_queries_to_success": median_qts,
     }
 
 
