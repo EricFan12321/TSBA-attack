@@ -62,101 +62,92 @@ def select_k_shared_correct_images(loader, models, k, device):
 
     raise RuntimeError(f"Only found {len(selected_images)} shared-correct images, but k={k}.")
 
-
-
 class QueryRMSELimitedModel(torch.nn.Module):
     """
-    A query-limited wrapper that:
-    - counts model queries
-    - tracks best adversarial example by RMSE
-    - tracks RMSE-based success (QEBA-style)
-    - does NOT redefine hard-label success
+    Paper-faithful query & RMSE tracking wrapper.
+
+    - Counts model queries
+    - Tracks best adversarial example by RMSE
+    - Records first query where RMSE ≤ threshold
+    - NEVER stops the attack
+    - NEVER decides success during the run
+
+    Success is evaluated post-hoc:
+        first_success_query ≤ query_budget
     """
 
-    def __init__(self, model, max_queries, original, true_label, rmse_threshold):
+    def __init__(self, model, original, true_label, rmse_threshold):
         super().__init__()
         self.model = model
-        self.max_queries = max_queries
         self.original = original.detach()
         self.true_label = true_label.detach()
         self.rmse_threshold = rmse_threshold
 
-        # bookkeeping
+        # query bookkeeping
         self.queries = 0
+
+        # best adversarial tracking
         self.best_adv = None
         self.best_rmse = float("inf")
 
-        # evaluation flags (DO NOT mix them)
+        # RMSE success tracking
         self.rmse_success = False
-        self.query_exhausted = False
-
-        # ⭐ NEW: record first success query
         self.first_success_query = None
 
     def forward(self, x):
         """
-        Forward pass with query counting.
-        This function NEVER decides hard-label success.
+        Forward pass:
+        - counts queries
+        - logs adversarial examples
+        - NEVER stops the attack
         """
 
         # ---- query counting ----
         batch_size = x.shape[0]
         self.queries += batch_size
 
-        if self.queries > self.max_queries:
-            self.query_exhausted = True
-            raise StopIteration(
-                f"Query budget exceeded: {self.queries} > {self.max_queries}"
-            )
-
         # ---- model inference ----
         logits = self.model(x)
         preds = logits.argmax(dim=1)
 
-        # ---- check adversarial samples ----
+        # ---- detect adversarial samples ----
         is_adv = preds.ne(self.true_label)
 
         if is_adv.any():
-            # compute RMSE per sample
+            # RMSE computation (paper definition)
             diff = x - self.original
             rmse = torch.sqrt(
                 torch.mean(diff.view(diff.shape[0], -1) ** 2, dim=1)
             )
 
-            # take best RMSE adversarial in batch
+            # choose best RMSE adversarial in batch
             rmse_adv = rmse[is_adv]
             rmse_val, idx_local = rmse_adv.min(dim=0)
             rmse_val = rmse_val.item()
 
             idx_global = torch.where(is_adv)[0][idx_local]
 
-            # update best adversarial example
+            # update best adversarial
             if rmse_val < self.best_rmse:
                 self.best_rmse = rmse_val
-                self.best_adv = x[idx_global : idx_global + 1].detach().clone()
+                self.best_adv = (
+                    x[idx_global : idx_global + 1]
+                    .detach()
+                    .clone()
+                )
 
-            # mark RMSE success (QEBA-style)
-            if rmse_val <= self.rmse_threshold:
+            # record first RMSE success (ONLY ONCE)
+            if (
+                rmse_val <= self.rmse_threshold
+                and self.first_success_query is None
+            ):
                 self.rmse_success = True
-                # IMPORTANT: do NOT stop the attack here
-                # ⭐ record first success query (ONLY ONCE)
-                if self.first_success_query is None:
-                    self.first_success_query = self.queries
+                self.first_success_query = self.queries
 
         return logits
 
-class NormalizedModel(nn.Module):
-    def __init__(self, model, mean, std):
-        super().__init__()
-        self.model = model
-        self.register_buffer("mean", mean.view(1,3,1,1))
-        self.register_buffer("std", std.view(1,3,1,1))
 
-    def forward(self, x):
-        mean = self.mean.to(x.device)
-        std = self.std.to(x.device)
-        x = (x - mean) / std
-        return self.model(x)
+
 
 def run_attack_and_collect_stats(
     attack,
@@ -164,13 +155,15 @@ def run_attack_and_collect_stats(
     images: torch.Tensor,
     labels: torch.Tensor,
     wrapped_model: torch.nn.Module,
-    query_budget: int,          # ★ single variable
+    query_budget: int,
     rmse_threshold: float,
     device: torch.device,
 ):
     """
-    Scheme B evaluation:
-    Attack success rate under a fixed query budget (RMSE constrained).
+    Scheme B evaluation (Triangle Attack protocol):
+
+    Success = an adversarial example with RMSE ≤ rmse_threshold
+              is found within query_budget queries.
     """
 
     rmse_success_list = []
@@ -180,9 +173,9 @@ def run_attack_and_collect_stats(
         img = images[i : i + 1].to(device)
         label = labels[i : i + 1].to(device)
 
+        # ---- paper-faithful query/RMSE tracker ----
         qlm = QueryRMSELimitedModel(
             model=wrapped_model,
-            max_queries=query_budget,
             original=img,
             true_label=label,
             rmse_threshold=rmse_threshold,
@@ -191,19 +184,20 @@ def run_attack_and_collect_stats(
 
         fmodel = PyTorchModel(qlm, bounds=(0, 1), device=device)
 
-        try:
-            attack.run(
-                fmodel,
-                img,
-                Misclassification(label),
-            )
-        except StopIteration:
-            pass
-
-        rmse_success = (
-            qlm.best_adv is not None
-            and qlm.rmse_success
+        # ---- run attack normally (NO interruption) ----
+        attack.run(
+            fmodel,
+            img,
+            Misclassification(label),
         )
+
+        # ---- Scheme B success definition (POST-HOC) ----
+        rmse_success = (
+            qlm.rmse_success
+            and qlm.first_success_query is not None
+            and qlm.first_success_query <= query_budget
+        )
+
         rmse_success_list.append(int(rmse_success))
 
     rmse_success_rate = float(np.mean(rmse_success_list))
@@ -224,7 +218,18 @@ def run_attack_and_collect_stats(
 
 
 
+class NormalizedModel(nn.Module):
+    def __init__(self, model, mean, std):
+        super().__init__()
+        self.model = model
+        self.register_buffer("mean", mean.view(1,3,1,1))
+        self.register_buffer("std", std.view(1,3,1,1))
 
+    def forward(self, x):
+        mean = self.mean.to(x.device)
+        std = self.std.to(x.device)
+        x = (x - mean) / std
+        return self.model(x)
 
 
 
