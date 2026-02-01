@@ -178,7 +178,8 @@ print("The shape of filtered labels:", labels_filtered.shape)
 # rmse_threshold = 0.1     
 
 # Imagenet---------
-max_queries = [200, 400, 600, 800, 1000]
+# query_buget = [200, 400, 600, 800, 1000]
+query_buget = 1000
 rmse_threshold = 0.05     # 你之后可以 sweep：0.01 / 0.05 / 0.1
 
 
@@ -186,49 +187,49 @@ rmse_threshold = 0.05     # 你之后可以 sweep：0.01 / 0.05 / 0.1
 # ============================================================
 # Initialize attacks
 # ============================================================
-attack_ba = BoundaryAttack(steps=200)  # CIFAR10: steps= 300 Imagenet: steps= 2000
-attack_hsja = HopSkipJumpAttack(steps=200)
+attack_ba = BoundaryAttack(steps=query_buget)  # CIFAR10: steps= 300 Imagenet: steps= 2000
+attack_hsja = HopSkipJumpAttack(steps=query_buget)
 # attack_lw = LineWalkerAttack(steps=2000, lambda_tangent=0.2, init_attack=LinearSearchBlendedUniformNoiseAttack(steps=300)) 
-attack_ibta = IBTA(steps=200)
+attack_ibta = IBTA(steps=query_buget)
 
 # ============================================================
 # Run attacks and get statistics
 # ============================================================
-for query_buget in max_queries: 
-    ba_stats = run_attack_and_collect_stats(
-        attack=attack_ba,
-        attack_name="Boundary Attack",
-        images=images_filtered,
-        labels=labels_filtered,
-        wrapped_model=wrapped_model,
-        query_budget=query_buget,
-        rmse_threshold=rmse_threshold,
-        device=device,
-        # save_adv_dir="outputs/adversarial/BoundaryAttack",
-    )
-    
-    hsja_stats = run_attack_and_collect_stats(
-        attack=attack_hsja,
-        attack_name="HSJA",
-        images=images_filtered,
-        labels=labels_filtered,
-        wrapped_model=wrapped_model,
-        query_budget=query_buget,
-        rmse_threshold=rmse_threshold,
-        device=device,
-        # save_adv_dir="outputs/adversarial/HSJA",
-    )
-    ibta_stats = run_attack_and_collect_stats(
-        attack=attack_ibta,
-        attack_name="IBTA",
-        images=images_filtered,
-        labels=labels_filtered,
-        wrapped_model=wrapped_model,
-        query_budget=query_buget,
-        rmse_threshold=rmse_threshold,
-        device=device,
-        # save_adv_dir="outputs/adversarial/HSJA",
-    )
+
+ba_stats = run_attack_and_collect_stats(
+    attack=attack_ba,
+    attack_name="Boundary Attack",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model,
+    query_budget=query_buget,
+    rmse_threshold=rmse_threshold,
+    device=device,
+    # save_adv_dir="outputs/adversarial/BoundaryAttack",
+)
+
+hsja_stats = run_attack_and_collect_stats(
+    attack=attack_hsja,
+    attack_name="HSJA",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model,
+    query_budget=query_buget,
+    rmse_threshold=rmse_threshold,
+    device=device,
+    # save_adv_dir="outputs/adversarial/HSJA",
+)
+ibta_stats = run_attack_and_collect_stats(
+    attack=attack_ibta,
+    attack_name="IBTA",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model,
+    query_budget=query_buget,
+    rmse_threshold=rmse_threshold,
+    device=device,
+    # save_adv_dir="outputs/adversarial/HSJA",
+)
 
 
 # lw_stats = run_attack_and_collect_stats(
