@@ -88,9 +88,10 @@ class IBTA(MinimizationAttack):
             # ---- normal estimation at boundary ----
             delta = self.select_delta(original, distance, step)   # delta defines the size of the noise
             x_b = self._binary_search(is_adversarial, original, x_adv)  # x_b: projection of x_adv on boundary
-            boundary_estimation_steps = int(                    # number of neighbors for normal estimation
-                min(self.initial_num_evals * math.sqrt(step + 1), self.max_num_evals)
-            )
+            # boundary_estimation_steps = int(                    # number of neighbors for normal estimation
+            #     min(self.initial_num_evals * math.sqrt(step + 1), self.max_num_evals)
+            # )
+            boundary_estimation_steps = self.initial_num_evals
             normal = self._estimate_boundary_normal(           # normal estimation(same as HSJA)          
                 is_adversarial,
                 x_b,
