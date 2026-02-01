@@ -101,13 +101,11 @@ testloader = DataLoader(
 # print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 
 
-
 # ResNet18 for ImageNet ----------------------------------------------------
 from torchvision.models import resnet18, ResNet18_Weights
 model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
 model = model.to(device)  
 model.eval()
-
 
 # Normalization parameters for ImageNet-------------------
 mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
@@ -118,28 +116,11 @@ wrapped_model = NormalizedModel(model, mean, std)
 wrapped_model.eval()
 
 
-# Evaluate the accuracy of model --------Option 1(√)
+# -------------Evaluate the accuracy of model -------------
 accuracy = evaluate_model_accuracy(testloader, wrapped_model, device)
 print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 
-# Evaluate the accuracy of model --------Option 2
-# correct = 0
-# total = 0
-# with torch.no_grad():
-#     for images, labels in testloader:
-#         images = images.to(device)
-#         labels = labels.to(device)
-#         preds = model(images).argmax(1)
-#         correct += (preds == labels).sum().item()
-#         total += labels.size(0)
-# acc = 100.0 * correct / total
-# print(f"ImageNet Top-1 Accuracy: {acc:.2f}%")
-
 #--------------------------------------------Filter Images-------------------------------------------------------------
-# Q1: What images should be used for generating adversarial examples?
-# A1: The correctly classified images would be used for generating adversarial examples.
-# Q2: How many images in CIFAR-10 and ImageNet should be used for generating adversarial examples?
-# A2: 10 images per class for CIFAR10 and Imagenet
 
 # # ------------------------------Filter Images(CIFAR10)---------------------------
 # images_filtered, labels_filtered = filter_correct_cifar10_images(
@@ -148,26 +129,17 @@ print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
 #     k=100,
 #     device=device,
 # )
-
-# # Test: select 1 correctly classified image -------------------------------------------------
-# print("\n=== Selecting one images from the filtered images ===") 
-# N = images_filtered.shape[0]
-# idx = torch.randint(0, N, (1,)) # Random integer in [0, N-1]
-# images_filtered = images_filtered[idx]  # This will have shape [1, 3, H, W]
-# labels_filtered = labels_filtered[idx]
-# print("imag_single shape:", images_filtered.shape)
-# print("label_single shape:", labels_filtered.shape)                                                       
-# print("Original label:", labels_filtered.tolist())
-
 # #------------------------------Filter Images(Imagenet)---------------------------
 images_filtered, labels_filtered = filter_correct_imagenet_images(
     testloader=testloader,
     wrapped_model=wrapped_model,
-    k=1,          # 每个类别最多取 1 张，直到收集到 k 个不同类别的正确样本为止。
+    k=1,          # k images/per class
     device=device,
 )
 print("The shape of filtered images:", images_filtered.shape)
 print("The shape of filtered labels:", labels_filtered.shape)
+
+##------- verify all the images in images_filtered are correctly classified----
 #----------------------------------------Run Attacks------------------------------------------------------------
 
 # ============================================================
@@ -178,7 +150,6 @@ print("The shape of filtered labels:", labels_filtered.shape)
 # rmse_threshold = 0.1     
 
 # Imagenet---------
-# query_buget = [200, 400, 600, 800, 1000]
 query_buget = 1000
 rmse_threshold = 0.05     # 你之后可以 sweep：0.01 / 0.05 / 0.1
 
@@ -195,6 +166,23 @@ attack_hsja = HopSkipJumpAttack(steps=50)
 # ============================================================
 # Run attacks and get statistics
 # ============================================================
+hsja_stats = run_attack_and_collect_stats(
+    attack=attack_hsja,
+    attack_name="HSJA",
+    images=images_filtered,
+    labels=labels_filtered,
+    wrapped_model=wrapped_model,
+    query_budget=query_buget,
+    rmse_threshold=rmse_threshold,
+    device=device,
+    # save_adv_dir="outputs/adversarial/HSJA",
+)
+
+
+
+
+
+
 
 # ba_stats = run_attack_and_collect_stats(
 #     attack=attack_ba,
@@ -208,17 +196,7 @@ attack_hsja = HopSkipJumpAttack(steps=50)
 #     # save_adv_dir="outputs/adversarial/BoundaryAttack",
 # )
 
-hsja_stats = run_attack_and_collect_stats(
-    attack=attack_hsja,
-    attack_name="HSJA",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=wrapped_model,
-    query_budget=query_buget,
-    rmse_threshold=rmse_threshold,
-    device=device,
-    # save_adv_dir="outputs/adversarial/HSJA",
-)
+
 # ibta_stats = run_attack_and_collect_stats(
 #     attack=attack_ibta,
 #     attack_name="IBTA",
