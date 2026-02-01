@@ -188,9 +188,9 @@ rmse_threshold = 0.05     # 你之后可以 sweep：0.01 / 0.05 / 0.1
 # Initialize attacks
 # ============================================================
 attack_ba = BoundaryAttack(steps=query_buget)  # CIFAR10: steps= 300 Imagenet: steps= 2000
-attack_hsja = HopSkipJumpAttack(steps=query_buget)
+attack_hsja = HopSkipJumpAttack()
 # attack_lw = LineWalkerAttack(steps=2000, lambda_tangent=0.2, init_attack=LinearSearchBlendedUniformNoiseAttack(steps=300)) 
-attack_ibta = IBTA(steps=query_buget)
+# attack_ibta = IBTA(steps=query_buget)
 
 # ============================================================
 # Run attacks and get statistics
