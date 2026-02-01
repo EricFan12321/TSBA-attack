@@ -1,4 +1,4 @@
-
+# Purpose of this script: to reproduce the results of Table 1 using the HSJA attack
 
 ##------------------------Utilities---------------------------------------
 import torch
@@ -136,8 +136,6 @@ correct_images = collect_correct_imagenet_images(
         device,
         NUM_IMAGES,
         )
- 
-
 
 #---------------------------Wrapping model ---------------------------------
 import foolbox as fb
