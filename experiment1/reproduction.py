@@ -73,6 +73,106 @@ class QueryCounter(nn.Module):
     def forward(self, x):
         self.queries += x.shape[0]
         return self.model(x)
+def compute_rmse(x: torch.Tensor, x_adv: torch.Tensor) -> float:
+    """
+    x, x_adv: shape (1, C, H, W), values in [0,1]
+    """
+    assert x.shape == x_adv.shape
+    return torch.sqrt(torch.mean((x - x_adv) ** 2)).item()
+
+
+def run_hsja_and_evaluate(
+    img,
+    label,
+    fb_model,
+    qc_model,
+    attack,
+    device,
+    query_budget,
+):
+    """
+    Returns:
+        rmse_value (float or None)
+        queries_used (int)
+        success (bool)
+    """
+    x = img.unsqueeze(0).to(device)
+    y = torch.tensor([label], device=device)
+
+    qc_model.queries = 0
+    criterion = Misclassification(y)
+
+    advs, _, success = attack(
+        fb_model,
+        x,
+        criterion,
+        epsilons=None,
+    )
+
+    queries_used = qc_model.queries
+
+    if (not success.item()) or queries_used > query_budget:
+        return None, queries_used, False
+
+    x_adv = advs[0]
+    rmse_value = compute_rmse(x, x_adv)
+
+    return rmse_value, queries_used, True
+
+def evaluate_thresholds(rmse_value, thresholds):
+    """
+    Returns dict: {threshold: bool}
+    """
+    return {th: rmse_value <= th for th in thresholds}
+
+
+
+from collections import defaultdict
+
+def evaluate_hsja_table1(
+    correct_images,
+    fb_model,
+    qc_model,
+    attack,
+    device,
+    query_budget,
+    thresholds,
+):
+    success_counts = defaultdict(int)
+    total_images = len(correct_images)
+
+    for idx, (img, label) in enumerate(correct_images):
+        rmse_value, queries, ok = run_hsja_and_evaluate(
+            img,
+            label,
+            fb_model,
+            qc_model,
+            attack,
+            device,
+            query_budget,
+        )
+
+        if not ok:
+            continue  # failed for all thresholds
+
+        threshold_results = evaluate_thresholds(rmse_value, thresholds)
+        for th, success in threshold_results.items():
+            if success:
+                success_counts[th] += 1
+
+        # 🔍 optional debug print
+        print(
+            f"[{idx:03d}] "
+            f"queries={queries:4d}, "
+            f"rmse={rmse_value:.5f}"
+        )
+
+    success_rates = {
+        th: 100.0 * success_counts[th] / total_images
+        for th in thresholds
+    }
+
+    return success_rates
 
 
 # ------------------------------------------------------
@@ -175,3 +275,36 @@ print("success:", success.item())
 
 if queries_used > QUERY_BUDGET:
     print("Attack failed: query budget exceeded")
+
+
+
+#--------------------------single-image sanity check----------------------
+rmse, queries, ok = run_hsja_and_evaluate(
+    correct_images[0][0],
+    correct_images[0][1],
+    fb_model,
+    qc_model,
+    attack,
+    device,
+    QUERY_BUDGET,
+)
+
+print("RMSE:", rmse)
+print("Queries:", queries)
+print("Attack success:", ok)
+
+#----------------------result of table 1------------------------------
+results = evaluate_hsja_table1(
+    correct_images=correct_images,
+    fb_model=fb_model,
+    qc_model=qc_model,
+    attack=attack,
+    device=device,
+    query_budget=QUERY_BUDGET,
+    thresholds=RMSE_THRESHOLDS,
+)
+
+print("HSJA success rates:")
+for th, rate in results.items():
+    print(f"  RMSE ≤ {th}: {rate:.2f}%")
+
