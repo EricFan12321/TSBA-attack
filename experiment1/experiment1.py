@@ -196,17 +196,17 @@ attack_hsja = HopSkipJumpAttack()
 # Run attacks and get statistics
 # ============================================================
 
-ba_stats = run_attack_and_collect_stats(
-    attack=attack_ba,
-    attack_name="Boundary Attack",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=wrapped_model,
-    query_budget=query_buget,
-    rmse_threshold=rmse_threshold,
-    device=device,
-    # save_adv_dir="outputs/adversarial/BoundaryAttack",
-)
+# ba_stats = run_attack_and_collect_stats(
+#     attack=attack_ba,
+#     attack_name="Boundary Attack",
+#     images=images_filtered,
+#     labels=labels_filtered,
+#     wrapped_model=wrapped_model,
+#     query_budget=query_buget,
+#     rmse_threshold=rmse_threshold,
+#     device=device,
+#     # save_adv_dir="outputs/adversarial/BoundaryAttack",
+# )
 
 hsja_stats = run_attack_and_collect_stats(
     attack=attack_hsja,
@@ -219,17 +219,17 @@ hsja_stats = run_attack_and_collect_stats(
     device=device,
     # save_adv_dir="outputs/adversarial/HSJA",
 )
-ibta_stats = run_attack_and_collect_stats(
-    attack=attack_ibta,
-    attack_name="IBTA",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=wrapped_model,
-    query_budget=query_buget,
-    rmse_threshold=rmse_threshold,
-    device=device,
-    # save_adv_dir="outputs/adversarial/HSJA",
-)
+# ibta_stats = run_attack_and_collect_stats(
+#     attack=attack_ibta,
+#     attack_name="IBTA",
+#     images=images_filtered,
+#     labels=labels_filtered,
+#     wrapped_model=wrapped_model,
+#     query_budget=query_buget,
+#     rmse_threshold=rmse_threshold,
+#     device=device,
+#     # save_adv_dir="outputs/adversarial/HSJA",
+# )
 
 
 # lw_stats = run_attack_and_collect_stats(
