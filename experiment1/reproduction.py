@@ -296,7 +296,7 @@ def get_statistic(correct_images,
                   qc_model,
                   fb_model,
                   attack,
-                  device,)
+                  device,):
     img, label = correct_images[0]
     x = img.unsqueeze(0).to(device)                         # image
     y = torch.tensor([label], device=device)                # label
