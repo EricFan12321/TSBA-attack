@@ -121,7 +121,7 @@ def run_hsja_and_evaluate(
     x_adv = advs[0]
     success = is_adversarial(x_adv, x, wrapped_model)
 
-    if (not success.item()) or queries_used > query_budget:
+    if (not success) or queries_used > query_budget:
         return None, queries_used, False
 
     x_adv = advs[0]
