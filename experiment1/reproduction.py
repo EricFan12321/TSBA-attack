@@ -286,6 +286,9 @@ if queries_used > QUERY_BUDGET:
     print("Attack failed: query budget exceeded")
 
 
+# Get the rmse of the final adversarial example
+rmse = compute_rmse(x, advs)
+print("RMSE of adversarial example:", rmse)
 
 # #--------------------------single-image sanity check----------------------
 # rmse, queries, ok = run_hsja_and_evaluate(
