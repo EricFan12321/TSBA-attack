@@ -259,7 +259,7 @@ fb_model = fb.PyTorchModel(qc_model,bounds=(0, 1))
 from foolbox.attacks import HopSkipJumpAttack
 from foolbox.criteria import Misclassification
 attack = HopSkipJumpAttack(
-    steps=64,
+    steps=10,
     initial_gradient_eval_steps=100,
     max_gradient_eval_steps=10000,
     gamma=1.0,
