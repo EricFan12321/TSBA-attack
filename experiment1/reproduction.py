@@ -197,7 +197,7 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 
 QUERY_BUDGET = 1000
 RMSE_THRESHOLDS = [0.1, 0.05, 0.01]
-NUM_IMAGES = 200
+NUM_IMAGES = 40
 
 #---------------------------Dataset loading----------------------------
 from torchvision.datasets import ImageNet
@@ -214,8 +214,11 @@ testset = ImageNet(
     split="val",
     transform=transform,
 )
+# # Choose only 100 images---------------------
+num_images = 100
+subset = Subset(testset, list(range(num_images)))
 testloader = DataLoader(
-    testset,               #testset,                                       
+    subset,               #testset,                                       
     batch_size=1,
     shuffle=True,
     num_workers=2,
