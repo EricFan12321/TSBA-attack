@@ -13,17 +13,22 @@ def set_seed(seed=0):
     torch.cuda.manual_seed_all(seed)
 
 def collect_correct_imagenet_images(dataset, model, device, num_images):
+    model.eval()
     selected = []
-    for img, label in dataset:
-        if len(selected) >= num_images:
-            break
-        x = img.unsqueeze(0).to(device)
-        logits = model(x)
-        y_pred = logits.argmax(dim=1).item()
-        if y_pred == label:
-            selected.append((img, label))
+    with torch.no_grad():
+        for img, label in dataset:
+            if len(selected) >= num_images:
+                break
+            x = img.unsqueeze(0).to(device)
+            logits = model(x)
+            y_pred = logits.argmax(dim=1).item()
+            if y_pred == int(label):
+                selected.append((img.cpu(), int(label)))
 
-    assert len(selected) == num_images
+    if len(selected) < num_images:
+        raise RuntimeError(
+            f"Only collected {len(selected)} images, expected {num_images}"
+        )
     return selected
 
 def evaluate_model_accuracy(
@@ -84,12 +89,9 @@ def compute_rmse(x: torch.Tensor, x_adv: torch.Tensor) -> float:
 
 @torch.no_grad()
 def is_adversarial(x_adv: torch.Tensor, x: torch.Tensor, model) -> bool:
-    y_orig = model(x).argmax(dim=1)
-    y_adv = model(x_adv).argmax(dim=1)
+    y_orig = model(x).argmax(dim=1).item()
+    y_adv = model(x_adv).argmax(dim=1).item()
     return (y_adv != y_orig)
-
-
-
 
 def run_hsja_and_evaluate(
     img,
@@ -113,14 +115,11 @@ def run_hsja_and_evaluate(
     qc_model.queries = 0
     criterion = Misclassification(y)
 
-    advs = attack(
-        fb_model,
-        x,
-        criterion,
-    )
+    advs = attack.run(fb_model, x, criterion)
 
     queries_used = qc_model.queries
-    success = is_adversarial(advs, x, wrapped_model)
+    x_adv = advs[0]
+    success = is_adversarial(x_adv, x, wrapped_model)
 
     if (not success.item()) or queries_used > query_budget:
         return None, queries_used, False
