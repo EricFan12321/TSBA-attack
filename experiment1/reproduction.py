@@ -279,7 +279,7 @@ advs = attack.run(fb_model, x,criterion)
 queries_used = qc_model.queries
 success = is_adversarial(advs, x, wrapped_model)  # define a function is_adversarial
 print("queries:", queries_used)
-print("success:", success.item())
+print("success:", success)
 
 
 if queries_used > QUERY_BUDGET:
