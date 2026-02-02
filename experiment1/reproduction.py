@@ -266,46 +266,79 @@ attack = HopSkipJumpAttack(
 )
 
 #--------------------Test on single image---------------------------------
-img, label = correct_images[0]
-x = img.unsqueeze(0).to(device)                         # image
-y = torch.tensor([label], device=device)                # label
 
-qc_model.queries = 0
+# img, label = correct_images[0]
+# x = img.unsqueeze(0).to(device)                         # image
+# y = torch.tensor([label], device=device)                # label
 
-criterion = Misclassification(y)
+# qc_model.queries = 0
 
-advs = attack.run(fb_model, x,criterion)
+# criterion = Misclassification(y)
 
-queries_used = qc_model.queries
-success = is_adversarial(advs, x, wrapped_model)  # define a function is_adversarial
+# advs = attack.run(fb_model, x,criterion)
+
+# queries_used = qc_model.queries
+# success = is_adversarial(advs, x, wrapped_model)  # define a function is_adversarial
+# print("queries:", queries_used)
+# print("success:", success)
+
+
+# if queries_used > QUERY_BUDGET:
+#     print("Attack failed: query budget exceeded")
+
+
+# # Get the rmse of the final adversarial example
+# rmse = compute_rmse(x, advs)
+# print("RMSE of adversarial example:", rmse)
+
+def get_statistic(correct_images,     
+                  wrapped_model,
+                  qc_model,
+                  fb_model,
+                  attack,
+                  device,)
+    img, label = correct_images[0]
+    x = img.unsqueeze(0).to(device)                         # image
+    y = torch.tensor([label], device=device)                # label
+                      
+    # Get metric 'rsme'
+    qc_model.queries = 0
+    advs = attack.run(fb_model, x,criterion)
+    queries_used = qc_model.queries
+    
+    # Get metric 'rsme'
+    rmse = compute_rmse(x, advs)
+    # Get metric 'success'
+    success = is_adversarial(advs, x, wrapped_model) 
+    return rmse, queries_used, success             # success: wheather the resulting adv is adversarial or not
+
+rmse, queries_used, success = get_statistic(correct_images,     
+                                            wrapped_model,
+                                            qc_model,
+                                            fb_model,
+                                            attack,
+                                            device)
+print("=============Get statistics for single image=================")
+print("RMSE of adversarial example:", rmse)
 print("queries:", queries_used)
 print("success:", success)
 
-
-if queries_used > QUERY_BUDGET:
-    print("Attack failed: query budget exceeded")
-
-
-# Get the rmse of the final adversarial example
-rmse = compute_rmse(x, advs)
-print("RMSE of adversarial example:", rmse)
-
 #--------------------------single-image sanity check----------------------
-print("=============single-image sanity check=================")
-rmse, queries, ok = run_hsja_and_evaluate(
-    correct_images[0][0],
-    correct_images[0][1],
-    wrapped_model,
-    qc_model,
-    fb_model,
-    attack,
-    device,
-    QUERY_BUDGET,
-)
+# print("=============single-image sanity check=================")
+# rmse, queries, ok = run_hsja_and_evaluate(
+#     correct_images[0][0],
+#     correct_images[0][1],
+#     wrapped_model,
+#     qc_model,
+#     fb_model,
+#     attack,
+#     device,
+#     QUERY_BUDGET,
+# )
 
-print("RMSE:", rmse)
-print("Queries:", queries)
-print("Attack success:", ok)
+# print("RMSE:", rmse)
+# print("Queries:", queries)
+# print("Attack success:", ok)
 
 # #----------------------result of table 1------------------------------
 # results = evaluate_hsja_table1(
