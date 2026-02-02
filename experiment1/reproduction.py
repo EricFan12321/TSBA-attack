@@ -258,8 +258,8 @@ from foolbox.attacks import HopSkipJumpAttack
 from foolbox.criteria import Misclassification
 attack = HopSkipJumpAttack(
     steps=64,
-    initial_num_evals=100,
-    max_num_evals=10000,
+    initial_gradient_eval_steps=100,
+    max_gradient_eval_steps=10000,
     gamma=1.0,
 )
 
