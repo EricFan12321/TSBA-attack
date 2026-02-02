@@ -81,11 +81,21 @@ def compute_rmse(x: torch.Tensor, x_adv: torch.Tensor) -> float:
     return torch.sqrt(torch.mean((x - x_adv) ** 2)).item()
 
 
+@torch.no_grad()
+def is_adversarial(x_adv: torch.Tensor, x: torch.Tensor, model) -> bool:
+    y_orig = model(x).argmax(dim=1)
+    y_adv = model(x_adv).argmax(dim=1)
+    return (y_adv != y_orig)
+
+
+
+
 def run_hsja_and_evaluate(
     img,
     label,
-    fb_model,
+    wrapped_model,
     qc_model,
+    fb_model,
     attack,
     device,
     query_budget,
@@ -102,14 +112,14 @@ def run_hsja_and_evaluate(
     qc_model.queries = 0
     criterion = Misclassification(y)
 
-    advs, _, success = attack(
+    advs = attack(
         fb_model,
         x,
         criterion,
-        epsilons=None,
     )
 
     queries_used = qc_model.queries
+    success = is_adversarial(advs, x, wrapped_model)
 
     if (not success.item()) or queries_used > query_budget:
         return None, queries_used, False
@@ -131,8 +141,9 @@ from collections import defaultdict
 
 def evaluate_hsja_table1(
     correct_images,
-    fb_model,
+    wrapped_model,
     qc_model,
+    fb_model,
     attack,
     device,
     query_budget,
@@ -145,8 +156,9 @@ def evaluate_hsja_table1(
         rmse_value, queries, ok = run_hsja_and_evaluate(
             img,
             label,
-            fb_model,
+            wrapped_model,
             qc_model,
+            fb_model,
             attack,
             device,
             query_budget,
@@ -185,8 +197,6 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 QUERY_BUDGET = 1000
 RMSE_THRESHOLDS = [0.1, 0.05, 0.01]
 NUM_IMAGES = 200
-
-
 
 #---------------------------Dataset loading----------------------------
 from torchvision.datasets import ImageNet
@@ -261,14 +271,10 @@ qc_model.queries = 0
 
 criterion = Misclassification(y)
 
-advs, _, success = attack(
-    fb_model,
-    x,
-    criterion,
-    epsilons=None,
-)
+advs = attack.run(fb_model, x,criterion)
 
 queries_used = qc_model.queries
+success = is_adversarial(advs, x, wrapped_model)  # define a function is_adversarial
 print("queries:", queries_used)
 print("success:", success.item())
 
@@ -278,33 +284,35 @@ if queries_used > QUERY_BUDGET:
 
 
 
-#--------------------------single-image sanity check----------------------
-rmse, queries, ok = run_hsja_and_evaluate(
-    correct_images[0][0],
-    correct_images[0][1],
-    fb_model,
-    qc_model,
-    attack,
-    device,
-    QUERY_BUDGET,
-)
+# #--------------------------single-image sanity check----------------------
+# rmse, queries, ok = run_hsja_and_evaluate(
+#     correct_images[0][0],
+#     correct_images[0][1],
+#     wrapped_model,
+#     qc_model,
+#     fb_model,
+#     attack,
+#     device,
+#     QUERY_BUDGET,
+# )
 
-print("RMSE:", rmse)
-print("Queries:", queries)
-print("Attack success:", ok)
+# print("RMSE:", rmse)
+# print("Queries:", queries)
+# print("Attack success:", ok)
 
-#----------------------result of table 1------------------------------
-results = evaluate_hsja_table1(
-    correct_images=correct_images,
-    fb_model=fb_model,
-    qc_model=qc_model,
-    attack=attack,
-    device=device,
-    query_budget=QUERY_BUDGET,
-    thresholds=RMSE_THRESHOLDS,
-)
+# #----------------------result of table 1------------------------------
+# results = evaluate_hsja_table1(
+#     correct_images=correct_images,
+#     wrapped_model=wrapped_model,
+#     qc_model=qc_model,
+#     fb_model=fb_model,
+#     attack=attack,
+#     device=device,
+#     query_budget=QUERY_BUDGET,
+#     thresholds=RMSE_THRESHOLDS,
+# )
 
-print("HSJA success rates:")
-for th, rate in results.items():
-    print(f"  RMSE ≤ {th}: {rate:.2f}%")
+# print("HSJA success rates:")
+# for th, rate in results.items():
+#     print(f"  RMSE ≤ {th}: {rate:.2f}%")
 
