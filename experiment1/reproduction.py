@@ -290,21 +290,22 @@ if queries_used > QUERY_BUDGET:
 rmse = compute_rmse(x, advs)
 print("RMSE of adversarial example:", rmse)
 
-# #--------------------------single-image sanity check----------------------
-# rmse, queries, ok = run_hsja_and_evaluate(
-#     correct_images[0][0],
-#     correct_images[0][1],
-#     wrapped_model,
-#     qc_model,
-#     fb_model,
-#     attack,
-#     device,
-#     QUERY_BUDGET,
-# )
+#--------------------------single-image sanity check----------------------
+print("=============single-image sanity check=================")
+rmse, queries, ok = run_hsja_and_evaluate(
+    correct_images[0][0],
+    correct_images[0][1],
+    wrapped_model,
+    qc_model,
+    fb_model,
+    attack,
+    device,
+    QUERY_BUDGET,
+)
 
-# print("RMSE:", rmse)
-# print("Queries:", queries)
-# print("Attack success:", ok)
+print("RMSE:", rmse)
+print("Queries:", queries)
+print("Attack success:", ok)
 
 # #----------------------result of table 1------------------------------
 # results = evaluate_hsja_table1(
