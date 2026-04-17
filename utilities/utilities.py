@@ -146,9 +146,6 @@ class QueryRMSELimitedModel(torch.nn.Module):
 
         return logits
 
-
-
-
 def run_attack_and_collect_stats(
     attack,
     attack_name: str,
@@ -160,20 +157,21 @@ def run_attack_and_collect_stats(
     device: torch.device,
 ):
     """
-    Scheme B evaluation (Triangle Attack protocol):
+    Scheme B evaluation (Triangle Attack protocol)
 
-    Success = an adversarial example with RMSE ≤ rmse_threshold
-              is found within query_budget queries.
+    Success = adversarial with RMSE ≤ threshold within query_budget
     """
 
-    rmse_success_list = []
+    success_list = []
+    query_list = []
+
     num_images = images.shape[0]
 
     for i in range(num_images):
         img = images[i : i + 1].to(device)
         label = labels[i : i + 1].to(device)
 
-        # ---- paper-faithful query/RMSE tracker ----
+        # ---- Query tracker ----
         qlm = QueryRMSELimitedModel(
             model=wrapped_model,
             original=img,
@@ -184,37 +182,46 @@ def run_attack_and_collect_stats(
 
         fmodel = PyTorchModel(qlm, bounds=(0, 1), device=device)
 
-        # ---- run attack normally (NO interruption) ----
+        # ---- run attack ----
         attack.run(
             fmodel,
             img,
             Misclassification(label),
         )
 
-        # ---- Scheme B success definition (POST-HOC) ----
-        rmse_success = (
+        # ---- success check ----
+        if (
             qlm.rmse_success
             and qlm.first_success_query is not None
             and qlm.first_success_query <= query_budget
-        )
+        ):
+            success_list.append(1)
+            query_list.append(qlm.first_success_query)
+        else:
+            success_list.append(0)
 
-        rmse_success_list.append(int(rmse_success))
+    # ---- metrics ----
+    success_rate = float(np.mean(success_list))
 
-    rmse_success_rate = float(np.mean(rmse_success_list))
+    if len(query_list) > 0:
+        median_queries = int(np.median(query_list))
+    else:
+        median_queries = None
 
+    # ---- print ----
     print(
         f"{attack_name} | Q={query_budget} | "
-        f"RMSE≤{rmse_threshold} ASR: {rmse_success_rate * 100:.2f}%"
+        f"ASR: {success_rate * 100:.2f}% | "
+        f"MedianQ: {median_queries}"
     )
 
     return {
         "attack": attack_name,
         "query_budget": query_budget,
-        "rmse_threshold": rmse_threshold,
+        "success_rate": success_rate,
+        "median_queries": median_queries,
         "num_images": num_images,
-        "rmse_success_rate": rmse_success_rate,
     }
-
 
 
 
