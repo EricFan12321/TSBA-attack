@@ -56,7 +56,7 @@ transform = transforms.Compose([
 testset = ImageNet(root=imagenet_root, split="val", transform=transform)
 
 # Use subset for speed (important)
-num_images = 200
+num_images = 5 #200
 subset = Subset(testset, list(range(num_images)))
 
 testloader = DataLoader(
@@ -100,22 +100,15 @@ print("Filtered images:", images_filtered.shape)
 # ============================================================
 # Experiment config
 # ============================================================
-query_budgets = [500, 1000, 1500]
-rmse_threshold = 0.05
+query_budgets = [50] #[500, 1000, 1500]
+rmse_threshold = 0.5 # 0.05
 
 # ============================================================
 # Initialize attacks
 # ============================================================
-attack_ba = BoundaryAttack(steps=2000)
-
-attack_hsja = HopSkipJumpAttack(
-    steps=50,
-)
-
-attack_tsba = TSBABoundaryAttack(
-    steps=200,
-    subspace_dim=50,
-)
+attack_ba = BoundaryAttack(steps=200) #(steps=2000)
+attack_hsja = HopSkipJumpAttack(steps=10) #(steps=50)
+attack_tsba = TSBABoundaryAttack(steps=20, subspace_dim=20) #(steps=200, subspace_dim=50)
 
 # ============================================================
 # Run experiments
