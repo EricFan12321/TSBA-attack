@@ -18,259 +18,175 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 import torch
-import torchvision
+import numpy as np
 import torchvision.transforms as transforms
-
-
-from foolbox.models import PyTorchModel
-from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
-from robustbench.utils import load_model
 from torchvision.datasets import ImageNet
 from torch.utils.data import DataLoader, Subset
-from utilities.utilities import NormalizedModel, evaluate_model_accuracy, run_attack_and_collect_stats, select_k_shared_correct_images
+
+from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack
+from robustbench.utils import load_model
+
+# ===== Your modules =====
+from attacks.TSBA import TSBABoundaryAttack
+from utilities.utilities import (
+    NormalizedModel,
+    evaluate_model_accuracy,
+    run_attack_and_collect_stats,
+    select_k_shared_correct_images,
+)
 
 # ============================================================
-# Device: GPU 
+# Device
 # ============================================================
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
 print("=" * 60)
-use_cuda = device.type == "cuda"
 print(f"Running on device: {device}")
-if use_cuda:
+if device.type == "cuda":
     print(f"GPU: {torch.cuda.get_device_name(0)}")
-else:
-    print("GPU not available, using CPU only")
 print("=" * 60)
 
 torch.manual_seed(0)
-if use_cuda:
+np.random.seed(0)
+if device.type == "cuda":
     torch.cuda.manual_seed_all(0)
-
-# (Optional but useful for CNNs on GPU)
-if use_cuda:
     torch.backends.cudnn.benchmark = True
 
 # ============================================================
-# Dataset(Imagenet)
+# Dataset (ImageNet)
 # ============================================================
-imagenet_root = "./data"   # 指向包含 devkit 和 img_val 的目录
+imagenet_root = "./data"
+
 transform = transforms.Compose([
-    transforms.Resize(256),        # Resize shorter side to 256
-    transforms.CenterCrop(224),    # Crop to 224x224
+    transforms.Resize(256),
+    transforms.CenterCrop(224),
     transforms.ToTensor(),
 ])
-testset = ImageNet(
-    root=imagenet_root,
-    split="val",
-    transform=transform,   
-)
 
-# # Choose only 100 images---------------------
+testset = ImageNet(root=imagenet_root, split="val", transform=transform)
+
+# use subset for speed
 num_images = 200
 subset = Subset(testset, list(range(num_images)))
 
 testloader = DataLoader(
-    subset,  #testset,                                         
+    subset,
     batch_size=1,
     shuffle=True,
     num_workers=4,
 )
 
 # ============================================================
-# Three Robust Models
+# Load Models (RobustBench)
 # ============================================================
-# Standard model
-model_std    = load_model('Standard_R50', dataset='imagenet', threat_model='Linf')  
-model_std = model_std.to(device)  
+model_std = load_model('Standard_R50', dataset='imagenet', threat_model='Linf').to(device)
+model_pgd = load_model('Engstrom2019Robustness', dataset='imagenet', threat_model='Linf').to(device)
+model_rs  = load_model('Salman2020Do_R50', dataset='imagenet', threat_model='Linf').to(device)
+
 model_std.eval()
-
-# Defense1:  (PGD / TRADES robust)
-model_pgd    = load_model('Engstrom2019Robustness', dataset='imagenet', threat_model='Linf') 
-model_pgd = model_pgd.to(device)  
 model_pgd.eval()
-
-# Defense2: (Randomized Smoothing robust)
-model_rs = load_model('Salman2020Do_R50', dataset='imagenet', threat_model='Linf') 
-model_rs = model_rs.to(device)  
 model_rs.eval()
 
+# ============================================================
+# Normalization (CRITICAL)
+# ============================================================
+mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1,3,1,1).to(device)
+std  = torch.tensor([0.229, 0.224, 0.225]).reshape(1,3,1,1).to(device)
+
+wrapped_model_std = NormalizedModel(model_std, mean, std).eval()
+wrapped_model_pgd = NormalizedModel(model_pgd, mean, std).eval()
+wrapped_model_rs  = NormalizedModel(model_rs,  mean, std).eval()
 
 # ============================================================
-# Verify Model Accuracy on ImageNet (Sanity Check)
+# Accuracy Check (Sanity)
 # ============================================================
 print("\n=========== VERIFYING MODEL ACCURACY ===========")
-# Option 1(√)----------------------------------
-acc_std = evaluate_model_accuracy(testloader, model_std, device)
-acc_pgd = evaluate_model_accuracy(testloader, model_pgd, device)
-acc_rs = evaluate_model_accuracy(testloader, model_rs, device)
 
-print(f"Standard Model Accuracy (Top-1): {acc_std :.2f}%")
-print(f"PGD Robust Model Accuracy (Top-1): {acc_pgd:.2f}%")
-print(f"RS Robust Model Accuracy (Top-1): {acc_rs:.2f}%")
+acc_std = evaluate_model_accuracy(testloader, wrapped_model_std, device)
+acc_pgd = evaluate_model_accuracy(testloader, wrapped_model_pgd, device)
+acc_rs  = evaluate_model_accuracy(testloader, wrapped_model_rs, device)
 
-
-
+print(f"Standard Model Accuracy: {acc_std:.2f}%")
+print(f"PGD Robust Model Accuracy: {acc_pgd:.2f}%")
+print(f"RS Robust Model Accuracy: {acc_rs:.2f}%")
 
 print("===============================================\n")
 
+# ============================================================
+# Select shared correctly classified images
+# ============================================================
+models = [wrapped_model_std, wrapped_model_pgd, wrapped_model_rs]
 
-# # ============================================================
-# # Filter Images(√)
-# # ============================================================
-models = [model_std, model_pgd, model_rs]
 images_filtered, labels_filtered = select_k_shared_correct_images(
     loader=testloader,
     models=models,
-    k=100,                    # choose k images
+    k=30,   # IMPORTANT: smaller is better
     device=device
 )
-print("The shape of filtered images:", images_filtered.shape)
-print("The shape of filtered labels:", labels_filtered.shape)
 
-
+print("Filtered images:", images_filtered.shape)
 
 # ============================================================
 # Initialize attacks
 # ============================================================
 attack_ba = BoundaryAttack(steps=2000)
-attack_hsja = HopSkipJumpAttack(steps=2000)
+attack_hsja = HopSkipJumpAttack(steps=100)
+
+attack_tsba = TSBABoundaryAttack(
+    steps=200,
+    subspace_dim=50,
+)
 
 # ============================================================
-# Experiment config
+# Experiment settings
 # ============================================================
-max_queries = 5000
-rmse_threshold = 0.1     # 你之后可以 sweep：0.03 / 0.05 / 0.1
-
+query_budget = 5000
+rmse_threshold = 0.1
 
 # ============================================================
-# Run attacks and get statistics
+# Run attacks
 # ============================================================
-ba_stats_std = run_attack_and_collect_stats(
-    attack=attack_ba,
-    attack_name="BoundaryAttack_std",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=model_std,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-)
-ba_stats_pgd = run_attack_and_collect_stats(
-    attack=attack_ba,
-    attack_name="BoundaryAttack_pgd",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model= model_pgd,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-)
+def run_all(attacks_name, attack, model, model_name):
+    return run_attack_and_collect_stats(
+        attack=attack,
+        attack_name=f"{attacks_name}_{model_name}",
+        images=images_filtered,
+        labels=labels_filtered,
+        wrapped_model=model,
+        query_budget=query_budget,
+        rmse_threshold=rmse_threshold,
+        device=device,
+    )
 
-ba_stats_rs = run_attack_and_collect_stats(
-    attack=attack_ba,
-    attack_name="BoundaryAttack_rs",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=model_rs,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-)
+# Boundary Attack
+ba_std = run_all("BA", attack_ba, wrapped_model_std, "std")
+ba_pgd = run_all("BA", attack_ba, wrapped_model_pgd, "pgd")
+ba_rs  = run_all("BA", attack_ba, wrapped_model_rs,  "rs")
 
-hsja_stats_std = run_attack_and_collect_stats(
-    attack=attack_hsja,
-    attack_name="HSJA_std",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=model_std,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-)
+# HSJA
+hsja_std = run_all("HSJA", attack_hsja, wrapped_model_std, "std")
+hsja_pgd = run_all("HSJA", attack_hsja, wrapped_model_pgd, "pgd")
+hsja_rs  = run_all("HSJA", attack_hsja, wrapped_model_rs,  "rs")
 
-hsja_stats_pgd = run_attack_and_collect_stats(
-    attack=attack_hsja,
-    attack_name="HSJA_pgd",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=model_pgd,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-)
+# TSBA
+tsba_std = run_all("TSBA", attack_tsba, wrapped_model_std, "std")
+tsba_pgd = run_all("TSBA", attack_tsba, wrapped_model_pgd, "pgd")
+tsba_rs  = run_all("TSBA", attack_tsba, wrapped_model_rs,  "rs")
 
-hsja_stats_rs = run_attack_and_collect_stats(
-    attack=attack_hsja,
-    attack_name="HSJA_rs",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=model_rs,
-    max_queries=max_queries,
-    rmse_threshold=rmse_threshold,
-    device=device,
-)
+# ============================================================
+# Print Table 2 results
+# ============================================================
+print("\n=========== FINAL RESULTS (TABLE 2) ===========")
 
+results = [
+    ba_std, ba_pgd, ba_rs,
+    hsja_std, hsja_pgd, hsja_rs,
+    tsba_std, tsba_pgd, tsba_rs,
+]
 
-# # ============================================================
-# # Final summary (dataset-level)
-# # ============================================================
-# print("\n=========== FINAL SUMMARY ===========")
-# for stats in [ba_stats_std, ba_stats_pgd, ba_stats_rs,
-# hsja_stats_std, hsja_stats_pgd, hsja_stats_rs
-# ]:
-#     print(f"{stats['attack']}:")
-#     print(f"  Success rate: {stats['success_rate'] * 100:.2f}%")
-#     print(f"  Mean L2 (successful): {stats['mean_l2']:.4f}")
-#     print(f"  Mean queries: {stats['mean_queries']:.1f}")
-#     print("-----------------------------------")
-# print("====================================")
+for r in results:
+    print(f"{r['attack']}: "
+          f"ASR={r['success_rate']*100:.2f}% | "
+          f"MedianQ={r['median_queries']}")
 
-
-# # =========== VERIFYING MODEL ACCURACY ===========Option 2(√)
-# correct_std = 0
-# correct_pgd = 0
-# correct_rs = 0
-# total = 0
-
-# with torch.no_grad():
-#     for images, labels in testloader:
-#         images = images.to(device)
-#         labels = labels.to(device)
-
-#         # Standard model
-#         preds_std = model_std(images).argmax(1)
-#         correct_std += (preds_std == labels).sum().item()
-#         total += labels.size(0)
-        
-#         # Defense1:  (PGD / TRADES robust)
-#         preds_pgd = model_pgd(images).argmax(1)
-#         correct_pgd  += (preds_pgd == labels).sum().item()
-
-#         # Defense2: (Randomized Smoothing robust)
-#         preds_rs = model_rs(images).argmax(1)
-#         correct_rs  += (preds_rs == labels).sum().item()
-        
-# acc_std = 100.0 * correct_std  / total
-# acc_pgd = 100.0 * correct_pgd / total
-# acc_rs = 100.0 * correct_rs / total
-# print(f"Standard Model Accuracy (Top-1): {acc_std :.2f}%")
-# print(f"PGD Robust Model Accuracy (Top-1): {acc_pgd:.2f}%")
-# print(f"RS Robust Model Accuracy (Top-1): {acc_rs:.2f}%")
-
-
-
-# # Normalization parameters for ImageNet-----------------------------------------
-# mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
-# std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
-
-
-
-# # Wrap models 
-# wrapped_model_std = NormalizedModel(model_std, mean, std)
-# wrapped_model_std.eval()
-
-# wrapped_model_pgd = NormalizedModel(model_pgd, mean, std)
-# wrapped_model_pgd.eval()
-
-# wrapped_model_rs = NormalizedModel(model_rs, mean, std)
-# wrapped_model_rs.eval()
+print("===============================================")
