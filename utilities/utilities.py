@@ -104,7 +104,7 @@ class QueryRMSELimitedModel(torch.nn.Module):
 
         # ---- query counting ----
         batch_size = x.shape[0]
-        self.queries += batch_size
+        self.queries += 1
 
         # ---- model inference ----
         logits = self.model(x)
@@ -112,37 +112,21 @@ class QueryRMSELimitedModel(torch.nn.Module):
 
         # ---- detect adversarial samples ----
         is_adv = preds.ne(self.true_label)
-
-        if is_adv.any():
-            # RMSE computation (paper definition)
-            diff = x - self.original
-            rmse = torch.sqrt(
-                torch.mean(diff.view(diff.shape[0], -1) ** 2, dim=1)
-            )
-
-            # choose best RMSE adversarial in batch
-            rmse_adv = rmse[is_adv]
-            rmse_val, idx_local = rmse_adv.min(dim=0)
-            rmse_val = rmse_val.item()
-
-            idx_global = torch.where(is_adv)[0][idx_local]
-
-            # update best adversarial
-            if rmse_val < self.best_rmse:
-                self.best_rmse = rmse_val
-                self.best_adv = (
-                    x[idx_global : idx_global + 1]
-                    .detach()
-                    .clone()
-                )
-
-            # record first RMSE success (ONLY ONCE)
-            if (
-                rmse_val <= self.rmse_threshold
-                and self.first_success_query is None
-            ):
-                self.rmse_success = True
-                self.first_success_query = self.queries
+        for j in range(x.shape[0]):
+            if is_adv[j]:
+                diff = (x[j] - self.original).detach()
+                rmse_val = torch.sqrt(torch.mean(diff.view(-1) ** 2)).item()
+        
+                if rmse_val < self.best_rmse:
+                    self.best_rmse = rmse_val
+                    self.best_adv = x[j:j+1].detach().clone()
+        
+                if (
+                    rmse_val <= self.rmse_threshold
+                    and self.first_success_query is None
+                ):
+                    self.rmse_success = True
+                    self.first_success_query = self.queries
 
         return logits
 
