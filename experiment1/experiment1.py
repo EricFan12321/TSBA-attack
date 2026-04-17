@@ -1,227 +1,207 @@
-# Purpose of this experiment: to prove our attack(LineWalker) is better(more queries-efficient) than other attacks(boundary attack, HSJA)
 import os
 import sys
-
-PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-if PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, PROJECT_ROOT)
-
+import json
 import torch
-import torchvision
+import numpy as np
 import torchvision.transforms as transforms
-
 from torchvision.datasets import ImageNet
 from torch.utils.data import DataLoader, Subset
+
 from foolbox.models import PyTorchModel
-from foolbox.attacks import HopSkipJumpAttack, BoundaryAttack, LinearSearchBlendedUniformNoiseAttack
-from attacks.LineWalkerAttack import LineWalkerAttack
-from attacks.IBTA import IBTA
+from foolbox.attacks import (
+    HopSkipJumpAttack,
+    BoundaryAttack,
+    LinearSearchBlendedUniformNoiseAttack,
+)
+
+# ===== Import your TSBA =====
+from attacks.TSBA import TSBABoundaryAttack
+
 from utilities.utilities import (
     NormalizedModel,
-    filter_correct_cifar10_images,
     filter_correct_imagenet_images,
     evaluate_model_accuracy,
     run_attack_and_collect_stats,
 )
 
-
 # ============================================================
-# Device: CPU / GPU auto switch
+# Device setup
 # ============================================================
-use_cuda = torch.cuda.is_available()          # ★ CHANGED
-device = torch.device("cuda" if use_cuda else "cpu")  # ★ CHANGED
+use_cuda = torch.cuda.is_available()
+device = torch.device("cuda" if use_cuda else "cpu")
 
 print("=" * 60)
 print(f"Running on device: {device}")
 if use_cuda:
     print(f"GPU: {torch.cuda.get_device_name(0)}")
-else:
-    print("GPU not available, using CPU only")
 print("=" * 60)
 
 torch.manual_seed(0)
+np.random.seed(0)
 if use_cuda:
     torch.cuda.manual_seed_all(0)
-
-# (Optional but useful for CNNs on GPU)
-if use_cuda:
     torch.backends.cudnn.benchmark = True
 
+# ============================================================
+# Dataset (ImageNet)
+# ============================================================
+imagenet_root = "./data"
 
-
-#----------------------------------------Dataset------------------------------------------------------------------
-# # CIFAR10-------------------------------------------------------------------
-# batch_size = 256
-# transform = transforms.ToTensor() # <-- Only unnormalized
-# testset = torchvision.datasets.CIFAR10(root='./data', train=False, download=True, transform=transform)
-# testloader = torch.utils.data.DataLoader(
-#     testset,
-#     batch_size=batch_size,
-#     shuffle=False,
-#     num_workers=0
-# )
-
-# # Normalization parameters for CIFAR-10-----------------------------------------
-# mean = torch.tensor([0.4914, 0.4822, 0.4465]).reshape(1, 3, 1, 1)
-# std = torch.tensor([0.2023, 0.1994, 0.2010]).reshape(1, 3, 1, 1)
-
-
-# ImageNet-------------------------------------------------------------------
-imagenet_root = "./data"   # 指向包含 devkit 和 img_val 的目录
 transform = transforms.Compose([
-    transforms.Resize(256),        # Resize shorter side to 256
-    transforms.CenterCrop(224),    # Crop to 224x224
+    transforms.Resize(256),
+    transforms.CenterCrop(224),
     transforms.ToTensor(),
 ])
-testset = ImageNet(
-    root=imagenet_root,
-    split="val",
-    transform=transform,
-)
 
-# # Choose only 100 images---------------------
-num_images = 1000
+testset = ImageNet(root=imagenet_root, split="val", transform=transform)
+
+# Use subset for speed (important)
+num_images = 200
 subset = Subset(testset, list(range(num_images)))
 
 testloader = DataLoader(
-    subset,               #testset,                                       
+    subset,
     batch_size=1,
     shuffle=True,
     num_workers=2,
 )
 
-
-
-#----------------------------------------Model---------------------------------------------------------------------
-# # Resnet20 for CIFAR-10----------------------------------------------------
-# model = torch.hub.load("chenyaofo/pytorch-cifar-models", "cifar10_resnet20", pretrained=True) # Load the public available pretrained resnet20 on cifar10
-
-# # Evaluate accuracy of model ( Resnet20 for CIFAR-10: 92.59%; )------------------------------------
-# accuracy = evaluate_model_accuracy(dataloader=testloader, wrapped_model=wrapped_model, device=device)
-# print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
-
-
-# ResNet18 for ImageNet ----------------------------------------------------
+# ============================================================
+# Model
+# ============================================================
 from torchvision.models import resnet18, ResNet18_Weights
+
 model = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
-model = model.to(device)  
+model = model.to(device)
 model.eval()
 
-# Normalization parameters for ImageNet-------------------
 mean = torch.tensor([0.485, 0.456, 0.406]).reshape(1, 3, 1, 1)
 std = torch.tensor([0.229, 0.224, 0.225]).reshape(1, 3, 1, 1)
 
-# Including the normalization in the wrapping model
 wrapped_model = NormalizedModel(model, mean, std)
 wrapped_model.eval()
 
-
-# -------------Evaluate the accuracy of model -------------
+# Accuracy check
 accuracy = evaluate_model_accuracy(testloader, wrapped_model, device)
-print(f"Test Accuracy of loaded model: {accuracy:.2f}%")
+print(f"Model Accuracy: {accuracy:.2f}%")
 
-#--------------------------------------------Filter Images-------------------------------------------------------------
-
-# # ------------------------------Filter Images(CIFAR10)---------------------------
-# images_filtered, labels_filtered = filter_correct_cifar10_images(
-#     testloader=testloader,
-#     wrapped_model=wrapped_model,
-#     k=100,
-#     device=device,
-# )
-# #------------------------------Filter Images(Imagenet)---------------------------
+# ============================================================
+# Filter correctly classified images
+# ============================================================
 images_filtered, labels_filtered = filter_correct_imagenet_images(
     testloader=testloader,
     wrapped_model=wrapped_model,
-    k=1,          # k images/per class
+    k=10,   # ~100 images total
     device=device,
 )
-print("The shape of filtered images:", images_filtered.shape)
-print("The shape of filtered labels:", labels_filtered.shape)
 
-##------- verify all the images in images_filtered are correctly classified----
-#----------------------------------------Run Attacks------------------------------------------------------------
+print("Filtered images:", images_filtered.shape)
 
 # ============================================================
 # Experiment config
 # ============================================================
-# # CIFAR10 ---------
-# max_queries = 500
-# rmse_threshold = 0.1     
-
-# Imagenet---------
-query_buget = 1000
-rmse_threshold = 0.05     # 你之后可以 sweep：0.01 / 0.05 / 0.1
-
-
+query_budgets = [500, 1000, 1500]
+rmse_threshold = 0.05
 
 # ============================================================
 # Initialize attacks
 # ============================================================
-# attack_ba = BoundaryAttack(steps=query_buget)  # CIFAR10: steps= 300 Imagenet: steps= 2000
-attack_hsja = HopSkipJumpAttack(steps=50)
-# attack_lw = LineWalkerAttack(steps=2000, lambda_tangent=0.2, init_attack=LinearSearchBlendedUniformNoiseAttack(steps=300)) 
-# attack_ibta = IBTA(steps=query_buget)
+attack_ba = BoundaryAttack(steps=2000)
 
-# ============================================================
-# Run attacks and get statistics
-# ============================================================
-hsja_stats = run_attack_and_collect_stats(
-    attack=attack_hsja,
-    attack_name="HSJA",
-    images=images_filtered,
-    labels=labels_filtered,
-    wrapped_model=wrapped_model,
-    query_budget=query_buget,
-    rmse_threshold=rmse_threshold,
-    device=device,
-    # save_adv_dir="outputs/adversarial/HSJA",
+attack_hsja = HopSkipJumpAttack(
+    steps=50,
 )
 
+attack_tsba = TSBABoundaryAttack(
+    steps=200,
+    subspace_dim=50,
+)
 
+# ============================================================
+# Run experiments
+# ============================================================
+all_results = []
 
+for query_budget in query_budgets:
 
+    print("\n" + "=" * 60)
+    print(f"Query Budget = {query_budget}")
+    print("=" * 60)
 
+    # -------- Boundary Attack --------
+    ba_stats = run_attack_and_collect_stats(
+        attack=attack_ba,
+        attack_name="Boundary Attack",
+        images=images_filtered,
+        labels=labels_filtered,
+        wrapped_model=wrapped_model,
+        query_budget=query_budget,
+        rmse_threshold=rmse_threshold,
+        device=device,
+    )
 
+    # -------- HSJA --------
+    hsja_stats = run_attack_and_collect_stats(
+        attack=attack_hsja,
+        attack_name="HSJA",
+        images=images_filtered,
+        labels=labels_filtered,
+        wrapped_model=wrapped_model,
+        query_budget=query_budget,
+        rmse_threshold=rmse_threshold,
+        device=device,
+    )
 
-# ba_stats = run_attack_and_collect_stats(
-#     attack=attack_ba,
-#     attack_name="Boundary Attack",
-#     images=images_filtered,
-#     labels=labels_filtered,
-#     wrapped_model=wrapped_model,
-#     query_budget=query_buget,
-#     rmse_threshold=rmse_threshold,
-#     device=device,
-#     # save_adv_dir="outputs/adversarial/BoundaryAttack",
-# )
+    # -------- TSBA --------
+    tsba_stats = run_attack_and_collect_stats(
+        attack=attack_tsba,
+        attack_name="TSBA",
+        images=images_filtered,
+        labels=labels_filtered,
+        wrapped_model=wrapped_model,
+        query_budget=query_budget,
+        rmse_threshold=rmse_threshold,
+        device=device,
+    )
 
+    all_results.append({
+        "budget": query_budget,
+        "BA": ba_stats,
+        "HSJA": hsja_stats,
+        "TSBA": tsba_stats,
+    })
 
-# ibta_stats = run_attack_and_collect_stats(
-#     attack=attack_ibta,
-#     attack_name="IBTA",
-#     images=images_filtered,
-#     labels=labels_filtered,
-#     wrapped_model=wrapped_model,
-#     query_budget=query_buget,
-#     rmse_threshold=rmse_threshold,
-#     device=device,
-#     # save_adv_dir="outputs/adversarial/HSJA",
-# )
+# ============================================================
+# Print final results (Table 1)
+# ============================================================
+print("\n" + "=" * 60)
+print("FINAL RESULTS (TABLE 1)")
+print("=" * 60)
 
+for res in all_results:
+    b = res["budget"]
 
-# lw_stats = run_attack_and_collect_stats(
-#     attack=attack_lw,
-#     attack_name="LineWalker",
-#     images=images_filtered,
-#     labels=labels_filtered,
-#     wrapped_model=wrapped_model,
-#     max_queries=max_queries,
-#     rmse_threshold=rmse_threshold,
-#     device=device,
-#     # save_adv_dir="outputs/adversarial/LineWalker",
-# )
+    print(f"\nQuery Budget = {b}")
 
+    print(f"Boundary Attack: "
+          f"SR={res['BA']['success_rate']:.2f}, "
+          f"MedianQ={res['BA']['median_queries']}")
+
+    print(f"HSJA: "
+          f"SR={res['HSJA']['success_rate']:.2f}, "
+          f"MedianQ={res['HSJA']['median_queries']}")
+
+    print(f"TSBA: "
+          f"SR={res['TSBA']['success_rate']:.2f}, "
+          f"MedianQ={res['TSBA']['median_queries']}")
+
+# ============================================================
+# Save results
+# ============================================================
+with open("results_table1.json", "w") as f:
+    json.dump(all_results, f, indent=2)
+
+print("\nResults saved to results_table1.json")
 
 
 
