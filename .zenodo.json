@@ -1,20 +1,53 @@
 {
   "title": "TSBA: code and data for \"Tangent Subspace Boundary Attack for query-efficient decision-based black-box adversarial examples\"",
   "upload_type": "software",
-  "description": "Source code of the Tangent Subspace Boundary Attack (TSBA) and of six baseline decision-based attacks (Boundary Attack, HSJA, QEBA-F, GeoDA, SurFree, Triangle Attack) reimplemented in one query-counting framework; the frozen experiment configuration; and the data generated in the study: calibration and evaluation splits and image lists for ImageNet (ILSVRC-2012) and CIFAR-10, per-image calibration records, per-image records of all attacks, and the tables and figures of the paper. ImageNet and CIFAR-10 images are not included; see README.md. Code: MIT licence; data in data/: CC BY 4.0 (LICENSE-DATA).",
+  "description": "Source code of the Tangent Subspace Boundary Attack (TSBA) and of six baseline decision-based attacks (Boundary Attack, HSJA, QEBA-F, GeoDA, SurFree, Triangle Attack) reimplemented in one query-counting framework; the frozen experiment configuration; and the data generated in the study: calibration and evaluation splits and image lists for ImageNet (ILSVRC-2012) and CIFAR-10, per-image calibration records, per-image records of all attacks, and the tables and figures of the paper. ImageNet and CIFAR-10 images are not included; see README.md. Code: MIT licence; data in data/: CC BY 4.0 (LICENSE-DATA). Version 2.0.0 supersedes v1.0.0 (code of the original submission) and corresponds to the revised manuscript.",
   "creators": [
-    {"name": "Fan, Liming", "affiliation": "Universiti Malaya"},
-    {"name": "Mohd Khairuddin, Anis Salwa", "affiliation": "Universiti Malaya"},
-    {"name": "Liu, Haichuan", "affiliation": "Universiti Malaya"},
-    {"name": "Qin, Qiyuan", "affiliation": "Universiti Malaya"},
-    {"name": "Hasikin, Khairunnisa Binti", "affiliation": "Universiti Malaya"},
-    {"name": "Chan, Chee Seng", "affiliation": "Universiti Malaya"}
+    {
+      "name": "Fan, Liming",
+      "affiliation": "Universiti Malaya"
+    },
+    {
+      "name": "Mohd Khairuddin, Anis Salwa",
+      "affiliation": "Universiti Malaya"
+    },
+    {
+      "name": "Liu, Haichuan",
+      "affiliation": "Universiti Malaya"
+    },
+    {
+      "name": "Qin, Qiyuan",
+      "affiliation": "Universiti Malaya"
+    },
+    {
+      "name": "Hasikin, Khairunnisa Binti",
+      "affiliation": "Universiti Malaya"
+    },
+    {
+      "name": "Chan, Chee Seng",
+      "affiliation": "Universiti Malaya"
+    }
   ],
-  "keywords": ["adversarial examples", "decision-based attack", "black-box attack", "query efficiency", "robustness evaluation"],
+  "keywords": [
+    "adversarial examples",
+    "decision-based attack",
+    "black-box attack",
+    "query efficiency",
+    "robustness evaluation"
+  ],
   "license": "MIT",
   "access_right": "open",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "related_identifiers": [
-    {"identifier": "https://github.com/EricFan12321/TSBA-attack", "relation": "isSupplementTo", "scheme": "url"}
+    {
+      "identifier": "https://github.com/EricFan12321/TSBA-attack/tree/v2.0.0",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.24555804",
+      "relation": "isNewVersionOf",
+      "scheme": "doi"
+    }
   ]
 }

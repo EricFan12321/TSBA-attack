@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this code or data, please cite the paper and the Zenodo record of the version you use."
 title: "TSBA: code and data for \"Tangent Subspace Boundary Attack for query-efficient decision-based black-box adversarial examples\""
 type: software
-version: "1.0.0"
+version: "2.0.0"
 date-released: "2026-12-08"
 license: MIT
 repository-code: "https://github.com/EricFan12321/TSBA-attack"
