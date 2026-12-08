@@ -3,6 +3,7 @@ message: "If you use this code or data, please cite the paper and the Zenodo rec
 title: "TSBA: code and data for \"Tangent Subspace Boundary Attack for query-efficient decision-based black-box adversarial examples\""
 type: software
 version: "2.1.0"
+doi: "10.5281/zenodo.24555803"
 date-released: "2026-12-08"
 license: MIT
 repository-code: "https://github.com/EricFan12321/TSBA-attack"

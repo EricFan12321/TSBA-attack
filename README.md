@@ -1,5 +1,7 @@
 # TSBA: Tangent Subspace Boundary Attack
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24555803.svg)](https://doi.org/10.5281/zenodo.24555803)
+
 Code and data for the paper
 
 > L. Fan, A. S. Mohd Khairuddin, H. Liu, Q. Qin, K. B. Hasikin and C. S. Chan,
@@ -16,8 +18,9 @@ Triangle Attack) in one query-counting framework, the frozen experiment configur
 generated in the study: dataset splits and image lists, calibration records and per-image attack
 records, with the tables and figures of the paper.
 
-The archived version of this repository is on Zenodo (DOI: see the badge or the Zenodo record linked
-from the GitHub release).
+Archived on Zenodo: <https://doi.org/10.5281/zenodo.24555803> (all versions; version 2.1.0 is the one
+that accompanies the revised manuscript. Versions v1.0.0 and 2.0.0 contain the code of the original
+submission).
 
 ## Repository layout
 
