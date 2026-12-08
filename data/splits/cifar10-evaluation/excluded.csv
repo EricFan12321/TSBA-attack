@@ -1,0 +1,2 @@
+local_index,test_index,reason
+3239,3577,used in the preliminary CIFAR-10 smoke run (results/cifar10_tsba_smoke)

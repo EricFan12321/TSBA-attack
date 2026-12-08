@@ -1,0 +1,36 @@
+{
+  "dataset": "imagenet",
+  "target": "resnet50",
+  "factory": null,
+  "dataset_dir": "/hy-tmp/tsba/dataset",
+  "out_dir": "/hy-tmp/tsba/results/calibration",
+  "calibration_seed": 100,
+  "n_images": 50,
+  "budget": 1000,
+  "primary": 0.05,
+  "step_fractions": [
+    0.3,
+    0.6,
+    0.9
+  ],
+  "estimation_samples": [
+    10,
+    20,
+    40
+  ],
+  "probe_fractions": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "dct_ratios": [
+    0.25,
+    0.125
+  ],
+  "workers": 16,
+  "threads_per_worker": 1,
+  "device": "cuda",
+  "max_jobs": null,
+  "python": "3.11.18",
+  "torch": "2.3.0+cu121"
+}

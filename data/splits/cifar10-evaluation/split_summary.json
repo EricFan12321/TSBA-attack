@@ -1,0 +1,43 @@
+{
+  "dataset": "CIFAR-10 test set",
+  "source_folder": "dataset/cifar10/cifar-10-batches-py",
+  "split_seed": 2026,
+  "identical_to_torchvision_CIFAR10_test": true,
+  "preprocessing": "none (native 32x32); uint8",
+  "order_rule": "np.random.default_rng(seed).permutation(n_images)",
+  "role": "evaluation",
+  "n_images": 9000,
+  "order_seeds": [
+    0,
+    1,
+    2
+  ],
+  "images_per_class_min_max": [
+    881,
+    915
+  ],
+  "versions": {
+    "python": "3.10.12",
+    "torch": "2.3.0",
+    "torchvision": "0.18.0",
+    "pillow": "11.3.0",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1"
+  },
+  "created_utc": "2026-12-07T17:03:34+00:00",
+  "sha256": {
+    "candidate_order_seed0.npy": "066cc6881e69343ec1290abf1a5fcf12d8dc3ab78e6c006ee961a23e0d64bfcc",
+    "candidate_order_seed1.npy": "a3811b3d8616b4b2a67e2e0fe3a1072d604ff7bc3fc9f9e087aed6cde84b46c9",
+    "candidate_order_seed2.npy": "1b08e426ae4120feee6efb5b0bacbac0c843f861d410ca0282746629714eda34",
+    "images_uint8.npy": "5997aee8245735f988cd7b2137d56de767f0259e538a133241d875b79a323788",
+    "index.csv": "61c1215d2a5b5ae96a889efc080bac4a77897d1acaccf74789c18a7913273296",
+    "labels.npy": "9f1468e6c37384250471f69380927a7b2b46c4a646795d4b11dade52af001ea1"
+  },
+  "excluded_from_selection": {
+    "file": "excluded.csv",
+    "test_indices": [
+      3577
+    ],
+    "reason": "used in a preliminary run; kept in the split (calibration already done) but never selected"
+  }
+}

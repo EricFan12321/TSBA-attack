@@ -1,0 +1,53 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper and the Zenodo record of the version you use."
+title: "TSBA: code and data for \"Tangent Subspace Boundary Attack for query-efficient decision-based black-box adversarial examples\""
+type: software
+version: "1.0.0"
+date-released: "2026-12-08"
+license: MIT
+repository-code: "https://github.com/EricFan12321/TSBA-attack"
+keywords:
+  - adversarial examples
+  - decision-based attack
+  - black-box attack
+  - query efficiency
+  - robustness evaluation
+authors:
+  - family-names: Fan
+    given-names: Liming
+    affiliation: Universiti Malaya
+  - family-names: Mohd Khairuddin
+    given-names: Anis Salwa
+    affiliation: Universiti Malaya
+    email: anissalwa@um.edu.my
+  - family-names: Liu
+    given-names: Haichuan
+    affiliation: Universiti Malaya
+  - family-names: Qin
+    given-names: Qiyuan
+    affiliation: Universiti Malaya
+  - family-names: Hasikin
+    given-names: Khairunnisa Binti
+    affiliation: Universiti Malaya
+  - family-names: Chan
+    given-names: Chee Seng
+    affiliation: Universiti Malaya
+preferred-citation:
+  type: article
+  title: "Tangent Subspace Boundary Attack for query-efficient decision-based black-box adversarial examples"
+  journal: "Scientific Reports"
+  status: submitted
+  year: 2026
+  authors:
+    - family-names: Fan
+      given-names: Liming
+    - family-names: Mohd Khairuddin
+      given-names: Anis Salwa
+    - family-names: Liu
+      given-names: Haichuan
+    - family-names: Qin
+      given-names: Qiyuan
+    - family-names: Hasikin
+      given-names: Khairunnisa Binti
+    - family-names: Chan
+      given-names: Chee Seng

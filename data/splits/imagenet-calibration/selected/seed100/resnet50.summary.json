@@ -1,0 +1,14 @@
+{
+  "target": "resnet50",
+  "role": "calibration",
+  "n_examined": 53,
+  "pool": "imagenet-calibration",
+  "seed": 100,
+  "n_selected": 50,
+  "torch": "2.3.0+cu121",
+  "torchvision": "0.18.0+cu121",
+  "python": "3.11.18",
+  "created_utc": "2026-12-07T22:18:47+00:00",
+  "manifest_sha256": "4a74caa2631fbca9ac294524307529b7a554547ca2378cdb111f686f7b35cd2c",
+  "npz_sha256": "e55302320f0552daccf6db97bffadcc6d19270f2981e3d5a1a042fcb04853a05"
+}

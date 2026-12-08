@@ -1,1 +1,6 @@
-
+# Core reproduction environment for the original selector and DCT implementation.
+numpy==1.26.4
+scipy==1.13.1
+torch==2.3.0
+torchvision==0.18.0
+matplotlib==3.9.0

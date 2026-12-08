@@ -1,0 +1,298 @@
+{
+  "schema_version": 1,
+  "status": "ready",
+  "protocol": {
+    "task": "untargeted_decision_based_attack",
+    "input_range": [
+      0.0,
+      1.0
+    ],
+    "imagenet": {
+      "resize_shorter_edge": 256,
+      "center_crop": [
+        224,
+        224
+      ],
+      "interpolation": "bilinear",
+      "antialias": true,
+      "normalization_source": "the pinned torchvision weights metadata; applied inside the target wrapper",
+      "channels": 3
+    },
+    "cifar10": {
+      "native_resolution": [
+        32,
+        32
+      ],
+      "channels": 3,
+      "normalization_source": "the pinned target checkpoint metadata; applied inside the target wrapper"
+    },
+    "sampling": {
+      "images_per_target": 200,
+      "selection": "first correctly classified examples in a seeded random permutation",
+      "independent_manifest_per_target": true,
+      "reuse_manifest_across_attacks": true,
+      "imagenet_seeds": [
+        0
+      ],
+      "resnet50_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "budgets": {
+      "headline_base_model_evaluations_per_image": 1000,
+      "curve_max_base_model_evaluations_per_image": 1000,
+      "curve_targets": [
+        "resnet50"
+      ],
+      "initialization_cost_is_included": true,
+      "final_fp32_verification_is_reported_separately": true
+    },
+    "rmse_thresholds": [
+      0.01,
+      0.05,
+      0.1
+    ],
+    "primary_rmse_threshold": 0.05,
+    "query_accounting": "count every per-image target-model forward evaluation, including initialization, retries and projection",
+    "robustness_evaluation": "removed (2026-12-08): no defended/robust target models are evaluated"
+  },
+  "datasets": {
+    "imagenet": {
+      "official_download_page": "https://www.image-net.org/challenges/LSVRC/2012/2012-downloads.php",
+      "access_note": "registration required; follow the dataset terms"
+    },
+    "cifar10": {
+      "official_homepage": "https://www.cs.toronto.edu/~kriz/cifar.html"
+    }
+  },
+  "runtime": {
+    "python": "3.11.9",
+    "torch": "2.3.0",
+    "torchvision": "0.18.0",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "matplotlib": "3.9.0",
+    "precision": "float32",
+    "tf32": false,
+    "cudnn_deterministic": true,
+    "fixed_query_batch": 64
+  },
+  "execution": {
+    "image_workers": 64,
+    "max_query_batch_size": 64,
+    "batch_collection_window_ms": 2.0
+  },
+  "targets": {
+    "imagenet_torchvision": [
+      "resnet50"
+    ],
+    "torchvision_weight_url_stems": {
+      "resnet50": "resnet50-11ad3fa6"
+    },
+    "cifar10": {
+      "resnet20": {
+        "source": "chenyaofo/pytorch-cifar-models (torch.hub)",
+        "model_id": "cifar10_resnet20",
+        "checkpoint_file": "cifar10_resnet20-4118986f.pt",
+        "checkpoint_sha256": "4118986f0df73003d572b0e397f0ac7b3f60af1f31aff3d2da164536e36f6ec8",
+        "factory": "cifar10_resnet20_factory:build_target",
+        "note": "same checkpoint as the single-image CIFAR-10 smoke test"
+      }
+    },
+    "harness_check": "imagenet_resnet18_vs_triangle_attack"
+  },
+  "attacks": {
+    "methods": [
+      "tsba",
+      "boundary_attack",
+      "hsja",
+      "qeba",
+      "geoda",
+      "surfree",
+      "triangle_attack"
+    ],
+    "baseline_implementation": {
+      "source": "reimplementation in code/baselines.py, run through the shared CountingOracle",
+      "settings_source": "default parameters of the dataclasses in code/baselines.py, exactly as used by smoke_compare_attacks_cifar.py and smoke_compare_attacks_imagenet.py",
+      "settings": {
+        "boundary_attack": {
+          "spherical_step": 0.01,
+          "source_step": 0.01,
+          "step_adaptation": 1.5,
+          "update_stats_every_k": 10,
+          "spherical_window": 100,
+          "step_window": 30,
+          "max_steps": 25000
+        },
+        "hsja": {
+          "gamma": 1.0,
+          "init_num_evals": 100,
+          "max_num_evals": 10000,
+          "max_iterations": 64
+        },
+        "qeba": {
+          "variant": "QEBA-F",
+          "subspace": "dct",
+          "reduction_factor": 4,
+          "gamma": 0.01,
+          "init_num_evals": 100,
+          "max_num_evals": 100,
+          "max_iterations": 10000
+        },
+        "geoda": {
+          "sub_dim_ratio": "75/224",
+          "sigma": 0.0002,
+          "tol": 0.0001,
+          "mu": 0.6,
+          "boundary_step": 5.0,
+          "max_boundary_steps": 100
+        },
+        "surfree": {
+          "bs_gamma": 0.01,
+          "bs_max_iteration": 10,
+          "theta_max_deg": 30.0,
+          "n_ortho": 10,
+          "rho": 0.98,
+          "T": 1,
+          "frequency_range": [
+            0.0,
+            0.5
+          ],
+          "with_alpha_line_search": true,
+          "max_steps": 100000
+        },
+        "triangle_attack": {
+          "ratio_mask": 0.1,
+          "dim_num": 1,
+          "max_iter_num_in_2d": 2,
+          "init_alpha": "pi/2",
+          "plus_learning_rate": 0.1,
+          "minus_learning_rate": 0.005,
+          "half_range": 0.1,
+          "init_search_steps": 50
+        }
+      },
+      "clip_range": [
+        0.0,
+        1.0
+      ]
+    }
+  },
+  "initialization": {
+    "method": "per-image seeded Gaussian perturbation with norm doubling until adversarial",
+    "cached_and_shared_across_attacks": true,
+    "initial_sigma": 1.0,
+    "doubling_factor": 2.0,
+    "max_attempts": 12,
+    "settings_source": "same as the smoke tests (smoke_compare_attacks_cifar.py SHARED: initial_sigma 1.0, 12 attempts)"
+  },
+  "tsba": {
+    "subspace": {
+      "basis": "orthonormal_channelwise_2d_dct",
+      "low_frequency_height": 56,
+      "low_frequency_width": 56,
+      "dimension": 9408,
+      "orthogonality": "project in retained DCT coefficient space so updates remain in the subspace and orthogonal to the source direction",
+      "ablations": [
+        "full_space_gaussian",
+        "dct_28x28_per_channel"
+      ]
+    },
+    "variant": "TSBA with direction estimation (TSBA-E); the original TSBA and TSBA-R were removed",
+    "step_fraction": 0.6,
+    "estimation_samples": 20,
+    "estimation_probe_fraction": 0.05,
+    "relative_tolerance": 0.01,
+    "warm_start_margin": 0.1,
+    "max_invalid_candidate_retries": 8,
+    "max_failed_rounds": 3,
+    "retry_policy": [
+      "halve_step_same_direction"
+    ],
+    "clip_range": [
+      0.0,
+      1.0
+    ],
+    "provisional_values_manuscript_table2": {
+      "step_fraction": 0.6,
+      "estimation_samples": 20,
+      "estimation_probe_fraction": 0.1,
+      "relative_tolerance": 0.01,
+      "warm_start_margin": 0.1,
+      "max_invalid_candidate_retries": 8,
+      "max_failed_rounds": 3,
+      "max_iterations": 10000
+    },
+    "settings_source": "calibrated once per dataset on the calibration split (calibrate_tsba.py), frozen by freeze_calibration.py",
+    "dct_ratio": 0.125,
+    "per_dataset": {
+      "imagenet": {
+        "step_fraction": 0.6,
+        "estimation_samples": 20,
+        "estimation_probe_fraction": 0.05,
+        "relative_tolerance": 0.01,
+        "warm_start_margin": 0.1,
+        "max_invalid_candidate_retries": 8,
+        "max_failed_rounds": 3,
+        "dct_ratio": 0.125,
+        "calibration_source": {
+          "file": "/sessions/rcw-01reki17e5hjumhqh3cczkxp/mnt/Desktop/paper revision/results/calibration/imagenet/resnet50/chosen_settings.json",
+          "sha256": "e45a30c353942fe80023bc52e5a94c9f438b6fc021a7dc202c604394c849e4ce",
+          "target": "resnet50",
+          "n_images": 50,
+          "chosen_config": "eta0.6_K20_rho0.05_dct0.125",
+          "created_utc": "2026-12-07T23:04:29+00:00"
+        }
+      },
+      "cifar10": {
+        "step_fraction": 0.3,
+        "estimation_samples": 40,
+        "estimation_probe_fraction": 0.2,
+        "relative_tolerance": 0.01,
+        "warm_start_margin": 0.1,
+        "max_invalid_candidate_retries": 8,
+        "max_failed_rounds": 3,
+        "dct_ratio": 0.25,
+        "calibration_source": {
+          "file": "/sessions/rcw-01reki17e5hjumhqh3cczkxp/mnt/Desktop/paper revision/results/calibration/cifar10/cifar10_resnet20/chosen_settings.json",
+          "sha256": "3da5f4aa1cea49d97642cec9ac9a4fb69ef30ce83194f66dacb98e1ec409ffc0",
+          "target": "cifar10_resnet20",
+          "n_images": 50,
+          "chosen_config": "eta0.3_K40_rho0.2_dct0.25",
+          "created_utc": "2026-12-07T22:18:44+00:00"
+        }
+      }
+    }
+  },
+  "output": {
+    "format": "jsonl",
+    "required_per_image_fields": [
+      "dataset",
+      "target",
+      "target_checkpoint_sha256",
+      "attack",
+      "attack_commit",
+      "seed",
+      "image_id",
+      "initialization_base_evaluations",
+      "attack_base_evaluations",
+      "total_base_evaluations",
+      "verification_base_evaluations",
+      "reported_queries_to_outcome_by_threshold",
+      "oracle_calls",
+      "query_curve",
+      "success_by_rmse_threshold",
+      "final_rmse",
+      "final_l2",
+      "verified_final_label",
+      "invalid_candidate_retries",
+      "mean_clipped_pixel_fraction",
+      "max_clipped_pixel_fraction",
+      "max_clip_delta",
+      "failure_reason",
+      "config_sha256"
+    ]
+  }
+}

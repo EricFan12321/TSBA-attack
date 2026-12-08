@@ -1,0 +1,172 @@
+{
+  "dataset": "imagenet",
+  "target": "resnet50",
+  "seed": 0,
+  "budget": 1000,
+  "rmse_threshold": 0.05,
+  "manifest": "../results/figure4/manifest.csv",
+  "results": "../results/figure4/combined.jsonl",
+  "examples": [
+    {
+      "image_id": "n02480855/ILSVRC2012_val_00000093.JPEG",
+      "crop_xyxy": [
+        168,
+        0,
+        224,
+        56
+      ],
+      "attacks": {
+        "tsba": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/tsba/seed0/budget1000/9ffbeacd1bd5ca4c9c594b05849a80652bfbee55cfa70293a701b7dbba63aa57.npz",
+          "success": true,
+          "rmse": 0.010488411005328593,
+          "l2": 4.069287208424187
+        },
+        "boundary_attack": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/boundary_attack/seed0/budget1000/9ffbeacd1bd5ca4c9c594b05849a80652bfbee55cfa70293a701b7dbba63aa57.npz",
+          "success": false,
+          "rmse": 0.07612785013700818,
+          "l2": 29.53603616505639
+        },
+        "hsja": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/hsja/seed0/budget1000/9ffbeacd1bd5ca4c9c594b05849a80652bfbee55cfa70293a701b7dbba63aa57.npz",
+          "success": false,
+          "rmse": 0.06866294560953297,
+          "l2": 26.639807128043074
+        },
+        "qeba": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/qeba/seed0/budget1000/9ffbeacd1bd5ca4c9c594b05849a80652bfbee55cfa70293a701b7dbba63aa57.npz",
+          "success": true,
+          "rmse": 0.0192509035563295,
+          "l2": 7.468953643462321
+        },
+        "geoda": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/geoda/seed0/budget1000/9ffbeacd1bd5ca4c9c594b05849a80652bfbee55cfa70293a701b7dbba63aa57.npz",
+          "success": true,
+          "rmse": 0.017817817675557072,
+          "l2": 6.912945870670256
+        },
+        "surfree": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/surfree/seed0/budget1000/9ffbeacd1bd5ca4c9c594b05849a80652bfbee55cfa70293a701b7dbba63aa57.npz",
+          "success": true,
+          "rmse": 0.01581582622990456,
+          "l2": 6.136214469028051
+        },
+        "triangle_attack": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/triangle_attack/seed0/budget1000/9ffbeacd1bd5ca4c9c594b05849a80652bfbee55cfa70293a701b7dbba63aa57.npz",
+          "success": true,
+          "rmse": 0.01956217089749525,
+          "l2": 7.589718953780774
+        }
+      }
+    },
+    {
+      "image_id": "n03481172/ILSVRC2012_val_00015880.JPEG",
+      "crop_xyxy": [
+        34,
+        0,
+        90,
+        56
+      ],
+      "attacks": {
+        "tsba": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/tsba/seed0/budget1000/5eea10a2817528a208cbc71066b7a37f5071bb9d06dd81a94c99e3be24f42e27.npz",
+          "success": true,
+          "rmse": 0.02439235433730844,
+          "l2": 9.463730534370848
+        },
+        "boundary_attack": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/boundary_attack/seed0/budget1000/5eea10a2817528a208cbc71066b7a37f5071bb9d06dd81a94c99e3be24f42e27.npz",
+          "success": false,
+          "rmse": 0.12304523377660587,
+          "l2": 47.73901362278082
+        },
+        "hsja": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/hsja/seed0/budget1000/5eea10a2817528a208cbc71066b7a37f5071bb9d06dd81a94c99e3be24f42e27.npz",
+          "success": false,
+          "rmse": 0.06833108127579998,
+          "l2": 26.511050609300085
+        },
+        "qeba": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/qeba/seed0/budget1000/5eea10a2817528a208cbc71066b7a37f5071bb9d06dd81a94c99e3be24f42e27.npz",
+          "success": true,
+          "rmse": 0.026702382387837613,
+          "l2": 10.359973787266233
+        },
+        "geoda": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/geoda/seed0/budget1000/5eea10a2817528a208cbc71066b7a37f5071bb9d06dd81a94c99e3be24f42e27.npz",
+          "success": true,
+          "rmse": 0.031047191595188702,
+          "l2": 12.045670173643064
+        },
+        "surfree": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/surfree/seed0/budget1000/5eea10a2817528a208cbc71066b7a37f5071bb9d06dd81a94c99e3be24f42e27.npz",
+          "success": true,
+          "rmse": 0.03131276018020137,
+          "l2": 12.148705308841556
+        },
+        "triangle_attack": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/triangle_attack/seed0/budget1000/5eea10a2817528a208cbc71066b7a37f5071bb9d06dd81a94c99e3be24f42e27.npz",
+          "success": true,
+          "rmse": 0.041866296751240144,
+          "l2": 16.24325989393044
+        }
+      }
+    },
+    {
+      "image_id": "n04074963/ILSVRC2012_val_00049013.JPEG",
+      "crop_xyxy": [
+        51,
+        91,
+        107,
+        147
+      ],
+      "attacks": {
+        "tsba": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/tsba/seed0/budget1000/ef2efd35c0d287d0c956e0b400dbf0dea9f71aef8c22c97e07347aa3706341ad.npz",
+          "success": true,
+          "rmse": 0.0377820907041665,
+          "l2": 14.658672160337442
+        },
+        "boundary_attack": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/boundary_attack/seed0/budget1000/ef2efd35c0d287d0c956e0b400dbf0dea9f71aef8c22c97e07347aa3706341ad.npz",
+          "success": false,
+          "rmse": 0.1069010564673208,
+          "l2": 41.475405705258375
+        },
+        "hsja": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/hsja/seed0/budget1000/ef2efd35c0d287d0c956e0b400dbf0dea9f71aef8c22c97e07347aa3706341ad.npz",
+          "success": false,
+          "rmse": 0.08474059064675861,
+          "l2": 32.877601895842346
+        },
+        "qeba": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/qeba/seed0/budget1000/ef2efd35c0d287d0c956e0b400dbf0dea9f71aef8c22c97e07347aa3706341ad.npz",
+          "success": true,
+          "rmse": 0.039428047867309655,
+          "l2": 15.297269601474117
+        },
+        "geoda": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/geoda/seed0/budget1000/ef2efd35c0d287d0c956e0b400dbf0dea9f71aef8c22c97e07347aa3706341ad.npz",
+          "success": true,
+          "rmse": 0.04277497538431098,
+          "l2": 16.59580846742217
+        },
+        "surfree": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/surfree/seed0/budget1000/ef2efd35c0d287d0c956e0b400dbf0dea9f71aef8c22c97e07347aa3706341ad.npz",
+          "success": false,
+          "rmse": 0.0575998931793114,
+          "l2": 22.347570895352053
+        },
+        "triangle_attack": {
+          "artifact": "/hy-tmp/tsba_main/results/figure4/artifacts/imagenet/resnet50/triangle_attack/seed0/budget1000/ef2efd35c0d287d0c956e0b400dbf0dea9f71aef8c22c97e07347aa3706341ad.npz",
+          "success": true,
+          "rmse": 0.04430370267655031,
+          "l2": 17.188923135823128
+        }
+      }
+    }
+  ],
+  "figure": "../results/figure4/figure4_qualitative.png",
+  "data_are_real_experiment_outputs": true
+}

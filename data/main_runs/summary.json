@@ -1,0 +1,3102 @@
+{
+  "paired_comparisons": [
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-boundary_attack",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.25,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.19,
+        0.31
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-geoda",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.035,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        -0.01,
+        0.08
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-hsja",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": -0.21,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        -0.285,
+        -0.14
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-qeba",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.08,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.04,
+        0.12
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-surfree",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": -0.2,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        -0.26,
+        -0.145
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-triangle_attack",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.285,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.22,
+        0.355
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-boundary_attack",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.135,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.09,
+        0.185
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-geoda",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.03,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.01,
+        0.055
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-hsja",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.015,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.0,
+        0.035
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-qeba",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.02,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.005,
+        0.04
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-surfree",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.0,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.0,
+        0.0
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-triangle_attack",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.345,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.28,
+        0.41
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-boundary_attack",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.035,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.01,
+        0.06
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-geoda",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.0,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.0,
+        0.0
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-hsja",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.0,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.0,
+        0.0
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-qeba",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.0,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.0,
+        0.0
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-surfree",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.0,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.0,
+        0.0
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-triangle_attack",
+      "dataset": "cifar10",
+      "mean_success_rate_difference": 0.025,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.005,
+        0.05
+      ],
+      "seed": 0,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-boundary_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.19,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.14,
+        0.245
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-geoda",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.09,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.045,
+        0.135
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-hsja",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.14,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.09,
+        0.19
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-qeba",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.04,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.0,
+        0.08
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-surfree",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.04,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        -0.01,
+        0.09
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-triangle_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.05,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.01,
+        0.095
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-tsba_dct56",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.0,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        -0.035,
+        0.035
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-tsba_no_projection",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.14,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.095,
+        0.19
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-tsba_no_subspace",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.095,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.045,
+        0.145
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-tsba_no_tangent",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.015,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        -0.015,
+        0.045
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-boundary_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.67,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.605,
+        0.735
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-geoda",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.18,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.12,
+        0.24
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-hsja",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.54,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.47,
+        0.6051249999999994
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-qeba",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.14,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.09,
+        0.19512499999999933
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-surfree",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.15,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.09,
+        0.21
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-triangle_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.18,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.125,
+        0.24
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-tsba_dct56",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.035,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        -0.015,
+        0.085
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-tsba_no_projection",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.35,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.28,
+        0.42
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-tsba_no_subspace",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.4,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.33,
+        0.47
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-tsba_no_tangent",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": -0.02,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        -0.05,
+        0.005
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-boundary_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.565,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.495,
+        0.635
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-geoda",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.06,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.03,
+        0.095
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-hsja",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.28,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.22,
+        0.34
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-qeba",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.02,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.005,
+        0.04
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-surfree",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.045,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.02,
+        0.075
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-triangle_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.045,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.02,
+        0.075
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-tsba_dct56",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.015,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.0,
+        0.035
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-tsba_no_projection",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.125,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.08,
+        0.17
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-tsba_no_subspace",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.145,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.095,
+        0.195
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-tsba_no_tangent",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.005,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.0,
+        0.015
+      ],
+      "seed": 0,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-boundary_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.16,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.11,
+        0.21
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-geoda",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.095,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.055,
+        0.145
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-hsja",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.15,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.105,
+        0.2
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-qeba",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.075,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.04,
+        0.115
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-surfree",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.06,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.015,
+        0.105
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-triangle_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.045,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.01,
+        0.085
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-boundary_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.695,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.63,
+        0.755
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-geoda",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.255,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.19487500000000002,
+        0.315
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-hsja",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.52,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.45,
+        0.59
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-qeba",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.16,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.105,
+        0.2151249999999993
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-surfree",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.2,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.14,
+        0.26
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-triangle_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.155,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.105,
+        0.21
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-boundary_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.615,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.55,
+        0.68
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-geoda",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.145,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.095,
+        0.195
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-hsja",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.33,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.265,
+        0.395
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-qeba",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.07,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.035,
+        0.11
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-surfree",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.11,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.07,
+        0.1551249999999993
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-triangle_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.09,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.055,
+        0.13
+      ],
+      "seed": 1,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-boundary_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.185,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.13,
+        0.24
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-geoda",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.105,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.06,
+        0.16
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-hsja",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.15,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.095,
+        0.205
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-qeba",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.055,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.01,
+        0.1
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-surfree",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.06,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.014875000000000006,
+        0.11
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-triangle_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.04,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.0,
+        0.08
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-boundary_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.725,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.6648750000000001,
+        0.785
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-geoda",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.235,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.17,
+        0.2951249999999993
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-hsja",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.56,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.495,
+        0.63
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-qeba",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.17,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.11,
+        0.23
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-surfree",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.25,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.185,
+        0.32
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-triangle_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.24,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.18,
+        0.3
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-boundary_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.6,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.53,
+        0.6651249999999993
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-geoda",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.06,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.03,
+        0.095
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-hsja",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.33,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.265,
+        0.395
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-qeba",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.045,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.015,
+        0.08
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-surfree",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.095,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.055,
+        0.14
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "budget": 1000.0,
+      "comparison": "tsba-minus-triangle_attack",
+      "dataset": "imagenet",
+      "mean_success_rate_difference": 0.05,
+      "n_paired": 200,
+      "paired_difference_ci95": [
+        0.02,
+        0.08
+      ],
+      "seed": 2,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    }
+  ],
+  "per_attack": [
+    {
+      "attack": "boundary_attack",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 185,
+      "mean_base_evaluations_including_failures": 967.895,
+      "median_l2_all_rows": 1.5738639816648878,
+      "median_rmse_all_rows": 0.028395962296314976,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.075,
+      "success_rate_ci95": [
+        0.04597491700833055,
+        0.12004361066028794
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 15,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "boundary_attack",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 28,
+      "mean_base_evaluations_including_failures": 443.72,
+      "median_l2_all_rows": 1.5738639816648878,
+      "median_rmse_all_rows": 0.028395962296314976,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.86,
+      "success_rate_ci95": [
+        0.8051011908581415,
+        0.9013301739402052
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 172,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "boundary_attack",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 8,
+      "mean_base_evaluations_including_failures": 122.25,
+      "median_l2_all_rows": 1.5738639816648878,
+      "median_rmse_all_rows": 0.028395962296314976,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.96,
+      "success_rate_ci95": [
+        0.9230679314255735,
+        0.9795943680389804
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 192,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "geoda",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 142,
+      "mean_base_evaluations_including_failures": 859.99,
+      "median_l2_all_rows": 0.9707378612865284,
+      "median_rmse_all_rows": 0.017514242672698084,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.29,
+      "success_rate_ci95": [
+        0.23154025564693193,
+        0.35637478155403235
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 58,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "geoda",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 7,
+      "mean_base_evaluations_including_failures": 278.965,
+      "median_l2_all_rows": 0.9707378612865284,
+      "median_rmse_all_rows": 0.017514242672698084,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.965,
+      "success_rate_ci95": [
+        0.9295293881131225,
+        0.9829444580847418
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 193,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "geoda",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 1,
+      "mean_base_evaluations_including_failures": 54.965,
+      "median_l2_all_rows": 0.9707378612865284,
+      "median_rmse_all_rows": 0.017514242672698084,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.995,
+      "success_rate_ci95": [
+        0.972226295303572,
+        0.9991168312941546
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 199,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "hsja",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 93,
+      "mean_base_evaluations_including_failures": 758.505,
+      "median_l2_all_rows": 0.5046647102769855,
+      "median_rmse_all_rows": 0.009105259572778813,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.535,
+      "success_rate_ci95": [
+        0.4658664681834379,
+        0.6028143589497348
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 107,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "hsja",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 4,
+      "mean_base_evaluations_including_failures": 169.095,
+      "median_l2_all_rows": 0.5046647102769855,
+      "median_rmse_all_rows": 0.009105259572778813,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.98,
+      "success_rate_ci95": [
+        0.949712912759955,
+        0.9921955736378406
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 196,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "hsja",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 1,
+      "mean_base_evaluations_including_failures": 53.65,
+      "median_l2_all_rows": 0.5046647102769855,
+      "median_rmse_all_rows": 0.009105259572778813,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.995,
+      "success_rate_ci95": [
+        0.972226295303572,
+        0.9991168312941546
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 199,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "qeba",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 151,
+      "mean_base_evaluations_including_failures": 870.215,
+      "median_l2_all_rows": 1.0512735938353106,
+      "median_rmse_all_rows": 0.01896728413727381,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.245,
+      "success_rate_ci95": [
+        0.1905686805032898,
+        0.30904243609788123
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 49,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "qeba",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 5,
+      "mean_base_evaluations_including_failures": 206.785,
+      "median_l2_all_rows": 1.0512735938353106,
+      "median_rmse_all_rows": 0.01896728413727381,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.975,
+      "success_rate_ci95": [
+        0.9428216592483453,
+        0.9892752804161399
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 195,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "qeba",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 1,
+      "mean_base_evaluations_including_failures": 43.47,
+      "median_l2_all_rows": 1.0512735938353106,
+      "median_rmse_all_rows": 0.01896728413727381,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.995,
+      "success_rate_ci95": [
+        0.972226295303572,
+        0.9991168312941546
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 199,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "surfree",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 95,
+      "mean_base_evaluations_including_failures": 707.845,
+      "median_l2_all_rows": 0.5285437944741527,
+      "median_rmse_all_rows": 0.009536090688067446,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.525,
+      "success_rate_ci95": [
+        0.45597395960896836,
+        0.5930837740575835
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 105,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "surfree",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 1,
+      "mean_base_evaluations_including_failures": 77.26,
+      "median_l2_all_rows": 0.5285437944741527,
+      "median_rmse_all_rows": 0.009536090688067446,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.995,
+      "success_rate_ci95": [
+        0.972226295303572,
+        0.9991168312941546
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 199,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "surfree",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 1,
+      "mean_base_evaluations_including_failures": 15.76,
+      "median_l2_all_rows": 0.5285437944741527,
+      "median_rmse_all_rows": 0.009536090688067446,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.995,
+      "success_rate_ci95": [
+        0.972226295303572,
+        0.9991168312941546
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 199,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "triangle_attack",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 192,
+      "mean_base_evaluations_including_failures": 965.13,
+      "median_l2_all_rows": 2.4396606730063213,
+      "median_rmse_all_rows": 0.04401683582161073,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.04,
+      "success_rate_ci95": [
+        0.020405631961019504,
+        0.0769320685744264
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 8,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "triangle_attack",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 70,
+      "mean_base_evaluations_including_failures": 412.275,
+      "median_l2_all_rows": 2.4396606730063213,
+      "median_rmse_all_rows": 0.04401683582161073,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.65,
+      "success_rate_ci95": [
+        0.5816346428084853,
+        0.7127117591908259
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 130,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "triangle_attack",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 6,
+      "mean_base_evaluations_including_failures": 57.36,
+      "median_l2_all_rows": 2.4396606730063213,
+      "median_rmse_all_rows": 0.04401683582161073,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.97,
+      "success_rate_ci95": [
+        0.9361057071903662,
+        0.9861796857408085
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 194,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "tsba",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 135,
+      "mean_base_evaluations_including_failures": 842.135,
+      "median_l2_all_rows": 0.8375248364958242,
+      "median_rmse_all_rows": 0.015110787181370669,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.325,
+      "success_rate_ci95": [
+        0.263915714943814,
+        0.392680149390323
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 65,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "tsba",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 1,
+      "mean_base_evaluations_including_failures": 143.625,
+      "median_l2_all_rows": 0.8375248364958242,
+      "median_rmse_all_rows": 0.015110787181370669,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.995,
+      "success_rate_ci95": [
+        0.972226295303572,
+        0.9991168312941546
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 199,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "tsba",
+      "budget": 1000,
+      "dataset": "cifar10",
+      "failures": 1,
+      "mean_base_evaluations_including_failures": 38.55,
+      "median_l2_all_rows": 0.8375248364958242,
+      "median_rmse_all_rows": 0.015110787181370669,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.995,
+      "success_rate_ci95": [
+        0.972226295303572,
+        0.9991168312941546
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 199,
+      "target": "cifar10_resnet20",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "boundary_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 190,
+      "mean_base_evaluations_including_failures": 972.05,
+      "median_l2_all_rows": 41.46602593695523,
+      "median_rmse_all_rows": 0.10687688052198707,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.05,
+      "success_rate_ci95": [
+        0.027382645473457017,
+        0.08957814852860962
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 10,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "boundary_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 166,
+      "mean_base_evaluations_including_failures": 875.095,
+      "median_l2_all_rows": 41.46602593695523,
+      "median_rmse_all_rows": 0.10687688052198707,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.17,
+      "success_rate_ci95": [
+        0.12427907881439243,
+        0.22815883678712312
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 34,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "boundary_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 113,
+      "mean_base_evaluations_including_failures": 714.275,
+      "median_l2_all_rows": 41.46602593695523,
+      "median_rmse_all_rows": 0.10687688052198707,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.435,
+      "success_rate_ci95": [
+        0.3681572545189893,
+        0.5042926379479757
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 87,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "boundary_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 193,
+      "mean_base_evaluations_including_failures": 974.77,
+      "median_l2_all_rows": 45.855298348308686,
+      "median_rmse_all_rows": 0.11819003948735103,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.035,
+      "success_rate_ci95": [
+        0.01705554191525804,
+        0.07047061188687749
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 7,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "boundary_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 175,
+      "mean_base_evaluations_including_failures": 920.01,
+      "median_l2_all_rows": 45.855298348308686,
+      "median_rmse_all_rows": 0.11819003948735103,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.125,
+      "success_rate_ci95": [
+        0.0861197445025044,
+        0.1780142504992178
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 25,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "boundary_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 125,
+      "mean_base_evaluations_including_failures": 781.1,
+      "median_l2_all_rows": 45.855298348308686,
+      "median_rmse_all_rows": 0.11819003948735103,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.375,
+      "success_rate_ci95": [
+        0.3108543681052461,
+        0.4438569635619946
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 75,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "boundary_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 195,
+      "mean_base_evaluations_including_failures": 984.525,
+      "median_l2_all_rows": 45.43540507133063,
+      "median_rmse_all_rows": 0.1171077828065733,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.025,
+      "success_rate_ci95": [
+        0.010724719583860124,
+        0.05717834075165468
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 5,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "boundary_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 174,
+      "mean_base_evaluations_including_failures": 911.3,
+      "median_l2_all_rows": 45.43540507133063,
+      "median_rmse_all_rows": 0.1171077828065733,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.13,
+      "success_rate_ci95": [
+        0.09028202253521181,
+        0.18366351919982074
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 26,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "boundary_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 123,
+      "mean_base_evaluations_including_failures": 768.345,
+      "median_l2_all_rows": 45.43540507133063,
+      "median_rmse_all_rows": 0.1171077828065733,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.385,
+      "success_rate_ci95": [
+        0.3203330967849892,
+        0.4540013283488722
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 77,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "geoda",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 170,
+      "mean_base_evaluations_including_failures": 908.44,
+      "median_l2_all_rows": 14.162533314240706,
+      "median_rmse_all_rows": 0.03650331438117819,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.15,
+      "success_rate_ci95": [
+        0.10713593533492478,
+        0.20605579333334928
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 30,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "geoda",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 68,
+      "mean_base_evaluations_including_failures": 607.325,
+      "median_l2_all_rows": 14.162533314240706,
+      "median_rmse_all_rows": 0.03650331438117819,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.66,
+      "success_rate_ci95": [
+        0.5918849547167886,
+        0.7220845407491434
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 132,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "geoda",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 12,
+      "mean_base_evaluations_including_failures": 301.615,
+      "median_l2_all_rows": 14.162533314240706,
+      "median_rmse_all_rows": 0.03650331438117819,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.94,
+      "success_rate_ci95": [
+        0.8980683066378271,
+        0.9653478058934853
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 188,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "geoda",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 180,
+      "mean_base_evaluations_including_failures": 946.675,
+      "median_l2_all_rows": 16.830141001485444,
+      "median_rmse_all_rows": 0.043378957311191846,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.1,
+      "success_rate_ci95": [
+        0.06567044845124734,
+        0.14940581288392302
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 20,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "geoda",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 87,
+      "mean_base_evaluations_including_failures": 674.895,
+      "median_l2_all_rows": 16.830141001485444,
+      "median_rmse_all_rows": 0.043378957311191846,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.565,
+      "success_rate_ci95": [
+        0.49570736205202415,
+        0.6318427454810106
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 113,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "geoda",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 31,
+      "mean_base_evaluations_including_failures": 389.48,
+      "median_l2_all_rows": 16.830141001485444,
+      "median_rmse_all_rows": 0.043378957311191846,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.845,
+      "success_rate_ci95": [
+        0.7883930935816389,
+        0.8886036310167765
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 169,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "geoda",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 179,
+      "mean_base_evaluations_including_failures": 954.975,
+      "median_l2_all_rows": 15.374902775715876,
+      "median_rmse_all_rows": 0.039628144001445945,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.105,
+      "success_rate_ci95": [
+        0.06970748770124899,
+        0.15518032036723173
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 21,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "geoda",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 76,
+      "mean_base_evaluations_including_failures": 651.63,
+      "median_l2_all_rows": 15.374902775715876,
+      "median_rmse_all_rows": 0.039628144001445945,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.62,
+      "success_rate_ci95": [
+        0.5510671796046104,
+        0.6844099419948385
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 124,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "geoda",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 15,
+      "mean_base_evaluations_including_failures": 345.64,
+      "median_l2_all_rows": 15.374902775715876,
+      "median_rmse_all_rows": 0.039628144001445945,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.925,
+      "success_rate_ci95": [
+        0.8799563893397121,
+        0.9540250829916695
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 185,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "hsja",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 180,
+      "mean_base_evaluations_including_failures": 944.835,
+      "median_l2_all_rows": 27.91604871531562,
+      "median_rmse_all_rows": 0.07195240285936687,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.1,
+      "success_rate_ci95": [
+        0.06567044845124734,
+        0.14940581288392302
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 20,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "hsja",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 140,
+      "mean_base_evaluations_including_failures": 808.725,
+      "median_l2_all_rows": 27.91604871531562,
+      "median_rmse_all_rows": 0.07195240285936687,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.3,
+      "success_rate_ci95": [
+        0.24074744639257037,
+        0.3667906842750147
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 60,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "hsja",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 56,
+      "mean_base_evaluations_including_failures": 556.75,
+      "median_l2_all_rows": 27.91604871531562,
+      "median_rmse_all_rows": 0.07195240285936687,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.72,
+      "success_rate_ci95": [
+        0.6540769535890598,
+        0.7776311026765965
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 144,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "hsja",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 191,
+      "mean_base_evaluations_including_failures": 964.085,
+      "median_l2_all_rows": 29.844607334840497,
+      "median_rmse_all_rows": 0.07692317892245018,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.045,
+      "success_rate_ci95": [
+        0.02385254288504434,
+        0.08329670438371192
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 9,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "hsja",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 140,
+      "mean_base_evaluations_including_failures": 856.395,
+      "median_l2_all_rows": 29.844607334840497,
+      "median_rmse_all_rows": 0.07692317892245018,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.3,
+      "success_rate_ci95": [
+        0.24074744639257037,
+        0.3667906842750147
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 60,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "hsja",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 68,
+      "mean_base_evaluations_including_failures": 616.42,
+      "median_l2_all_rows": 29.844607334840497,
+      "median_rmse_all_rows": 0.07692317892245018,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.66,
+      "success_rate_ci95": [
+        0.5918849547167886,
+        0.7220845407491434
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 132,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "hsja",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 188,
+      "mean_base_evaluations_including_failures": 967.66,
+      "median_l2_all_rows": 29.81657016935101,
+      "median_rmse_all_rows": 0.07685091434636682,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.06,
+      "success_rate_ci95": [
+        0.034652194106514544,
+        0.10193169336217284
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 12,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "hsja",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 141,
+      "mean_base_evaluations_including_failures": 845.605,
+      "median_l2_all_rows": 29.81657016935101,
+      "median_rmse_all_rows": 0.07685091434636682,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.295,
+      "success_rate_ci95": [
+        0.2361394381410138,
+        0.3615871457932609
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 59,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "hsja",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 69,
+      "mean_base_evaluations_including_failures": 598.81,
+      "median_l2_all_rows": 29.81657016935101,
+      "median_rmse_all_rows": 0.07685091434636682,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.655,
+      "success_rate_ci95": [
+        0.5867558920387631,
+        0.7174020566938585
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 131,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "qeba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 160,
+      "mean_base_evaluations_including_failures": 890.36,
+      "median_l2_all_rows": 12.105658618064037,
+      "median_rmse_all_rows": 0.03120180920471869,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.2,
+      "success_rate_ci95": [
+        0.15045200891679145,
+        0.2608551870845863
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 40,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "qeba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 60,
+      "mean_base_evaluations_including_failures": 595.415,
+      "median_l2_all_rows": 12.105658618064037,
+      "median_rmse_all_rows": 0.03120180920471869,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.7,
+      "success_rate_ci95": [
+        0.6332093157249852,
+        0.7592525536074295
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 140,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "qeba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 4,
+      "mean_base_evaluations_including_failures": 271.245,
+      "median_l2_all_rows": 12.105658618064037,
+      "median_rmse_all_rows": 0.03120180920471869,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.98,
+      "success_rate_ci95": [
+        0.949712912759955,
+        0.9921955736378406
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 196,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "qeba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 176,
+      "mean_base_evaluations_including_failures": 936.665,
+      "median_l2_all_rows": 13.697116935490826,
+      "median_rmse_all_rows": 0.035303723883158084,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.12,
+      "success_rate_ci95": [
+        0.0819799268161472,
+        0.17234252145226464
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 24,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "qeba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 68,
+      "mean_base_evaluations_including_failures": 648.86,
+      "median_l2_all_rows": 13.697116935490826,
+      "median_rmse_all_rows": 0.035303723883158084,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.66,
+      "success_rate_ci95": [
+        0.5918849547167886,
+        0.7220845407491434
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 132,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "qeba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 16,
+      "mean_base_evaluations_including_failures": 354.27,
+      "median_l2_all_rows": 13.697116935490826,
+      "median_rmse_all_rows": 0.035303723883158084,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.92,
+      "success_rate_ci95": [
+        0.8740105113029428,
+        0.9501594142951284
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 184,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "qeba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 169,
+      "mean_base_evaluations_including_failures": 934.295,
+      "median_l2_all_rows": 12.192521224575788,
+      "median_rmse_all_rows": 0.03142569379959401,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.155,
+      "success_rate_ci95": [
+        0.11139636898322336,
+        0.21160690641836105
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 31,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "qeba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 63,
+      "mean_base_evaluations_including_failures": 609.43,
+      "median_l2_all_rows": 12.192521224575788,
+      "median_rmse_all_rows": 0.03142569379959401,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.685,
+      "success_rate_ci95": [
+        0.6176504385930084,
+        0.7453767905394755
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 137,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "qeba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 12,
+      "mean_base_evaluations_including_failures": 306.245,
+      "median_l2_all_rows": 12.192521224575788,
+      "median_rmse_all_rows": 0.03142569379959401,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.94,
+      "success_rate_ci95": [
+        0.8980683066378271,
+        0.9653478058934853
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 188,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "surfree",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 160,
+      "mean_base_evaluations_including_failures": 869.32,
+      "median_l2_all_rows": 13.001668412029934,
+      "median_rmse_all_rows": 0.033511235524998836,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.2,
+      "success_rate_ci95": [
+        0.15045200891679145,
+        0.2608551870845863
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 40,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "surfree",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 62,
+      "mean_base_evaluations_including_failures": 554.835,
+      "median_l2_all_rows": 13.001668412029934,
+      "median_rmse_all_rows": 0.033511235524998836,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.69,
+      "success_rate_ci95": [
+        0.6228282237882907,
+        0.7500105520775033
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 138,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "surfree",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 9,
+      "mean_base_evaluations_including_failures": 225.785,
+      "median_l2_all_rows": 13.001668412029934,
+      "median_rmse_all_rows": 0.033511235524998836,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.955,
+      "success_rate_ci95": [
+        0.916703295616288,
+        0.9761474571149557
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 191,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "surfree",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 173,
+      "mean_base_evaluations_including_failures": 926.605,
+      "median_l2_all_rows": 15.284925601529563,
+      "median_rmse_all_rows": 0.03939623174368971,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.135,
+      "success_rate_ci95": [
+        0.09446570427968658,
+        0.18929138418865638
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 27,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "surfree",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 76,
+      "mean_base_evaluations_including_failures": 610.21,
+      "median_l2_all_rows": 15.284925601529563,
+      "median_rmse_all_rows": 0.03939623174368971,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.62,
+      "success_rate_ci95": [
+        0.5510671796046104,
+        0.6844099419948385
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 124,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "surfree",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 24,
+      "mean_base_evaluations_including_failures": 307.73,
+      "median_l2_all_rows": 15.284925601529563,
+      "median_rmse_all_rows": 0.03939623174368971,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.88,
+      "success_rate_ci95": [
+        0.8276574785477353,
+        0.9180200731838528
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 176,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "surfree",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 170,
+      "mean_base_evaluations_including_failures": 911.65,
+      "median_l2_all_rows": 14.144144027130409,
+      "median_rmse_all_rows": 0.036455916792502575,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.15,
+      "success_rate_ci95": [
+        0.10713593533492478,
+        0.20605579333334928
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 30,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "surfree",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 79,
+      "mean_base_evaluations_including_failures": 596.7,
+      "median_l2_all_rows": 14.144144027130409,
+      "median_rmse_all_rows": 0.036455916792502575,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.605,
+      "success_rate_ci95": [
+        0.5358834910421801,
+        0.6701589903573375
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 121,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "surfree",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 22,
+      "mean_base_evaluations_including_failures": 289.745,
+      "median_l2_all_rows": 14.144144027130409,
+      "median_rmse_all_rows": 0.036455916792502575,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.89,
+      "success_rate_ci95": [
+        0.8390730895663762,
+        0.9262275556318328
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 178,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "triangle_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 162,
+      "mean_base_evaluations_including_failures": 853.15,
+      "median_l2_all_rows": 12.831254658571877,
+      "median_rmse_all_rows": 0.03307200147842461,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.19,
+      "success_rate_ci95": [
+        0.1416717149442203,
+        0.25001238759053673
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 38,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "triangle_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 68,
+      "mean_base_evaluations_including_failures": 447.555,
+      "median_l2_all_rows": 12.831254658571877,
+      "median_rmse_all_rows": 0.03307200147842461,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.66,
+      "success_rate_ci95": [
+        0.5918849547167886,
+        0.7220845407491434
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 132,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "triangle_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 9,
+      "mean_base_evaluations_including_failures": 131.105,
+      "median_l2_all_rows": 12.831254658571877,
+      "median_rmse_all_rows": 0.03307200147842461,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.955,
+      "success_rate_ci95": [
+        0.916703295616288,
+        0.9761474571149557
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 191,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "triangle_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 170,
+      "mean_base_evaluations_including_failures": 900.425,
+      "median_l2_all_rows": 14.03437650797861,
+      "median_rmse_all_rows": 0.03617299578031256,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.15,
+      "success_rate_ci95": [
+        0.10713593533492478,
+        0.20605579333334928
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 30,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "triangle_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 67,
+      "mean_base_evaluations_including_failures": 448.19,
+      "median_l2_all_rows": 14.03437650797861,
+      "median_rmse_all_rows": 0.03617299578031256,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.665,
+      "success_rate_ci95": [
+        0.597021911528349,
+        0.7267591306708931
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 133,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "triangle_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 20,
+      "mean_base_evaluations_including_failures": 181.53,
+      "median_l2_all_rows": 14.03437650797861,
+      "median_rmse_all_rows": 0.03617299578031256,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.9,
+      "success_rate_ci95": [
+        0.8505941871160769,
+        0.9343295515487526
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 180,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "triangle_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 166,
+      "mean_base_evaluations_including_failures": 880.505,
+      "median_l2_all_rows": 14.961555388147843,
+      "median_rmse_all_rows": 0.03856275906626182,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.17,
+      "success_rate_ci95": [
+        0.12427907881439243,
+        0.22815883678712312
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 34,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "triangle_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 77,
+      "mean_base_evaluations_including_failures": 479.185,
+      "median_l2_all_rows": 14.961555388147843,
+      "median_rmse_all_rows": 0.03856275906626182,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.615,
+      "success_rate_ci95": [
+        0.5459986716511277,
+        0.6796669032150108
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 123,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "triangle_attack",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 13,
+      "mean_base_evaluations_including_failures": 158.135,
+      "median_l2_all_rows": 14.961555388147843,
+      "median_rmse_all_rows": 0.03856275906626182,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.935,
+      "success_rate_ci95": [
+        0.8919809202896167,
+        0.9616236455083855
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 187,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "tsba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 152,
+      "mean_base_evaluations_including_failures": 847.825,
+      "median_l2_all_rows": 9.41610116287576,
+      "median_rmse_all_rows": 0.02426959170135299,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.24,
+      "success_rate_ci95": [
+        0.1860661595414933,
+        0.30373341032636736
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 48,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "tsba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 32,
+      "mean_base_evaluations_including_failures": 385.36,
+      "median_l2_all_rows": 9.41610116287576,
+      "median_rmse_all_rows": 0.02426959170135299,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.84,
+      "success_rate_ci95": [
+        0.782859297881253,
+        0.884325879983852
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 168,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "tsba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 0,
+      "mean_base_evaluations_including_failures": 128.51,
+      "median_l2_all_rows": 9.41610116287576,
+      "median_rmse_all_rows": 0.02426959170135299,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 1.0,
+      "success_rate_ci95": [
+        0.9811546733310369,
+        0.9999999999999999
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 200,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "tsba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 161,
+      "mean_base_evaluations_including_failures": 885.82,
+      "median_l2_all_rows": 9.284625824072666,
+      "median_rmse_all_rows": 0.0239307197270237,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.195,
+      "success_rate_ci95": [
+        0.1460552050050192,
+        0.2554404442630482
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 39,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "tsba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 36,
+      "mean_base_evaluations_including_failures": 420.39,
+      "median_l2_all_rows": 9.284625824072666,
+      "median_rmse_all_rows": 0.0239307197270237,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.82,
+      "success_rate_ci95": [
+        0.7608852492032754,
+        0.8670537417285882
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 164,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "tsba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 2,
+      "mean_base_evaluations_including_failures": 160.495,
+      "median_l2_all_rows": 9.284625824072666,
+      "median_rmse_all_rows": 0.0239307197270237,
+      "n": 200,
+      "seed": 1,
+      "success_rate": 0.99,
+      "success_rate_ci95": [
+        0.9642782379732652,
+        0.997253341891151
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 198,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "tsba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 158,
+      "mean_base_evaluations_including_failures": 875.235,
+      "median_l2_all_rows": 9.727676637598822,
+      "median_rmse_all_rows": 0.02507266395226479,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.21,
+      "success_rate_ci95": [
+        0.15928412034547007,
+        0.2716461691225284
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 42,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "tsba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 29,
+      "mean_base_evaluations_including_failures": 400.15,
+      "median_l2_all_rows": 9.727676637598822,
+      "median_rmse_all_rows": 0.02507266395226479,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.855,
+      "success_rate_ci95": [
+        0.7995133242038863,
+        0.8971064938611499
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 171,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "tsba",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 3,
+      "mean_base_evaluations_including_failures": 140.5,
+      "median_l2_all_rows": 9.727676637598822,
+      "median_rmse_all_rows": 0.02507266395226479,
+      "n": 200,
+      "seed": 2,
+      "success_rate": 0.985,
+      "success_rate_ci95": [
+        0.9568342708846106,
+        0.9948857622464952
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 197,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "tsba_dct56",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 152,
+      "mean_base_evaluations_including_failures": 845.745,
+      "median_l2_all_rows": 9.749151073028655,
+      "median_rmse_all_rows": 0.025128013376711715,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.24,
+      "success_rate_ci95": [
+        0.1860661595414933,
+        0.30373341032636736
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 48,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "tsba_dct56",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 39,
+      "mean_base_evaluations_including_failures": 461.145,
+      "median_l2_all_rows": 9.749151073028655,
+      "median_rmse_all_rows": 0.025128013376711715,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.805,
+      "success_rate_ci95": [
+        0.7445595557369519,
+        0.8539447949949809
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 161,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "tsba_dct56",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 3,
+      "mean_base_evaluations_including_failures": 147.715,
+      "median_l2_all_rows": 9.749151073028655,
+      "median_rmse_all_rows": 0.025128013376711715,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.985,
+      "success_rate_ci95": [
+        0.9568342708846106,
+        0.9948857622464952
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 197,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "tsba_no_projection",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 180,
+      "mean_base_evaluations_including_failures": 935.235,
+      "median_l2_all_rows": 19.508189203694343,
+      "median_rmse_all_rows": 0.05028151021497805,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.1,
+      "success_rate_ci95": [
+        0.06567044845124734,
+        0.14940581288392302
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 20,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "tsba_no_projection",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 102,
+      "mean_base_evaluations_including_failures": 637.39,
+      "median_l2_all_rows": 19.508189203694343,
+      "median_rmse_all_rows": 0.05028151021497805,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.49,
+      "success_rate_ci95": [
+        0.4215627827839354,
+        0.5588141237494438
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 98,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "tsba_no_projection",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 25,
+      "mean_base_evaluations_including_failures": 271.775,
+      "median_l2_all_rows": 19.508189203694343,
+      "median_rmse_all_rows": 0.05028151021497805,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.875,
+      "success_rate_ci95": [
+        0.8219857495007822,
+        0.9138802554974955
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 175,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "tsba_no_subspace",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 171,
+      "mean_base_evaluations_including_failures": 905.575,
+      "median_l2_all_rows": 21.20128113163196,
+      "median_rmse_all_rows": 0.054645381109431436,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.145,
+      "success_rate_ci95": [
+        0.10289350613884998,
+        0.20048667579611365
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 29,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "tsba_no_subspace",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 112,
+      "mean_base_evaluations_including_failures": 717.725,
+      "median_l2_all_rows": 21.20128113163196,
+      "median_rmse_all_rows": 0.054645381109431436,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.44,
+      "success_rate_ci95": [
+        0.3729781920017676,
+        0.5092832471985078
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 88,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "tsba_no_subspace",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 29,
+      "mean_base_evaluations_including_failures": 398.735,
+      "median_l2_all_rows": 21.20128113163196,
+      "median_rmse_all_rows": 0.054645381109431436,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.855,
+      "success_rate_ci95": [
+        0.7995133242038863,
+        0.8971064938611499
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 171,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    },
+    {
+      "attack": "tsba_no_tangent",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 155,
+      "mean_base_evaluations_including_failures": 851.4,
+      "median_l2_all_rows": 9.065033902094966,
+      "median_rmse_all_rows": 0.023364731087444697,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.225,
+      "success_rate_ci95": [
+        0.17262369678203637,
+        0.2877412328858932
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 45,
+      "target": "resnet50",
+      "threshold_rmse": 0.01
+    },
+    {
+      "attack": "tsba_no_tangent",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 28,
+      "mean_base_evaluations_including_failures": 392.34,
+      "median_l2_all_rows": 9.065033902094966,
+      "median_rmse_all_rows": 0.023364731087444697,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.86,
+      "success_rate_ci95": [
+        0.8051011908581415,
+        0.9013301739402052
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 172,
+      "target": "resnet50",
+      "threshold_rmse": 0.05
+    },
+    {
+      "attack": "tsba_no_tangent",
+      "budget": 1000,
+      "dataset": "imagenet",
+      "failures": 1,
+      "mean_base_evaluations_including_failures": 123.28,
+      "median_l2_all_rows": 9.065033902094966,
+      "median_rmse_all_rows": 0.023364731087444697,
+      "n": 200,
+      "seed": 0,
+      "success_rate": 0.995,
+      "success_rate_ci95": [
+        0.972226295303572,
+        0.9991168312941546
+      ],
+      "success_rate_ci95_method": "wilson",
+      "successes": 199,
+      "target": "resnet50",
+      "threshold_rmse": 0.1
+    }
+  ]
+}

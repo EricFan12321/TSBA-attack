@@ -1,0 +1,16 @@
+{
+  "model": "resnet50",
+  "weights_url": "https://download.pytorch.org/models/resnet50-11ad3fa6.pth",
+  "role": "evaluation",
+  "n_examined": 210,
+  "approx_clean_accuracy": 0.9524,
+  "pool": "imagenet-evaluation",
+  "seed": 2,
+  "n_selected": 200,
+  "torch": "2.3.0",
+  "torchvision": "0.18.0",
+  "python": "3.10.12",
+  "created_utc": "2026-12-07T21:27:10+00:00",
+  "manifest_sha256": "21c9df69b381520297d31fb6b35c361841364d2f5be702633aa41b7780d6f777",
+  "npz_sha256": "5a1585fdb42c9398a556ff1d07f06243ea11d358a0439bd4af95282bb4ae491b"
+}

@@ -1,0 +1,32 @@
+{
+  "dataset": "CIFAR-10 test set",
+  "source_folder": "dataset/cifar10/cifar-10-batches-py",
+  "split_seed": 2026,
+  "identical_to_torchvision_CIFAR10_test": true,
+  "preprocessing": "none (native 32x32); uint8",
+  "order_rule": "np.random.default_rng(seed).permutation(n_images)",
+  "role": "calibration",
+  "n_images": 1000,
+  "order_seeds": [
+    100
+  ],
+  "images_per_class_min_max": [
+    85,
+    119
+  ],
+  "versions": {
+    "python": "3.10.12",
+    "torch": "2.3.0",
+    "torchvision": "0.18.0",
+    "pillow": "11.3.0",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1"
+  },
+  "created_utc": "2026-12-07T17:03:34+00:00",
+  "sha256": {
+    "candidate_order_seed100.npy": "0915f16bc475ddc67febae8bc97177f0903499c61c8d99d36f18743c575a1db6",
+    "images_uint8.npy": "2082f6e01833d09319ca2a193fc50cac0ca989ed72cfb18bac0ace1160359542",
+    "index.csv": "8156120207b6c2369079b7b8c5f87d3bed17f4fad9e8c3b911aba7fe0510ad96",
+    "labels.npy": "84ecc3fca8b9c51c54884e442ed42491487e1cc75d88d95a333b2942daedf7b0"
+  }
+}

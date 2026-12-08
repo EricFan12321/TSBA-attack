@@ -1,0 +1,52 @@
+{
+  "target": "cifar10_resnet20",
+  "factory": "cifar10_resnet20_factory:factory",
+  "factory_metadata": {
+    "architecture": "CIFAR-10 ResNet20",
+    "repository": "https://github.com/chenyaofo/pytorch-cifar-models",
+    "source_ref": "master",
+    "source_revision": "master (identified by source_tree_sha256)",
+    "source_tree_sha256": "9cbe9dbeaeafdc0ace4406349272cc539b378c099948a7440b0a20ddb4a5481b",
+    "checkpoint_file": "cifar10_resnet20-4118986f.pt",
+    "checkpoint_sha256": "4118986f0df73003d572b0e397f0ac7b3f60af1f31aff3d2da164536e36f6ec8",
+    "input_range": [
+      0.0,
+      1.0
+    ],
+    "input_shape": [
+      3,
+      32,
+      32
+    ],
+    "normalization": {
+      "mean": [
+        0.4914,
+        0.4822,
+        0.4465
+      ],
+      "std": [
+        0.2023,
+        0.1994,
+        0.201
+      ]
+    },
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "torch": "2.3.0"
+  },
+  "role": "evaluation",
+  "n_examined": 222,
+  "approx_clean_accuracy": 0.9009,
+  "pool": "cifar10-evaluation",
+  "seed": 0,
+  "n_selected": 200,
+  "excluded_local_indices": [
+    3239
+  ],
+  "torch": "2.3.0",
+  "torchvision": "0.18.0",
+  "python": "3.10.12",
+  "created_utc": "2026-12-08T03:09:59+00:00",
+  "manifest_sha256": "9e594d5b6a246b78201626c29fde0748a6c54e3de4d4e77332bc29da22f03081",
+  "npz_sha256": "a6f88d91dadefcb7d8e1e0a02d9e05b2e7996252098ac8f4141037c3eb89bdc6"
+}

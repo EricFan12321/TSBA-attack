@@ -1,0 +1,14 @@
+The data generated in this study and released in the folder data/ (dataset splits, image lists,
+calibration records, per-image attack records, tables and figures) are licensed under the
+Creative Commons Attribution 4.0 International licence (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Copyright (c) 2026 Liming Fan, Anis Salwa Mohd Khairuddin, Haichuan Liu, Qiyuan Qin,
+Khairunnisa Binti Hasikin and Chee Seng Chan.
+
+This licence does not cover the source datasets. ImageNet (ILSVRC-2012) images are subject to the
+ImageNet terms of access (https://www.image-net.org/download.php) and are not included; CIFAR-10
+is available from https://www.cs.toronto.edu/~kriz/cifar.html. The file names, class labels and
+SHA-256 values in data/splits/ identify images of these datasets; obtain the images from their
+providers. Figure 4 (data/figure4/figure4_qualitative.png) shows three ImageNet validation images
+for illustration, as in the paper.

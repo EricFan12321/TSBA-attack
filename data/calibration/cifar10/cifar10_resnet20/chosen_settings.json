@@ -1,0 +1,87 @@
+{
+  "dataset": "cifar10",
+  "target": "cifar10_resnet20",
+  "n_images": 50,
+  "budget": 1000,
+  "primary_rmse_threshold": 0.05,
+  "selection_rule": "max success at primary threshold; ties: lower median RMSE, then fewer mean queries (failures charged at budget)",
+  "chosen_config": "eta0.3_K40_rho0.2_dct0.25",
+  "dct_ratio": 0.25,
+  "tsba_params": {
+    "step_fraction": 0.3,
+    "estimation_samples": 40,
+    "estimation_probe_fraction": 0.2,
+    "max_invalid_candidate_retries": 8,
+    "relative_tolerance": 0.01,
+    "warm_start_margin": 0.1,
+    "max_failed_rounds": 3,
+    "max_iterations": 10000,
+    "clip_min": 0.0,
+    "clip_max": 1.0,
+    "projection": "binary_search",
+    "contraction_step": 0.05
+  },
+  "calibration_result": {
+    "config": "eta0.3_K40_rho0.2_dct0.25",
+    "step_fraction": 0.3,
+    "estimation_samples": 40,
+    "estimation_probe_fraction": 0.2,
+    "dct_ratio": 0.25,
+    "n_images": 50,
+    "success": 50,
+    "success_rate": 1.0,
+    "success_at_0.01": 0.34,
+    "success_at_0.1": 1.0,
+    "median_rmse": 0.012894948732260141,
+    "mean_queries_to_primary": 163.28
+  },
+  "runner_up": {
+    "config": "eta0.3_K40_rho0.1_dct0.25",
+    "step_fraction": 0.3,
+    "estimation_samples": 40,
+    "estimation_probe_fraction": 0.1,
+    "dct_ratio": 0.25,
+    "n_images": 50,
+    "success": 50,
+    "success_rate": 1.0,
+    "success_at_0.01": 0.32,
+    "success_at_0.1": 1.0,
+    "median_rmse": 0.013704063437520217,
+    "mean_queries_to_primary": 173.18
+  },
+  "grid_size": 54,
+  "target_metadata": {
+    "architecture": "CIFAR-10 ResNet20",
+    "repository": "https://github.com/chenyaofo/pytorch-cifar-models",
+    "source_ref": "master",
+    "source_revision": "master (identified by source_tree_sha256)",
+    "source_tree_sha256": "9cbe9dbeaeafdc0ace4406349272cc539b378c099948a7440b0a20ddb4a5481b",
+    "checkpoint_file": "cifar10_resnet20-4118986f.pt",
+    "checkpoint_sha256": "4118986f0df73003d572b0e397f0ac7b3f60af1f31aff3d2da164536e36f6ec8",
+    "input_range": [
+      0.0,
+      1.0
+    ],
+    "input_shape": [
+      3,
+      32,
+      32
+    ],
+    "normalization": {
+      "mean": [
+        0.4914,
+        0.4822,
+        0.4465
+      ],
+      "std": [
+        0.2023,
+        0.1994,
+        0.201
+      ]
+    },
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "torch": "2.3.0+cu121"
+  },
+  "created_utc": "2026-12-07T22:18:44+00:00"
+}

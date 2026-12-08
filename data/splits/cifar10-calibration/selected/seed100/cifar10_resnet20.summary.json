@@ -1,0 +1,14 @@
+{
+  "target": "cifar10_resnet20",
+  "role": "calibration",
+  "n_examined": 52,
+  "pool": "cifar10-calibration",
+  "seed": 100,
+  "n_selected": 50,
+  "torch": "2.3.0+cu121",
+  "torchvision": "0.18.0+cu121",
+  "python": "3.11.18",
+  "created_utc": "2026-12-07T22:00:57+00:00",
+  "manifest_sha256": "25c7ca6b34dd5a305f259b70144f5c3bea5eb2313ad6de5791e1cb6457a3254e",
+  "npz_sha256": "fe4f2aedba5ee8c447372fd8434c1b190fea81554751a0b2efb79f5136308810"
+}

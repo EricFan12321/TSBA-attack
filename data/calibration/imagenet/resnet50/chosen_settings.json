@@ -1,0 +1,58 @@
+{
+  "dataset": "imagenet",
+  "target": "resnet50",
+  "n_images": 50,
+  "budget": 1000,
+  "primary_rmse_threshold": 0.05,
+  "selection_rule": "max success at primary threshold; ties: lower median RMSE, then fewer mean queries (failures charged at budget)",
+  "chosen_config": "eta0.6_K20_rho0.05_dct0.125",
+  "dct_ratio": 0.125,
+  "tsba_params": {
+    "step_fraction": 0.6,
+    "estimation_samples": 20,
+    "estimation_probe_fraction": 0.05,
+    "max_invalid_candidate_retries": 8,
+    "relative_tolerance": 0.01,
+    "warm_start_margin": 0.1,
+    "max_failed_rounds": 3,
+    "max_iterations": 10000,
+    "clip_min": 0.0,
+    "clip_max": 1.0,
+    "projection": "binary_search",
+    "contraction_step": 0.05
+  },
+  "calibration_result": {
+    "config": "eta0.6_K20_rho0.05_dct0.125",
+    "step_fraction": 0.6,
+    "estimation_samples": 20,
+    "estimation_probe_fraction": 0.05,
+    "dct_ratio": 0.125,
+    "n_images": 50,
+    "success": 44,
+    "success_rate": 0.88,
+    "success_at_0.01": 0.36,
+    "success_at_0.1": 0.98,
+    "median_rmse": 0.021771102414516297,
+    "mean_queries_to_primary": 374.38
+  },
+  "runner_up": {
+    "config": "eta0.9_K40_rho0.05_dct0.125",
+    "step_fraction": 0.9,
+    "estimation_samples": 40,
+    "estimation_probe_fraction": 0.05,
+    "dct_ratio": 0.125,
+    "n_images": 50,
+    "success": 44,
+    "success_rate": 0.88,
+    "success_at_0.01": 0.32,
+    "success_at_0.1": 0.98,
+    "median_rmse": 0.022636697294046985,
+    "mean_queries_to_primary": 431.2
+  },
+  "grid_size": 54,
+  "target_metadata": {
+    "weights_url": "https://download.pytorch.org/models/resnet50-11ad3fa6.pth",
+    "weights_enum": "ResNet50_Weights.IMAGENET1K_V2"
+  },
+  "created_utc": "2026-12-07T23:04:29+00:00"
+}

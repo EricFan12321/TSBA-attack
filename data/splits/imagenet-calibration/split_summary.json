@@ -1,0 +1,45 @@
+{
+  "dataset": "ILSVRC2012 validation (local subset, 1 image per class)",
+  "source_folder": "dataset/imagenet/imagenet",
+  "split_seed": 2026,
+  "pilot_images_forced_to_calibration": [
+    "ILSVRC2012_val_00003685",
+    "ILSVRC2012_val_00015934",
+    "ILSVRC2012_val_00019187",
+    "ILSVRC2012_val_00020353",
+    "ILSVRC2012_val_00024533",
+    "ILSVRC2012_val_00027322",
+    "ILSVRC2012_val_00029799",
+    "ILSVRC2012_val_00029995",
+    "ILSVRC2012_val_00041603",
+    "ILSVRC2012_val_00043999"
+  ],
+  "devkit_label_check": "all labels match ILSVRC2012_validation_ground_truth.txt",
+  "preprocessing": "PIL RGB; Resize(256, bilinear, antialias=True); CenterCrop(224); uint8",
+  "order_rule": "np.random.RandomState(seed).permutation(n_images)",
+  "n_pilot_images": 10,
+  "role": "calibration",
+  "n_images": 150,
+  "order_seeds": [
+    100
+  ],
+  "images_per_class_min_max": [
+    0,
+    1
+  ],
+  "versions": {
+    "python": "3.10.12",
+    "torch": "2.3.0",
+    "torchvision": "0.18.0",
+    "pillow": "11.3.0",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1"
+  },
+  "created_utc": "2026-12-07T17:03:30+00:00",
+  "sha256": {
+    "candidate_order_seed100.npy": "4a7b467882c05b1aa63a03e91b6a564f5ffc6fdfe43f81719b5d1d61eb2d5a1f",
+    "images_224_uint8.npy": "fda2a56a65dea084ebc71982bea7575b158c4230c87244992a5ce8eb18301f1a",
+    "index.csv": "9fd806fab7409f86bbda1cd55edcf4f669a5018cbe8ce3f291baaaf7110f30c6",
+    "labels.npy": "2603586ef828d115de4e07606bf8c91ac2e9fa3478c5ce278a1c65e70bb6163c"
+  }
+}
